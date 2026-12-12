@@ -138,3 +138,35 @@ footer { margin-top: 56px; font-size: 13px; color: var(--text-secondary); border
   .source dl { grid-template-columns: 1fr; }
   header h1 { font-size: 24px; }
 }
+
+/* Panell de supòsits i nota metodològica, al costat de cada gràfic */
+.card-body { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
+.chart-col { min-width: 0; }
+.context {
+  font-size: 12.5px; line-height: 1.5; color: var(--text-primary);
+  border-left: 1px solid var(--grid); padding: 6px 0 6px 16px; margin-top: 10px;
+}
+.context h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); margin: 0 0 6px; font-weight: 650; }
+.context h4 + dl, .context h4 + ul { margin-top: 0; }
+.context dl { margin: 0 0 14px; }
+.context dt { font-weight: 600; margin-top: 8px; }
+.context dt:first-child { margin-top: 0; }
+.context dd { margin: 2px 0 0; }
+.context p { margin: 0 0 4px; max-width: none; }
+.context p.strong { font-weight: 600; }
+.context .who { color: var(--text-secondary); }
+.context ul { list-style: none; padding: 0; margin: 0 0 10px; }
+.context li { margin-bottom: 10px; }
+.context li .badge { margin-left: 6px; }
+.context li p { margin-top: 2px; }
+.context .more { color: var(--text-secondary); }
+@media (max-width: 920px) {
+  .card-body { grid-template-columns: 1fr; gap: 4px; }
+  .context { border-left: 0; border-top: 1px solid var(--grid); padding: 12px 0 4px; }
+}
+.context details { margin-top: 2px; }
+.context summary { font-size: 12.5px; }
+.context details[open] summary { margin-bottom: 6px; }
+.context details p { margin-bottom: 6px; }
+.context li { margin-bottom: 8px; }
+.context li p { margin: 1px 0 0; }

@@ -512,6 +512,132 @@ function fonts() {
   }
 }
 
+// ---------------------------------------------------------------- panell de supòsits i nota metodològica
+// Text que acompanya cada gràfic segons la mesura, la neutralització i la font triades.
+// Cada entrada: [text curt, sempre visible; explicació completa, desplegable].
+const ENFOC_INFO = {
+  carrega_benefici: ["Càrrega-benefici: compta on viu qui paga i qui rep. Mesura la redistribució entre residents.",
+    "Càrrega-benefici. Els impostos s'imputen on viu qui en suporta la càrrega, i la despesa, on viuen els beneficiaris; la defensa o els interessos del deute es reparteixen per població. Els impostos que paguen els turistes no compten com a ingressos de les Balears."],
+  flux_monetari: ["Flux monetari: compta on es genera l'ingrés i on es fa la despesa. Mesura l'impacte sobre l'economia del territori.",
+    "Flux monetari. Els impostos s'imputen on és la base gravada (on es consumeix o es genera la renda), i la despesa, on es fa físicament (sous, inversions). L'IVA del consum turístic compta a les Balears."],
+};
+// [títol, curt, qui ho fa així, explicació]
+const NEUTR_INFO = {
+  obs: ["Sense neutralitzar", "Saldo tal com surt, sense ajust: inclou el dèficit o superàvit de l'Estat de cada any.",
+    "Així publiquen els saldos l'IEF (2008) i Uriel i Barberán.",
+    "Saldo observat: despesa imputada menys ingressos imputats. Quan l'Administració central s'endeuta molt (2009-2011), totes les comunitats semblen rebre més del que aporten. L'IEF declara que no hi introdueix «ajuste alguno»."],
+  pob: ["Neutralitzat per població", "El dèficit o superàvit de l'Estat de cada any es reparteix entre comunitats per població.",
+    "Criteri oficial del Ministeri d'Hisenda (SCPT, «saldo relatiu»).",
+    "Com si cada resident hagués d'assumir la mateixa part del dèficit o superàvit central. Així la suma dels saldos de totes les comunitats és zero i els anys es poden comparar. És el criteri de l'SCPT, amb la metodologia de de la Fuente, Barberán i Uriel (2014)."],
+  pib: ["Neutralitzat per PIB", "El dèficit o superàvit de l'Estat es reparteix segons el pes de cada comunitat en el PIB.",
+    "Una de les quatre opcions que calculen Barberán i Uriel (2018).",
+    "Com si el dèficit o superàvit central es cobrís amb un impost proporcional a la producció. Barberán i Uriel (2018) en publiquen la mitjana 1991-2011 (taula 5)."],
+  ingr: ["Neutralitzat per ingressos", "El dèficit o superàvit de l'Estat es reparteix segons la quota de cada comunitat en els ingressos.",
+    "Barberán i Uriel (2018): un dels dos criteris més habituals a Espanya.",
+    "Qui aporta més ingressos n'assumeix més part, com si el dèficit fos un impost ajornat. Barberán i Uriel (2018) en publiquen la mitjana 1991-2011 (taula 5)."],
+  desp: ["Neutralitzat per despeses", "El dèficit o superàvit de l'Estat es reparteix segons la quota de cada comunitat en la despesa.",
+    "Barberán i Uriel (2018): un dels dos criteris més habituals a Espanya.",
+    "Qui rep més despesa n'assumeix més part, com si el dèficit hagués finançat aquesta despesa. Barberán i Uriel (2018) en publiquen la mitjana 1991-2011 (taula 5)."],
+};
+const NEUTR_COMU = "Cap criteri de repartiment no és «el correcte»: Uriel i Barberán el qualifiquen d'«ad hoc». Per això la web els mostra tots.";
+const IAF_INFO = ["Índex d'autofinançament (IAF)", "Quota d'ingressos ÷ quota de despesa × 100. Per sobre de 100, la comunitat és contribuent neta.",
+  "Barberán i Uriel (2018) el recomanen en lloc de neutralitzar.",
+  "No cal neutralitzar, perquè compara proporcions: no depèn del dèficit o superàvit de l'Administració central. Per sota de 100, la comunitat és receptora neta."];
+const MESURA_INFO = {
+  pct_pib: ["% del PIB de la comunitat: elimina l'efecte de la mida i de la inflació.", "És la mesura habitual per comparar comunitats i anys."],
+  eur_hab: ["Euros per habitant resident: elimina la mida, però no la inflació.", "Els turistes no compten com a població. Un euro de 1991 no equival a un de 2014."],
+  meur: ["Milions d'euros corrents: sense corregir la mida ni la inflació.", "Serveix per conèixer l'import, no per comparar comunitats ni anys."],
+};
+const ESTAT_TXT = { publicat: "Xifra publicada", mixt: "Publicada + càlcul propi", propi: "Càlcul propi" };
+
+// Qui publica la xifra que es veu i què n'és càlcul propi: [estat, curt, detall]
+function notaSerie(s) {
+  const m = state.mesura, n = state.neutr;
+  if (s === "scpt") {
+    if (m === "iaf") return ["propi", "Hisenda no publica l'IAF: càlcul propi amb els ingressos i despeses oficials.", ""];
+    if (n === "pob") return ["publicat", "Oficial: el saldo relatiu que publica el Ministeri d'Hisenda.",
+      "Es mostra el valor de l'informe de cada any (2011-2014). L'informe següent el revisa, i el valor revisat surt al quadre emergent i a la taula. El punt de 2005 és de de la Fuente, Barberán i Uriel (2014), amb la mateixa metodologia."];
+    if (n === "obs") return m === "eur_hab"
+      ? ["mixt", "Saldo absolut oficial d'Hisenda; el pas a euros per habitant és càlcul propi.", "Amb la població que publica el mateix Ministeri. Del 2005 no hi ha saldo observat."]
+      : ["publicat", "Oficial: el saldo absolut que publica el Ministeri d'Hisenda.", "Del 2005 no hi ha saldo observat, només el relatiu."];
+    return ["propi", "Hisenda no publica aquest criteri: càlcul propi amb els ingressos i despeses oficials.",
+      "La mateixa fórmula reprodueix el saldo relatiu oficial amb una diferència de 4 M€ o menys."];
+  }
+  if (s === "bu2018") {
+    const avis = " El 2009-2011 discrepa molt de l'SCPT 2011, i les fonts no ho expliquen: no s'han d'empalmar.";
+    if (m === "iaf") return ["propi", "Càlcul propi amb les dades dels autors.", "Reprodueix la mitjana 1991-2011 que publiquen a la taula 6 (Balears: 120,5)." + avis];
+    if (n !== "obs") return ["propi", "Càlcul propi anual; els autors només en publiquen la mitjana 1991-2011.",
+      "La mateixa fórmula reprodueix la seva taula 5: exacta amb ingressos i despeses; amb població i PIB, la diferència és de 19 M€ de 2011 o menys." + avis];
+    if (m === "meur") return ["mixt", "Publicat pels autors en euros de 2011; el pas a euros corrents és càlcul propi.",
+      "Deflactor dels mateixos autors fins al 2004 (exacte) i de l'INE del 2005 al 2011." + avis];
+    return ["mixt", "Saldo publicat pels autors; el PIB i la població anuals són aproximació pròpia.",
+      "Els d'Uriel i Barberán (2007) fins al 2005, i de l'INE després. Contrastat amb la taula 1 dels autors: desviació mitjana del 0,9 % en % del PIB i del 0,5 % per habitant." + avis];
+  }
+  if (s === "ub2007") {
+    if (m === "iaf") return ["propi", "Càlcul propi amb els ingressos i despeses dels autors.", ""];
+    if (n !== "obs") return ["propi", "Càlcul propi: els autors publiquen el saldo sense neutralitzar.", ""];
+    return ["publicat", "Publicat per Uriel i Barberán (2007, Fundación BBVA).", "En milions d'euros, en % del PIB i per habitant."];
+  }
+  if (s.startsWith("ief2005_")) {
+    if (m === "iaf") return ["propi", "Càlcul propi amb els ingressos i despeses oficials de l'IEF.", ""];
+    if (n !== "obs") return ["propi", "Càlcul propi: l'IEF no neutralitza.",
+      "Declara que no hi introdueix «ajuste alguno». Es neutralitza sobre la suma de les 19 comunitats, sense la part imputada a no residents («Resto del Mundo»)."];
+    if (m === "eur_hab") return ["mixt", "Saldo oficial de l'IEF; el pas a euros per habitant és càlcul propi.", "Amb el padró de l'INE (mitjana 2005-2006)."];
+    return ["publicat", "Oficial: publicat per l'Instituto de Estudios Fiscales (Ministeri d'Economia i Hisenda).", ""];
+  }
+  return ["propi", "", ""];
+}
+
+// series: claus de les fonts que mostra el gràfic
+function context(id, series, nota = {}) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  box.replaceChildren();
+  const iaf = state.mesura === "iaf";
+  const enf = [...new Set(series.map((s) => DB.series[s].enfocament))];
+  const [tit, curt, qui, llarg] = iaf ? IAF_INFO : NEUTR_INFO[state.neutr];
+  const detall = [];
+
+  box.appendChild(h("h4", {}, "Supòsits d'aquesta vista"));
+  const dl = h("dl");
+  const item = (dt, ...ps) => {
+    dl.appendChild(h("dt", {}, dt));
+    const dd = h("dd");
+    for (const [cls, txt] of ps) if (txt) dd.appendChild(h("p", cls ? { class: cls } : {}, txt));
+    dl.appendChild(dd);
+  };
+  item("Enfocament", ...enf.map((e) => ["", ENFOC_INFO[e][0] + (nota[e] ? " " + nota[e] : "")]));
+  item(iaf ? "Mesura" : "Dèficit de l'Administració central", ["", `${tit}. ${curt}`], ["who", qui]);
+  if (!iaf) item("Unitat", ["", MESURA_INFO[state.mesura][0]]);
+  box.appendChild(dl);
+  for (const e of enf) detall.push(["", ENFOC_INFO[e][1]]);
+  detall.push(["", `${tit}. ${llarg}`]);
+  if (!iaf && state.neutr !== "obs") detall.push(["", NEUTR_COMU]);
+  if (!iaf) detall.push(["", MESURA_INFO[state.mesura][1]]);
+
+  box.appendChild(h("h4", {}, "Nota metodològica"));
+  const ul = h("ul");
+  const vistes = new Map(); // les variants de l'IEF comparteixen nota
+  for (const s of series) { const c = s.startsWith("ief2005_") ? "ief" : s; if (!vistes.has(c)) vistes.set(c, s); }
+  for (const [c, s] of vistes) {
+    const [est, txt, mes] = notaSerie(s);
+    const nom = c === "ief" ? "IEF (2008), any 2005" : SERIE_CURT[s] || DB.series[s].nom;
+    const li = h("li");
+    li.append(h("b", {}, nom), h("span", { class: "badge" }, ESTAT_TXT[est]), h("p", {}, txt));
+    ul.appendChild(li);
+    detall.push(["strong", nom], ["", mes], ["who", `Àmbit: ${DB.series[s].ambit}.`]);
+  }
+  box.appendChild(ul);
+
+  const d = h("details");
+  d.appendChild(h("summary", {}, "Què vol dir cada supòsit"));
+  for (const [cls, txt] of detall) if (txt) d.appendChild(h("p", cls ? { class: cls } : {}, txt));
+  const p = h("p", { class: "more" });
+  p.append(h("a", { href: "#metodologia" }, "Metodologia"), document.createTextNode(" · "), h("a", { href: "#fonts" }, "Fitxa de cada font"));
+  d.appendChild(p);
+  box.appendChild(d);
+}
+
 // ---------------------------------------------------------------- controls
 function omple(sel, opts, val) {
   sel.replaceChildren();
@@ -537,6 +663,11 @@ function updateControls() {
 function renderAll() {
   updateControls();
   drawEvolucio(); drawComparacio(); drawRanquing(); drawDumbbell();
+  const iefKeys = Object.keys(DB.series).filter((k) => k.startsWith("ief2005_"));
+  context("evol-ctx", [...LINIES, ...iefKeys], { flux_monetari: "Al gràfic, només els rombes de l'IEF 2005." });
+  context("comp-ctx", [document.getElementById("c-serie").value]);
+  context("rank-ctx", [document.getElementById("r-serie").value]);
+  context("dumb-ctx", ["ief2005_" + document.getElementById("d-cb").value, "ief2005_" + document.getElementById("d-fm").value]);
 }
 
 async function init() {
