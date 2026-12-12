@@ -1,0 +1,271 @@
+{
+  "ub2007": {
+    "nom": "Uriel i Barberán (2007)",
+    "enfocament": "carrega_benefici",
+    "ambit": "Administració Pública Central: Estat, organismes de l'Administració Central i Seguretat Social",
+    "anys": [
+      1991,
+      2005
+    ],
+    "preus": "euros corrents",
+    "font": "Uriel, E. i Barberán, R. (2007). Las balanzas fiscales de las comunidades autónomas con la Administración Pública Central (1991-2005). Bilbao: Fundación BBVA. Quadres 5.1, 5.2, 5.4 i 5.6.",
+    "url": "https://www.uv.es/uriel/publicaciones/NBF2007.pdf",
+    "publicat": [
+      "ingressos_meur",
+      "despeses_meur",
+      "saldo_meur",
+      "pub_saldo_pct_pib"
+    ],
+    "calculat": {
+      "poblacio": "Quadre 5.2 / quadre 5.4 (població implícita dels autors)",
+      "pib_meur": "Ingressos (quadre 5.1) / ingressos en % del PIB (quadre 5.6)",
+      "neutralitzacions": "Càlcul propi (vegeu METODOLOGIA.md)"
+    },
+    "autoria": "Ezequiel Uriel (Universitat de València) i Ramón Barberán (Universitat de Saragossa), publicat per la Fundación BBVA",
+    "tipus_autor": "acadèmic",
+    "estatus": "Estimació acadèmica (no oficial)",
+    "metodologia": "Pròpia dels autors, enfocament càrrega-benefici, inspirada en la literatura i en la Comissió d'experts de 2006",
+    "dades_base": "Cuentas de las Administraciones Públicas de la IGAE (comptabilitat nacional) i indicadors de repartiment territorial (INE, AEAT, Seguretat Social, etc.)"
+  },
+  "bu2018": {
+    "nom": "Barberán i Uriel (2018)",
+    "enfocament": "carrega_benefici",
+    "ambit": "Administració Pública Central: Estat, organismes de l'Administració Central i Seguretat Social",
+    "anys": [
+      1991,
+      2011
+    ],
+    "preus": "publicat en euros de 2011; convertit a euros corrents",
+    "font": "Barberán, R. i Uriel, E. (2018). Balanzas fiscales y redistribución territorial en España, 1991-2011. Hacienda Pública Española / Review of Public Economics, 224, 37-85. Taula A1.",
+    "url": "https://www.uv.es/uriel/publicaciones/197%202018%20HPE.pdf",
+    "publicat": [
+      "pub_saldo_meur_2011"
+    ],
+    "calculat": {
+      "ingressos_meur/despeses_meur/saldo_meur": "M€ de 2011 publicats x deflactor del PIB (1991-1996: el dels mateixos autors; 1997-1999: el d'Uriel i Barberán 2007 enllaçat; 2000-2011: INE, Comptabilitat Regional)",
+      "pib_meur": "INE, Comptabilitat Regional (2000-2011); 1991-1999 retropolat amb Uriel i Barberán (2007)",
+      "poblacio": "1991-2005: implícita d'Uriel i Barberán (2007); 2006-2011: padró INE (mitjana anual)",
+      "neutralitzacions": "Càlcul propi"
+    },
+    "autoria": "Ramón Barberán (Universitat de Saragossa) i Ezequiel Uriel (Universitat de València)",
+    "tipus_autor": "acadèmic",
+    "estatus": "Estimació acadèmica (no oficial), article amb revisió per experts a Hacienda Pública Española (IEF)",
+    "metodologia": "La mateixa d'Uriel i Barberán (2007), actualitzada a Uriel i Barberán (2015) per al 2005-2011",
+    "dades_base": "Cuentas de las Administraciones Públicas de la IGAE (comptabilitat nacional) i indicadors de repartiment territorial"
+  },
+  "ief2005_CB-1A": {
+    "nom": "IEF – Ministeri d'Economia i Hisenda (2008), versió CB-1A",
+    "enfocament": "carrega_benefici",
+    "variant": "impost de societats 70% accionistes / 30% consumidors; interessos del deute per població",
+    "ambit": "Sector públic estatal: Administració Central, Seguretat Social, empreses públiques inversores i relacions amb la UE",
+    "anys": [
+      2005,
+      2005
+    ],
+    "preus": "euros corrents",
+    "font": "Instituto de Estudios Fiscales (2008). Las balanzas fiscales de las CC.AA. españolas con las AA.PP. centrales 2005. Madrid, 15-07-2008. Quadres 1-6 (transcripció verificada).",
+    "url": "https://www.hacienda.gob.es/GabineteMinistro/Varios/BalanzasFiscalesCCAA.pdf",
+    "publicat": [
+      "ingressos_meur",
+      "despeses_meur",
+      "saldo_meur",
+      "pub_saldo_pct_pib",
+      "pib_meur"
+    ],
+    "calculat": {
+      "poblacio": "Padró INE, mitjana 2005-2006",
+      "neutralitzacions": "Càlcul propi"
+    },
+    "nota": "En càrrega-benefici, la part dels ingressos i despeses imputada a no residents ('Resto del Mundo') no s'assigna a cap comunitat; la neutralització es fa sobre la suma de les 19.",
+    "autoria": "Instituto de Estudios Fiscales (IEF), organisme del Ministeri d'Economia i Hisenda, amb un grup de treball de diversos organismes de l'Administració Central",
+    "tipus_autor": "institució pública (Govern d'Espanya)",
+    "estatus": "Estimació oficial publicada una sola vegada (any 2005), per mandat parlamentari",
+    "metodologia": "Comissió d'experts sobre metodologia de les balances fiscals (Informe de 2006, publicat per l'IEF el 2008)",
+    "dades_base": "Comptabilitat Nacional (IGAE i INE), sector públic empresarial estatal i fluxos amb la UE"
+  },
+  "ief2005_CB-1B": {
+    "nom": "IEF – Ministeri d'Economia i Hisenda (2008), versió CB-1B",
+    "enfocament": "carrega_benefici",
+    "variant": "impost de societats 70/30; interessos del deute segons l'estalvi",
+    "ambit": "Sector públic estatal: Administració Central, Seguretat Social, empreses públiques inversores i relacions amb la UE",
+    "anys": [
+      2005,
+      2005
+    ],
+    "preus": "euros corrents",
+    "font": "Instituto de Estudios Fiscales (2008). Las balanzas fiscales de las CC.AA. españolas con las AA.PP. centrales 2005. Madrid, 15-07-2008. Quadres 1-6 (transcripció verificada).",
+    "url": "https://www.hacienda.gob.es/GabineteMinistro/Varios/BalanzasFiscalesCCAA.pdf",
+    "publicat": [
+      "ingressos_meur",
+      "despeses_meur",
+      "saldo_meur",
+      "pub_saldo_pct_pib",
+      "pib_meur"
+    ],
+    "calculat": {
+      "poblacio": "Padró INE, mitjana 2005-2006",
+      "neutralitzacions": "Càlcul propi"
+    },
+    "nota": "En càrrega-benefici, la part dels ingressos i despeses imputada a no residents ('Resto del Mundo') no s'assigna a cap comunitat; la neutralització es fa sobre la suma de les 19.",
+    "autoria": "Instituto de Estudios Fiscales (IEF), organisme del Ministeri d'Economia i Hisenda, amb un grup de treball de diversos organismes de l'Administració Central",
+    "tipus_autor": "institució pública (Govern d'Espanya)",
+    "estatus": "Estimació oficial publicada una sola vegada (any 2005), per mandat parlamentari",
+    "metodologia": "Comissió d'experts sobre metodologia de les balances fiscals (Informe de 2006, publicat per l'IEF el 2008)",
+    "dades_base": "Comptabilitat Nacional (IGAE i INE), sector públic empresarial estatal i fluxos amb la UE"
+  },
+  "ief2005_CB-2A": {
+    "nom": "IEF – Ministeri d'Economia i Hisenda (2008), versió CB-2A",
+    "enfocament": "carrega_benefici",
+    "variant": "impost de societats 50/50; interessos del deute per població",
+    "ambit": "Sector públic estatal: Administració Central, Seguretat Social, empreses públiques inversores i relacions amb la UE",
+    "anys": [
+      2005,
+      2005
+    ],
+    "preus": "euros corrents",
+    "font": "Instituto de Estudios Fiscales (2008). Las balanzas fiscales de las CC.AA. españolas con las AA.PP. centrales 2005. Madrid, 15-07-2008. Quadres 1-6 (transcripció verificada).",
+    "url": "https://www.hacienda.gob.es/GabineteMinistro/Varios/BalanzasFiscalesCCAA.pdf",
+    "publicat": [
+      "ingressos_meur",
+      "despeses_meur",
+      "saldo_meur",
+      "pub_saldo_pct_pib",
+      "pib_meur"
+    ],
+    "calculat": {
+      "poblacio": "Padró INE, mitjana 2005-2006",
+      "neutralitzacions": "Càlcul propi"
+    },
+    "nota": "En càrrega-benefici, la part dels ingressos i despeses imputada a no residents ('Resto del Mundo') no s'assigna a cap comunitat; la neutralització es fa sobre la suma de les 19.",
+    "autoria": "Instituto de Estudios Fiscales (IEF), organisme del Ministeri d'Economia i Hisenda, amb un grup de treball de diversos organismes de l'Administració Central",
+    "tipus_autor": "institució pública (Govern d'Espanya)",
+    "estatus": "Estimació oficial publicada una sola vegada (any 2005), per mandat parlamentari",
+    "metodologia": "Comissió d'experts sobre metodologia de les balances fiscals (Informe de 2006, publicat per l'IEF el 2008)",
+    "dades_base": "Comptabilitat Nacional (IGAE i INE), sector públic empresarial estatal i fluxos amb la UE"
+  },
+  "ief2005_CB-2B": {
+    "nom": "IEF – Ministeri d'Economia i Hisenda (2008), versió CB-2B",
+    "enfocament": "carrega_benefici",
+    "variant": "impost de societats 50/50; interessos del deute segons l'estalvi",
+    "ambit": "Sector públic estatal: Administració Central, Seguretat Social, empreses públiques inversores i relacions amb la UE",
+    "anys": [
+      2005,
+      2005
+    ],
+    "preus": "euros corrents",
+    "font": "Instituto de Estudios Fiscales (2008). Las balanzas fiscales de las CC.AA. españolas con las AA.PP. centrales 2005. Madrid, 15-07-2008. Quadres 1-6 (transcripció verificada).",
+    "url": "https://www.hacienda.gob.es/GabineteMinistro/Varios/BalanzasFiscalesCCAA.pdf",
+    "publicat": [
+      "ingressos_meur",
+      "despeses_meur",
+      "saldo_meur",
+      "pub_saldo_pct_pib",
+      "pib_meur"
+    ],
+    "calculat": {
+      "poblacio": "Padró INE, mitjana 2005-2006",
+      "neutralitzacions": "Càlcul propi"
+    },
+    "nota": "En càrrega-benefici, la part dels ingressos i despeses imputada a no residents ('Resto del Mundo') no s'assigna a cap comunitat; la neutralització es fa sobre la suma de les 19.",
+    "autoria": "Instituto de Estudios Fiscales (IEF), organisme del Ministeri d'Economia i Hisenda, amb un grup de treball de diversos organismes de l'Administració Central",
+    "tipus_autor": "institució pública (Govern d'Espanya)",
+    "estatus": "Estimació oficial publicada una sola vegada (any 2005), per mandat parlamentari",
+    "metodologia": "Comissió d'experts sobre metodologia de les balances fiscals (Informe de 2006, publicat per l'IEF el 2008)",
+    "dades_base": "Comptabilitat Nacional (IGAE i INE), sector públic empresarial estatal i fluxos amb la UE"
+  },
+  "ief2005_FM-1": {
+    "nom": "IEF – Ministeri d'Economia i Hisenda (2008), versió FM-1",
+    "enfocament": "flux_monetari",
+    "variant": "impost de societats imputat 1/3 remuneració d'assalariats, 1/3 VAB, 1/3 inversió",
+    "ambit": "Sector públic estatal: Administració Central, Seguretat Social, empreses públiques inversores i relacions amb la UE",
+    "anys": [
+      2005,
+      2005
+    ],
+    "preus": "euros corrents",
+    "font": "Instituto de Estudios Fiscales (2008). Las balanzas fiscales de las CC.AA. españolas con las AA.PP. centrales 2005. Madrid, 15-07-2008. Quadres 1-6 (transcripció verificada).",
+    "url": "https://www.hacienda.gob.es/GabineteMinistro/Varios/BalanzasFiscalesCCAA.pdf",
+    "publicat": [
+      "ingressos_meur",
+      "despeses_meur",
+      "saldo_meur",
+      "pub_saldo_pct_pib",
+      "pib_meur"
+    ],
+    "calculat": {
+      "poblacio": "Padró INE, mitjana 2005-2006",
+      "neutralitzacions": "Càlcul propi"
+    },
+    "nota": "En càrrega-benefici, la part dels ingressos i despeses imputada a no residents ('Resto del Mundo') no s'assigna a cap comunitat; la neutralització es fa sobre la suma de les 19.",
+    "autoria": "Instituto de Estudios Fiscales (IEF), organisme del Ministeri d'Economia i Hisenda, amb un grup de treball de diversos organismes de l'Administració Central",
+    "tipus_autor": "institució pública (Govern d'Espanya)",
+    "estatus": "Estimació oficial publicada una sola vegada (any 2005), per mandat parlamentari",
+    "metodologia": "Comissió d'experts sobre metodologia de les balances fiscals (Informe de 2006, publicat per l'IEF el 2008)",
+    "dades_base": "Comptabilitat Nacional (IGAE i INE), sector públic empresarial estatal i fluxos amb la UE"
+  },
+  "ief2005_FM-2": {
+    "nom": "IEF – Ministeri d'Economia i Hisenda (2008), versió FM-2",
+    "enfocament": "flux_monetari",
+    "variant": "impost de societats imputat 50% remuneració d'assalariats, 25% VAB, 25% inversió",
+    "ambit": "Sector públic estatal: Administració Central, Seguretat Social, empreses públiques inversores i relacions amb la UE",
+    "anys": [
+      2005,
+      2005
+    ],
+    "preus": "euros corrents",
+    "font": "Instituto de Estudios Fiscales (2008). Las balanzas fiscales de las CC.AA. españolas con las AA.PP. centrales 2005. Madrid, 15-07-2008. Quadres 1-6 (transcripció verificada).",
+    "url": "https://www.hacienda.gob.es/GabineteMinistro/Varios/BalanzasFiscalesCCAA.pdf",
+    "publicat": [
+      "ingressos_meur",
+      "despeses_meur",
+      "saldo_meur",
+      "pub_saldo_pct_pib",
+      "pib_meur"
+    ],
+    "calculat": {
+      "poblacio": "Padró INE, mitjana 2005-2006",
+      "neutralitzacions": "Càlcul propi"
+    },
+    "nota": "En càrrega-benefici, la part dels ingressos i despeses imputada a no residents ('Resto del Mundo') no s'assigna a cap comunitat; la neutralització es fa sobre la suma de les 19.",
+    "autoria": "Instituto de Estudios Fiscales (IEF), organisme del Ministeri d'Economia i Hisenda, amb un grup de treball de diversos organismes de l'Administració Central",
+    "tipus_autor": "institució pública (Govern d'Espanya)",
+    "estatus": "Estimació oficial publicada una sola vegada (any 2005), per mandat parlamentari",
+    "metodologia": "Comissió d'experts sobre metodologia de les balances fiscals (Informe de 2006, publicat per l'IEF el 2008)",
+    "dades_base": "Comptabilitat Nacional (IGAE i INE), sector públic empresarial estatal i fluxos amb la UE"
+  },
+  "scpt": {
+    "nom": "SCPT – Ministeri d'Hisenda",
+    "enfocament": "carrega_benefici",
+    "ambit": "'Administració central augmentada': gairebé tot el sector públic; el finançament autonòmic i local hi apareix com a despesa i els tributs cedits com a ingrés",
+    "anys": [
+      2005,
+      2014
+    ],
+    "preus": "euros corrents",
+    "font": "Ministerio de Hacienda. Sistema de Cuentas Públicas Territorializadas, informes i llibres de resultats 2011, 2012, 2013 i 2014. El valor de 2005 és el de de la Fuente, Barberán i Uriel (2014) recollit a l'informe de 2011.",
+    "url": "https://www.hacienda.gob.es/es-ES/CDI/Paginas/OtraInformacionEconomica/Sistema-cuentas-territorializadas.aspx",
+    "publicat": [
+      "ingressos_meur",
+      "despeses_meur",
+      "saldo_meur",
+      "pub_saldo_pct_pib",
+      "pub_rel_meur",
+      "pub_rel_pct_pib",
+      "pub_rel_orig_meur",
+      "pub_rel_orig_pct_pib",
+      "pub_rel_orig_eur_hab",
+      "poblacio"
+    ],
+    "calculat": {
+      "n_pob_*": "És el saldo relatiu oficial (darrera revisió publicada); el càlcul propi (n_pob_calc_meur) el reprodueix",
+      "pib_meur": "Llibres de resultats (2011, 2013, 2014); 2012 inferit del saldo relatiu publicat",
+      "altres neutralitzacions": "Càlcul propi a partir del saldo absolut publicat"
+    },
+    "nota": "Ceuta i Melilla s'hi presenten agregades. Hisenda va deixar de publicar l'SCPT després del exercici 2014.",
+    "autoria": "Ministeri d'Hisenda (informes publicats pel Ministeri; part de les dades provenen de la Secretaria General de Coordinació Autonòmica i Local), amb la metodologia d'Ángel de la Fuente (FEDEA / IAE-CSIC), Ramón Barberán i Ezequiel Uriel",
+    "tipus_autor": "institució pública (Govern d'Espanya) amb metodologia acadèmica",
+    "estatus": "Estadística oficial: operació inclosa al Pla Estadístic Nacional 2017-2020 (RD 410/2016); el valor de 2005 és una estimació acadèmica amb la mateixa metodologia",
+    "metodologia": "de la Fuente, Barberán i Uriel (2014), FEDEA EEE 2014-03",
+    "dades_base": "Liquidació dels Pressuposts Generals de l'Estat i de la Seguretat Social, recaptació tributària (AEAT i hisendes forals), inversions d'empreses públiques (AENA, ADIF, Ports...) i fons europeus"
+  }
+}

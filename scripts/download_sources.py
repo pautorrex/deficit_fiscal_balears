@@ -1,0 +1,90 @@
+"""Descarrega (o torna a descarregar) els fitxers originals de data/raw i en verifica l'empremta SHA-256.
+
+Execucio:  python3 scripts/download_sources.py            # descarrega els que falten i verifica
+           python3 scripts/download_sources.py --manifest # regenera data/raw/MANIFEST.csv
+
+Les taules de l'INE s'obtenen de l'API JSON (servicios.ine.es); les seves xifres poden canviar quan
+l'INE revisa les series, de manera que l'empremta registrada correspon a la data de descarrega.
+"""
+import csv
+import hashlib
+import sys
+import urllib.request
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "data" / "raw"
+H = "https://www.hacienda.gob.es/cdi/cuentas%20territorializadas/"
+INE = "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/{}?nult=60&tip=A"
+FONTS = [
+    # (cami a data/raw, URL, descripcio)
+    ("hacienda_scpt/scpt_2011_informe.pdf", H + "scpt%202011%20informe.pdf", "SCPT 2011, informe"),
+    ("hacienda_scpt/scpt_2011_resultados.xls", H + "scpt%202011%20resultados.xls", "SCPT 2011, resultats"),
+    ("hacienda_scpt/scpt_2012_informe.pdf", H + "scpt%202012%20informe.pdf", "SCPT 2012, informe"),
+    ("hacienda_scpt/scpt_2012_resultados.xls", H + "scpt%202012%20resultados.xls", "SCPT 2012, resultats"),
+    ("hacienda_scpt/informe_del_ministerio_scpt_13vf.pdf", H + "informe%20del%20ministerio%20scpt%2013vf.pdf", "SCPT 2013, informe"),
+    ("hacienda_scpt/scpt_resultados_13v_cuadros_web.xlsx", H + "scpt%20resultados_13v_cuadros_web.xlsx", "SCPT 2013, resultats"),
+    ("hacienda_scpt/informe_ministerio_scpt_2014.pdf", H + "informe_ministerio_scpt_2014.pdf", "SCPT 2014, informe"),
+    ("hacienda_scpt/scpt_2014_resultados_cuadros.xlsx", H + "scpt_2014_resultados_cuadros.xlsx", "SCPT 2014, resultats"),
+    ("hacienda_altres/np_2024-03-12_cuentas_territorializadas.pdf",
+     "https://www.hacienda.gob.es/GabineteMinistro/notas%20prensa/2024/s.e.hacienda/12-03-24-np-datos-cuentas-territorializadas.pdf",
+     "Nota de premsa d'Hisenda sobre les dades de base de 2021 publicades per l'IEF"),
+    ("ief_2005/BalanzasFiscalesCCAA.pdf", "https://www.hacienda.gob.es/GabineteMinistro/Varios/BalanzasFiscalesCCAA.pdf",
+     "IEF (2008): balances fiscals 2005, carrega-benefici i flux monetari"),
+    ("ief_2005/Metodologia_BalanzasFiscales.pdf", "https://www.hacienda.gob.es/GabineteMinistro/Varios/Metodologia_BalanzasFiscales.pdf",
+     "Comissio d'experts (2006): Informe sobre metodologia de calcul de les balances fiscals"),
+    ("uriel_barberan/NBF2007.pdf", "https://www.uv.es/uriel/publicaciones/NBF2007.pdf",
+     "Uriel i Barberan (2007), Fundacion BBVA, 1991-2005"),
+    ("uriel_barberan/Barberan_Uriel_2018_HPE.pdf", "https://www.uv.es/uriel/publicaciones/197%202018%20HPE.pdf",
+     "Barberan i Uriel (2018), Hacienda Publica Espanola 224, 1991-2011"),
+    ("fedea/eee2014-03.pdf", "https://documentos.fedea.net/pubs/eee/eee2014-03.pdf",
+     "de la Fuente, Barberan i Uriel (2014): metodologia SCPT i resultats 2011"),
+    ("fedea/SCPT_informe_2005.pdf", "https://fedea.net/docs/hacienda-autonomica/SCPT_informe_2005.pdf",
+     "de la Fuente, Barberan i Uriel: SCPT 2005"),
+    ("fedea/eee2017-20.pdf", "https://documentos.fedea.net/pubs/eee/eee2017-20.pdf", "de la Fuente (2017)"),
+    ("fedea/eee2019-08.pdf", "https://documentos.fedea.net/pubs/eee/eee2019-08.pdf",
+     "de la Fuente: Balanzas fiscales, que son y para que sirven"),
+    ("fedea/ap2024-19.pdf", "https://documentos.fedea.net/pubs/ap/2024/ap2024-19.pdf",
+     "de la Fuente (2024): Las balanzas fiscales y algunas cuestiones relacionadas"),
+    ("ine/tabla_82284.json", INE.format(82284), "INE, Comptabilitat Regional: PIB a preus corrents"),
+    ("ine/tabla_82286.json", INE.format(82286), "INE, Comptabilitat Regional: PIB, taxes de volum"),
+    ("ine/tabla_2853.json", INE.format(2853), "INE, xifres oficials del padro per comunitats"),
+]
+
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def main():
+    man = RAW / "MANIFEST.csv"
+    prev = {}
+    if man.exists():
+        prev = {r["fitxer"]: r for r in csv.DictReader(open(man, encoding="utf-8"))}
+    rows, ok = [], True
+    for path, url, desc in FONTS:
+        p = RAW / path
+        if not p.exists():
+            p.parent.mkdir(parents=True, exist_ok=True)
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            p.write_bytes(urllib.request.urlopen(req, timeout=120).read())
+            print("descarregat", path)
+        h = sha(p)
+        old = prev.get(path)
+        if old and old["sha256"] != h and "--manifest" not in sys.argv:
+            print("ATENCIO: l'empremta no coincideix amb el manifest:", path)
+            ok = False
+        rows.append(dict(fitxer=path, url=url, descripcio=desc, sha256=h,
+                         data_descarrega=old["data_descarrega"] if old and old["sha256"] == h else date.today().isoformat()))
+    if "--manifest" in sys.argv or not man.exists():
+        with open(man, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+        print("manifest escrit:", man)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()
