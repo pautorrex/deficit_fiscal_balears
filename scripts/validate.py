@@ -181,6 +181,31 @@ for y in (2021, 2022):
     print(f"     {y}: dèficit agregat imputat {D:,.0f} M€; Balears: saldo relatiu {x.n_pob_meur['IB']:,.0f} M€ "
           f"({x.n_pob_pct_pib['IB']:.2f} % del PIB); r amb SCPT 2014 = {corr:.3f}")
 
+# Serie principal (regim comu): 2021-2022 identica a l'estimacio; 2011-2014 reprodueix el
+# recalcul de l'SCPT oficial sense els territoris forals
+# IRPF: l'indicador ha de ser la liquidacio definitiva de l'any (FEDEA, quadre A.6). El 2022 la fila
+# «valor normativo» de l'IEF hi coincideix exactament (comprovacio creuada de les dues fonts).
+import ief_2021_2022 as IEFv  # noqa: E402
+_f22 = IEFv.irpf_liquidacio(2022)
+_g22 = next(f for f in IEFv.llegeix(IEFv.DIR / "2022_bd_gastos.xlsx") if f["full"].startswith("Financiaci")
+            and f["etiqueta"].startswith("IRPF") and "normativo" in f["etiqueta"].lower())
+check("IRPF 2022: la liquidació (FEDEA, quadre A.6) coincideix amb la fila normativa de l'IEF (±1 M€)",
+      max(abs(_f22[u] - _g22["reg"][u]) for u in _f22) <= 1)
+check("IRPF 2021: liquidació de FEDEA llegida per a les 15 comunitats", len(IEFv.irpf_liquidacio(2021)) == 15)
+
+print("Sèrie principal (règim comú):")
+for y, ib in ((2011, -5.42), (2012, -4.90), (2013, -5.65), (2014, -5.43)):
+    r = df[(df.serie == "rc") & (df["any"] == y) & (df.territori == "IB")].iloc[0]
+    check(f"rc {y}: Balears {r.n_pob_pct_pib:.2f} % del PIB (recàlcul de l'SCPT oficial sense forals)",
+          abs(r.n_pob_pct_pib - ib) < 0.01)
+for y in (2021, 2022):
+    a_ = df[(df.serie == "rc") & (df["any"] == y)].set_index("territori").n_pob_meur
+    b_ = df[(df.serie == "ief2122") & (df["any"] == y)].set_index("territori").n_pob_meur
+    check(f"rc {y}: idèntica a l'estimació pròpia", (a_ - b_.loc[a_.index]).abs().max() < 1e-6)
+for y in (2011, 2012, 2013, 2014, 2021, 2022):
+    z = df[(df.serie == "rc") & (df["any"] == y)]
+    check(f"rc {y}: suma dels saldos neutralitzats = 0", abs(z.n_pob_meur.sum()) < 0.01)
+
 print("\nIlles Balears, saldo en % del PIB (observat | neutralitzat per poblacio):")
 ib = df[df.territori == "IB"].sort_values(["serie", "any"])
 for _, r in ib.iterrows():

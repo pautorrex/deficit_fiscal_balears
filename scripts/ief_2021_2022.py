@@ -235,8 +235,33 @@ def homogeneitza_ss(ING, GAS):
     return out
 
 
+IRPF_FEDEA = {2021: "eee2023-25.pdf", 2022: "eee2024-26.pdf"}
+NOM_FEDEA = {"Cataluña": "CT", "Galicia": "GA", "Andalucía": "AN", "Asturias": "AS", "Cantabria": "CB",
+             "La Rioja": "RI", "Murcia": "MC", "Valencia": "VC", "Aragón": "AR", "C-La Mancha": "CM",
+             "Canarias": "CN", "Extremadura": "EX", "Baleares": "IB", "Madrid": "MD", "Cast. y León": "CL"}
+
+
+def irpf_liquidacio(any_):
+    """Quadre A.6 de de la Fuente (FEDEA, EEE 2023/25 i 2024/26), font: liquidacio del sistema de
+    financament de l'any (Ministeri d'Hisenda): IRPF sense capacitat normativa, M€."""
+    from common import pdf_text
+    L = pdf_text(RAW / "fedea" / IRPF_FEDEA[any_])
+    i = next(n for n, l in enumerate(L) if "Cuadro A.6:" in l and str(any_) in l)
+    out = {}
+    for l in L[i:i + 30]:
+        for nom, codi in NOM_FEDEA.items():
+            m = re.match(r"\s*" + re.escape(nom) + r"\s+([\d.]+)\s", l)
+            if m:
+                out[codi] = float(m.group(1).replace(".", ""))
+        m = re.match(rf"\s*Total {any_}\s+([\d.]+)\s", l)
+        if m:
+            tot = float(m.group(1).replace(".", ""))
+    assert len(out) == 15 and abs(sum(out.values()) - tot) <= 8, (any_, out)
+    return out
+
+
 def calcula(any_, variant=()):
-    """variant: proves de sensibilitat ("theta0", "atur_scpt14", "programes_pob")."""
+    """variant: proves de sensibilitat ("theta0", "atur_scpt14", "programes_pob", "irpf_ief", "sense_homog")."""
     global SCPT14
     if SCPT14 is None:
         SCPT14 = scpt2014()
@@ -266,11 +291,13 @@ def calcula(any_, variant=()):
     theta = 0.0 if "theta0" in variant else T / (T + sum(CONS[u] for u in ES) / 1000)
     qpob = quotes(POB, RC)
 
-    # IRPF: quota normativa de la liquidacio del sistema de financament (tram autonomic sense
-    # capacitat normativa, per residencia del contribuent). Ceuta i Melilla: rati de l'SCPT 2014.
+    # IRPF: rendiment normatiu del tram autonomic (sense capacitat normativa) a la liquidacio
+    # definitiva de l'any, que es distribueix per residencia del contribuent. Ceuta i Melilla: rati
+    # de l'SCPT 2014. La fila «valor normativo» de l'IEF esta en termes pressupostaris (entregues a
+    # compte): el 2022 coincideix exactament amb la liquidacio, pero el 2021 no.
     irpf_row = next(f for f in GAS if f["full"].startswith("Financiaci") and f["etiqueta"].startswith("IRPF")
                     and "normativo" in f["etiqueta"].lower())
-    IRPF = {u: irpf_row["reg"][u] for u in RC}
+    IRPF = ({u: irpf_row["reg"][u] for u in RC} if "irpf_ief" in variant else dict(irpf_liquidacio(any_)))
     i14 = SCPT14["I111"]
     IRPF["CEML"] = sum(IRPF.values()) * i14["CEML"] / sum(i14[u] for u in RC if u != "CEML")
 

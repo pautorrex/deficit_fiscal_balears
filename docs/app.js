@@ -61,8 +61,8 @@ function niceTicks(lo, hi, n = 5) {
   for (let v = Math.floor(lo / step) * step; v <= hi + 1e-9; v += step) t.push(Math.round(v / step) * step);
   return t;
 }
-const tickFmt = (v) => {
-  if (state.mesura === "pct_pib") return nf(Number.isInteger(v) ? 0 : 1).format(v) + " %";
+const tickFmt = (v, m = state.mesura) => {
+  if (m === "pct_pib") return nf(Number.isInteger(v) ? 0 : 1).format(v) + " %";
   if (Math.abs(v) >= 10000) return nf(0).format(v / 1000) + " mil";
   return nf(0).format(v);
 };
@@ -96,7 +96,7 @@ function mitjana(s, yr, mesura = state.mesura, neutr = state.neutr) {
   if (!den) return null;
   return mesura === "pct_pib" ? (num / den) * 100 : (num * 1e6) / den;
 }
-const nomMitjana = (s) => (s === "ief2122" ? "Mitjana del règim comú" : "Mitjana estatal");
+const nomMitjana = (s) => (s === "ief2122" || s === "rc" ? "Mitjana del règim comú" : "Mitjana estatal");
 const anys = (s) => [...new Set(DB.files.filter((r) => r.serie === s).map((r) => r.any))].sort((a, b) => a - b);
 const territorisDe = (s) => [...new Set(DB.files.filter((r) => r.serie === s && !["ES", "RDM"].includes(r.territori)).map((r) => r.territori))];
 const nomT = (t) => (t === "ES" ? "Espanya" : DB.territoris[t] || t);
@@ -138,12 +138,12 @@ function etiquetaAny(yr, W, nAnys) {
   if (W < 560) return yr % 5 === 0 ? String(yr) : null;
   return yr % 2 === 1 ? `'${String(yr).slice(2)}` : null;
 }
-function yAxis(f, ticks, y) {
+function yAxis(f, ticks, y, m = state.mesura) {
   const g = el("g", { class: "tick" }, f.svg);
   for (const t of ticks) {
     el("line", { x1: f.m.l, x2: f.W - f.m.r, y1: y(t), y2: y(t), stroke: css("--grid"), "stroke-width": 1 }, g);
     const tx = el("text", { x: f.m.l - 8, y: y(t) + 4, "text-anchor": "end" }, g);
-    tx.textContent = tickFmt(t);
+    tx.textContent = tickFmt(t, m);
   }
 }
 
@@ -352,28 +352,28 @@ function drawComparacio() {
 }
 
 // ---------------------------------------------------------------- 3. ranquing
-function drawRanquing() {
-  const s = document.getElementById("r-serie").value;
-  const yr = +document.getElementById("r-any").value;
-  const box = document.getElementById("rank");
-  const data = territorisDe(s).map((t) => ({ t, v: valor(fila(s, yr, t)) })).filter((d) => d.v !== null && d.v !== undefined);
-  if (!data.length) { box.textContent = "Aquesta font no ofereix aquesta mesura per a l'any triat."; document.getElementById("rank-table").replaceChildren(); return; }
+// cfg: font, any, mesura, neutralització i ids dels elements (gràfic, títol, subtítol, mitjana, taula)
+function rankChart({ s, yr, m, n, ids }) {
+  const box = document.getElementById(ids.box);
+  const fmt_ = (v) => fmt(v, m);
+  const data = territorisDe(s).map((t) => ({ t, v: valor(fila(s, yr, t), m, n) })).filter((d) => d.v !== null && d.v !== undefined);
+  if (!data.length) { box.textContent = "Aquesta font no ofereix aquesta mesura per a l'any triat."; document.getElementById(ids.table).replaceChildren(); return; }
   data.sort((a, b) => a.v - b.v);
   const rowH = 26;
   const nar = estret(box);
   const f = frame(box, data.length * rowH + 40, nar ? { t: 8, r: 52, b: 28, l: 112 } : { t: 8, r: 70, b: 28, l: 150 });
-  const ref = refValor();
+  const ref = (m === "iaf" ? 100 : 0);
   let lo = Math.min(ref, ...data.map((d) => d.v)), hi = Math.max(ref, ...data.map((d) => d.v));
   const ticks = niceTicks(lo, hi, nar ? 3 : 6); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
   const x = (v) => f.m.l + ((v - lo) / (hi - lo)) * f.iw;
   const g = el("g", { class: "tick" }, f.svg);
   for (const t of ticks) {
     el("line", { x1: x(t), x2: x(t), y1: f.m.t, y2: f.H - f.m.b, stroke: css("--grid"), "stroke-width": 1 }, g);
-    const tx = el("text", { x: x(t), y: f.H - 8, "text-anchor": "middle" }, g); tx.textContent = tickFmt(t);
+    const tx = el("text", { x: x(t), y: f.H - 8, "text-anchor": "middle" }, g); tx.textContent = tickFmt(t, m);
   }
   el("line", { x1: x(ref), x2: x(ref), y1: f.m.t, y2: f.H - f.m.b, stroke: css("--axis"), "stroke-width": 1 }, f.svg);
   const bh = 16;
-  const mv = mitjana(s, yr);
+  const mv = mitjana(s, yr, m, n);
   data.forEach((d, i) => {
     const cy = f.m.t + i * rowH + rowH / 2;
     const isIB = d.t === "IB";
@@ -391,47 +391,52 @@ function drawRanquing() {
     lab.textContent = nomT(d.t) + (FORALS.has(d.t) ? " *" : "");
     if (isIB || i === 0 || i === data.length - 1) {
       const vt = el("text", { x: neg ? xa - 6 : xb + 6, y: cy + 4, "text-anchor": neg ? "end" : "start", class: isIB ? "label-strong" : "" }, f.svg);
-      vt.textContent = fmt(d.v);
+      vt.textContent = fmt_(d.v);
       if (neg && xa - 6 - 60 < f.m.l) { vt.setAttribute("x", xb + 6); vt.setAttribute("text-anchor", "start"); }
     }
     const hit = el("rect", { x: f.m.l - f.m.l, y: cy - rowH / 2, width: f.W, height: rowH, fill: "transparent" }, f.svg);
     hit.addEventListener("pointermove", (e) => {
       const rr = fila(s, yr, d.t);
       tooltip(e, `${nomT(d.t)}, ${yr} · posició ${i + 1} de ${data.length}`, [
-        { color: col, valor: fmt(d.v), nom: state.mesura === "iaf" ? "IAF" : NEUTR_TXT[state.neutr] },
-        ...(state.mesura !== "iaf" && state.neutr !== "obs" && valor(rr, state.mesura, "obs") !== null
-          ? [{ color: "transparent", valor: fmt(valor(rr, state.mesura, "obs")), nom: "sense neutralitzar" }] : []),
-        ...(revisio(rr) !== null && Math.abs(revisio(rr) - d.v) > 1e-9
-          ? [{ color: "transparent", valor: fmt(revisio(rr)), nom: `revisat a l'informe de ${yr + 1}` }] : []),
+        { color: col, valor: fmt_(d.v), nom: m === "iaf" ? "IAF" : NEUTR_TXT[n] },
+        ...(m !== "iaf" && n !== "obs" && valor(rr, m, "obs") !== null
+          ? [{ color: "transparent", valor: fmt_(valor(rr, m, "obs")), nom: "sense neutralitzar" }] : []),
+        ...(revisio(rr, m, n) !== null && Math.abs(revisio(rr, m, n) - d.v) > 1e-9
+          ? [{ color: "transparent", valor: fmt_(revisio(rr, m, n)), nom: `revisat a l'informe de ${yr + 1}` }] : []),
       ]);
     });
     hit.addEventListener("pointerleave", amaga);
   });
   // mitjana estatal per sobre de les barres (si no coincideix amb la línia de referència)
-  if (mv !== null && Math.abs(mv - ref) > 0.05 * (state.mesura === "eur_hab" ? 100 : 1)) {
+  if (mv !== null && Math.abs(mv - ref) > 0.05 * (m === "eur_hab" ? 100 : 1)) {
     const xm = x(Math.max(lo, Math.min(hi, mv)));
     el("line", { x1: xm, x2: xm, y1: f.m.t, y2: f.H - f.m.b, stroke: css("--neutral-mark-strong"), "stroke-width": 2, "stroke-dasharray": "5 4" }, f.svg);
   }
-  const mitTxt = mv === null ? "" : `${nomMitjana(s)}: ${fmt(mv)}`;
-  document.getElementById("rank-mit").textContent = mitTxt && (Math.abs(mv - ref) > 0.05 * (state.mesura === "eur_hab" ? 100 : 1)
-    ? `Línia discontínua: ${mitTxt.toLowerCase()} (agregat: suma de saldos ÷ suma de ${state.mesura === "pct_pib" ? "PIB" : "població"}).`
-    : `La línia vertical és la ${nomMitjana(s).toLowerCase()} (${state.mesura === "iaf" ? "100" : "0"} per construcció).`);
+  const mitTxt = mv === null ? "" : `${nomMitjana(s)}: ${fmt_(mv)}`;
+  document.getElementById(ids.mit).textContent = mitTxt && (Math.abs(mv - ref) > 0.05 * (m === "eur_hab" ? 100 : 1)
+    ? `Línia discontínua: ${mitTxt.toLowerCase()} (agregat: suma de saldos ÷ suma de ${m === "pct_pib" ? "PIB" : "població"}).`
+    : `La línia vertical és la ${nomMitjana(s).toLowerCase()} (${m === "iaf" ? "100" : "0"} per construcció).`);
   const pos = data.findIndex((d) => d.t === "IB") + 1;
-  document.getElementById("rank-title").textContent = `${yr}: les Balears, en la posició ${pos} de ${data.length} (de més deficitària a més excedentària)`;
-  document.getElementById("rank-sub").textContent = `${DB.series[s].nom} · ${MESURA_TXT[state.mesura]}${state.mesura === "iaf" ? " (ordenat de menor a major)" : " · " + NEUTR_TXT[state.neutr]}`;
-  if (state.mesura === "iaf") document.getElementById("rank-title").textContent = `${yr}: índex d'autofinançament (>100 = contribuent net)`;
-  taula(s, yr);
+  document.getElementById(ids.title).textContent = `${yr}: les Balears, en la posició ${pos} de ${data.length} (de més deficitària a més excedentària)`;
+  document.getElementById(ids.sub).textContent = `${DB.series[s].nom} · ${MESURA_TXT[m]}${m === "iaf" ? " (ordenat de menor a major)" : " · " + NEUTR_TXT[n]}`;
+  if (m === "iaf") document.getElementById(ids.title).textContent = `${yr}: índex d'autofinançament (>100 = contribuent net)`;
+  taula(s, yr, n, ids.table);
 }
 
-function taula(s, yr) {
-  const cont = document.getElementById("rank-table");
+function drawRanquing() {
+  rankChart({ s: document.getElementById("r-serie").value, yr: +document.getElementById("r-any").value, m: state.mesura, n: state.neutr,
+    ids: { box: "rank", title: "rank-title", sub: "rank-sub", mit: "rank-mit", table: "rank-table" } });
+}
+
+function taula(s, yr, n = n, tableId = "rank-table") {
+  const cont = document.getElementById(tableId);
   cont.replaceChildren();
   const t = h("table");
   const cols = [["Territori", null], ["Ingressos (M€)", (r) => r.ingressos_meur, "meur"], ["Despeses (M€)", (r) => r.despeses_meur, "meur"],
     ["Saldo observat (M€)", (r) => r.saldo_meur, "meur"], ["Saldo observat (% PIB)", (r) => r.saldo_pct_pib, "pct_pib"],
-    ["Neutralitzat (M€)", (r) => valor(r, "meur", state.neutr === "obs" ? "pob" : state.neutr), "meur"],
-    ["Neutralitzat (% PIB)", (r) => valor(r, "pct_pib", state.neutr === "obs" ? "pob" : state.neutr), "pct_pib"],
-    ["Neutralitzat (€/hab)", (r) => valor(r, "eur_hab", state.neutr === "obs" ? "pob" : state.neutr), "eur_hab"],
+    ["Neutralitzat (M€)", (r) => valor(r, "meur", n === "obs" ? "pob" : n), "meur"],
+    ["Neutralitzat (% PIB)", (r) => valor(r, "pct_pib", n === "obs" ? "pob" : n), "pct_pib"],
+    ["Neutralitzat (€/hab)", (r) => valor(r, "eur_hab", n === "obs" ? "pob" : n), "eur_hab"],
     ["IAF", (r) => r.iaf, "iaf"]];
   if (s === "scpt" && DB.files.some((r) => r.serie === s && r.any === yr && r.pub_rel_rev_meur != null))
     cols.splice(8, 0, ["Saldo relatiu revisat l'any següent (% PIB)", (r) => r.pub_rel_rev_pct_pib, "pct_pib"]);
@@ -448,7 +453,7 @@ function taula(s, yr) {
     tb.appendChild(row);
   }
   t.appendChild(tb); cont.appendChild(t);
-  cont.appendChild(h("p", { class: "caption" }, `Neutralització de la taula: ${NEUTR_TXT[state.neutr === "obs" ? "pob" : state.neutr]}. «–» indica que la font no permet calcular-ho.`));
+  cont.appendChild(h("p", { class: "caption" }, `Neutralització de la taula: ${NEUTR_TXT[n === "obs" ? "pob" : n]}. «–» indica que la font no permet calcular-ho.`));
 }
 
 // ---------------------------------------------------------------- 4. dumbbell 2005
@@ -504,24 +509,29 @@ function drawDumbbell() {
 }
 
 // ---------------------------------------------------------------- xifres destacades i fonts
+// ================================================================ PORTADA: sèrie principal (règim comú)
+// 2011-2014: SCPT oficial amb el perímetre del règim comú; 2021-2022: estimació pròpia. Neutralitzat per població.
+const P = { m: "pct_pib" };
+const PANYS = [2011, 2012, 2013, 2014, 2021, 2022];
+const pv = (t, yr, m = P.m) => valor(fila("rc", yr, t), m, "pob");
+const ORIGEN = (yr) => (yr <= 2014
+  ? "Xifra oficial d'Hisenda (SCPT), recalculada sense Navarra ni el País Basc per tenir el mateix perímetre que el 2021-2022."
+  : "Estimació d'aquesta web amb les dades oficials de l'Institut d'Estudis Fiscals i els criteris d'Hisenda.");
+const ORDINAL = ["primera", "segona", "tercera", "quarta", "cinquena"];
+
 function tiles() {
   const box = document.getElementById("tiles"); box.replaceChildren();
-  const scptY = 2014;
-  const rows = territorisDe("scpt").map((t) => ({ t, v: valor(fila("scpt", scptY, t), "pct_pib", "pob") })).sort((a, b) => a.v - b.v);
+  const rows = territorisDe("rc").map((t) => ({ t, v: pv(t, 2022, "pct_pib") })).sort((a, b) => a.v - b.v);
   const pos = rows.findIndex((r) => r.t === "IB") + 1;
+  const abans = rows.slice(0, pos - 1).map((r) => nomT(r.t));
   const items = [
-    ["Saldo de les Balears, darrera dada oficial (SCPT 2014)", fmt(valor(fila("scpt", 2014, "IB"), "pct_pib", "pob"), "pct_pib"),
-      `del PIB, càrrega-benefici, neutralitzat. ${fmt(valor(fila("scpt", 2014, "IB"), "meur", "pob"), "meur")}. Posició ${pos} de ${rows.length} (només Madrid és més deficitària).`],
-    ["2005, càrrega-benefici (IEF, CB-1A)", fmt(valor(fila("ief2005_CB-1A", 2005, "IB"), "pct_pib", "obs"), "pct_pib"),
-      "del PIB, saldo observat (sense neutralitzar). Estimació oficial de l'Institut d'Estudis Fiscals."],
-    ["2005, flux monetari (IEF, FM-1)", fmt(valor(fila("ief2005_FM-1", 2005, "IB"), "pct_pib", "obs"), "pct_pib"),
-      "del PIB, saldo observat. El més deficitari de totes les comunitats amb aquest enfocament."],
+    ["Saldo fiscal de les Balears, 2022", fmt(pv("IB", 2022, "pct_pib"), "pct_pib"),
+      `del PIB: ${fmt(pv("IB", 2022, "meur"), "meur")}, ${fmt(pv("IB", 2022, "eur_hab"), "eur_hab")} per habitant. Estimació pròpia.`],
+    ["Posició entre les comunitats, 2022", `${ORDINAL[pos - 1] || pos + "a"}`,
+      `més deficitària de ${rows.length}${abans.length ? ` (abans: ${abans.join(", ")})` : ""}. Comunitats de règim comú, en % del PIB.`],
+    ["2014, darrer any amb xifres d'Hisenda", fmt(pv("IB", 2014, "pct_pib"), "pct_pib"),
+      `del PIB, sense Navarra ni el País Basc, com el 2022. La xifra publicada, amb totes les comunitats, és ${fmt(valor(fila("scpt", 2014, "IB"), "pct_pib", "pob"), "pct_pib")}.`],
   ];
-  const r22 = territorisDe("ief2122").map((t) => ({ t, v: valor(fila("ief2122", 2022, t), "pct_pib", "pob") })).sort((a, b) => a.v - b.v);
-  const p22 = r22.findIndex((r) => r.t === "IB") + 1;
-  if (p22) items.splice(1, 0, ["2022, estimació pròpia (dades de base de l'IEF)", fmt(valor(fila("ief2122", 2022, "IB"), "pct_pib", "pob"), "pct_pib"),
-    `del PIB, mateix criteri que l'SCPT. ${fmt(valor(fila("ief2122", 2022, "IB"), "meur", "pob"), "meur")}. Posició ${p22} de ${r22.length} (només règim comú). Càlcul d'aquesta web, no xifra oficial.`]);
-  if (pos !== 2) items[0][2] = items[0][2].replace(" (només Madrid és més deficitària)", "");
   for (const [l, v, n] of items) {
     const d = h("div", { class: "tile" });
     d.append(h("div", { class: "label" }, l), h("div", { class: "value" }, v), h("div", { class: "note" }, n));
@@ -529,9 +539,92 @@ function tiles() {
   }
 }
 
+function drawPEvol() {
+  const box = document.getElementById("pevol");
+  const nar = estret(box);
+  const f = frame(box, nar ? 300 : 360, nar ? { t: 34, r: 12, b: 30, l: 50 } : { t: 34, r: 150, b: 30, l: 64 });
+  const t1 = document.getElementById("p-t1").value, t2 = document.getElementById("p-t2").value;
+  const ts = [["IB", "--series-1"], [t1, "--series-2"], [t2, "--series-3"]].filter(([t], i, a) => t && a.findIndex((q) => q[0] === t) === i);
+  const lines = ts.map(([t, c]) => ({ t, c: css(c), pts: PANYS.map((yr) => ({ x: yr, y: pv(t, yr) })).filter((p) => p.y !== null) }));
+  const all = lines.flatMap((l) => l.pts.map((p) => p.y)).concat([0]);
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+  const ticks = niceTicks(lo, hi, 5); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  // eix x trencat: 2011-2014 | 2015-2020 sense dades | 2021-2022
+  const GAP = 2.2;
+  const pos = (yr) => (yr <= 2014 ? yr - 2011 : 3 + GAP + (yr - 2021));
+  const X = (p) => f.m.l + ((p + 0.5) / (4 + GAP + 1)) * f.iw;
+  const x = (yr) => X(pos(yr));
+  const y = (v) => f.m.t + (1 - (v - lo) / (hi - lo)) * f.ih;
+  // banda de l'estimació pròpia i etiquetes dels trams
+  el("rect", { x: X(2.5 + GAP), y: f.m.t, width: X(4.5 + GAP) - X(2.5 + GAP), height: f.ih, fill: css("--grid"), opacity: 0.55 }, f.svg);
+  yAxis(f, ticks, y, P.m);
+  const top = (p, txt) => { const t = el("text", { x: X(p), y: f.m.t - 12, "text-anchor": "middle", class: "label-strong small-label" }, f.svg); t.textContent = txt; };
+  top(1.5, nar ? "Oficial" : "Oficial (Hisenda)");
+  top(3.5 + GAP, nar ? "Estimació" : "Estimació pròpia");
+  const gx = X((3.5 + 2.5 + GAP) / 2);
+  (nar ? ["sense", "dades"] : ["2015–2020", "sense dades"]).forEach((txt, i) => {
+    const t = el("text", { x: gx, y: f.m.t + f.ih / 2 - 6 + i * 15, "text-anchor": "middle" }, f.svg); t.textContent = txt;
+  });
+  // eix d'anys
+  const g = el("g", { class: "tick" }, f.svg);
+  for (const yr of PANYS) { const t = el("text", { x: x(yr), y: f.H - 8, "text-anchor": "middle" }, g); t.textContent = nar ? `'${String(yr).slice(2)}` : String(yr); }
+  // zero = mitjana
+  el("line", { x1: f.m.l, x2: f.W - f.m.r, y1: y(0), y2: y(0), stroke: css("--axis"), "stroke-width": 1 }, f.svg);
+  { const t = el("text", { x: f.m.l + 4, y: y(0) - 5, class: "small-label" }, f.svg); t.textContent = "0 = mitjana"; }
+  // línies (un tram per període) i punts: plens = oficial, buits = estimació
+  const ends = [];
+  for (const l of lines) {
+    for (const seg of [l.pts.filter((p) => p.x <= 2014), l.pts.filter((p) => p.x >= 2021)]) {
+      if (seg.length > 1) el("path", { d: "M" + seg.map((p) => `${x(p.x)},${y(p.y)}`).join("L"), fill: "none", stroke: l.c, "stroke-width": 2, "stroke-linejoin": "round" }, f.svg);
+    }
+    for (const p of l.pts) {
+      const of = p.x <= 2014;
+      el("circle", { cx: x(p.x), cy: y(p.y), r: of ? 4 : 4.5, fill: of ? l.c : css("--surface-1"), stroke: of ? css("--surface-1") : l.c, "stroke-width": 2 }, f.svg);
+    }
+    const last = l.pts[l.pts.length - 1];
+    if (last) ends.push({ x: x(last.x), y: y(last.y), txt: `${nomT(l.t)} ${fmt(last.y, P.m)}`, ib: l.t === "IB" });
+  }
+  ends.sort((a, b) => a.y - b.y);
+  ends.forEach((e, i) => {
+    if (nar || (i && Math.abs(ends[i - 1].y - e.y) < 15)) return;
+    const t = el("text", { x: e.x + 10, y: e.y + 4, class: e.ib ? "label-strong" : "" }, f.svg); t.textContent = e.txt;
+  });
+  // tooltip
+  const cross = el("line", { y1: f.m.t, y2: f.H - f.m.b, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden" }, f.svg);
+  const hit = el("rect", { x: f.m.l, y: f.m.t, width: f.iw, height: f.ih, fill: "transparent" }, f.svg);
+  hit.addEventListener("pointermove", (e) => {
+    const r = f.svg.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * f.W;
+    const yr = PANYS.reduce((b, v) => (Math.abs(x(v) - px) < Math.abs(x(b) - px) ? v : b), PANYS[0]);
+    cross.setAttribute("x1", x(yr)); cross.setAttribute("x2", x(yr)); cross.setAttribute("visibility", "visible");
+    tooltip(e, `${yr} · ${yr <= 2014 ? "oficial (Hisenda)" : "estimació pròpia"}`,
+      lines.map((l) => ({ color: l.c, valor: fmt(pv(l.t, yr), P.m), nom: nomT(l.t) })));
+  });
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); amaga(); });
+  // llegenda
+  const lg = document.getElementById("pevol-legend"); lg.replaceChildren();
+  for (const l of lines) { const k = h("span", { class: "key" }); const i = h("i", { class: "line" }); i.style.background = l.c; k.append(i, document.createTextNode(nomT(l.t))); lg.appendChild(k); }
+  for (const [ple, txt] of [[true, "xifra oficial"], [false, "estimació pròpia"]]) {
+    const k = h("span", { class: "key" }); const i = h("i", { class: "dot" });
+    i.style.border = `2px solid ${css("--neutral-mark-strong")}`; i.style.background = ple ? css("--neutral-mark-strong") : "transparent";
+    k.append(i, document.createTextNode(txt)); lg.appendChild(k);
+  }
+  document.getElementById("pevol-sub").textContent = `${MESURA_TXT[P.m]} · dèficit de l'Estat repartit per població, com fa Hisenda`;
+}
+
+function drawPRank() {
+  const yr = +document.getElementById("p-any").value;
+  rankChart({ s: "rc", yr, m: P.m, n: "pob", ids: { box: "prank", title: "prank-title", sub: "prank-sub", mit: "prank-mit", table: "prank-table" } });
+  document.getElementById("prank-sub").textContent = `${MESURA_TXT[P.m]} · ${yr <= 2014 ? "xifra oficial (Hisenda)" : "estimació pròpia"} · comunitats de règim comú`;
+  document.getElementById("prank-origen").textContent = `${yr}: ${ORIGEN(yr)}`;
+}
+
+function renderMain() { drawPEvol(); drawPRank(); }
+
 function fonts() {
   const box = document.getElementById("sources"); box.replaceChildren();
-  const grups = [["scpt", ["scpt"]], ["ief", Object.keys(DB.series).filter((k) => k.startsWith("ief2005_"))], ["bu2018", ["bu2018"]], ["ub2007", ["ub2007"]], ["ief2122", ["ief2122"]]];
+  const grups = [["scpt", ["scpt"]], ["ief", Object.keys(DB.series).filter((k) => k.startsWith("ief2005_"))], ["bu2018", ["bu2018"]], ["ub2007", ["ub2007"]], ["ief2122", ["ief2122"]], ["rc", ["rc"]]];
   for (const [, keys] of grups) {
     const m = DB.series[keys[0]];
     const d = h("div", { class: "source" });
@@ -634,6 +727,8 @@ function notaSerie(s) {
     if (m === "eur_hab") return ["mixt", "Saldo oficial de l'IEF; el pas a euros per habitant és càlcul propi.", "Amb el padró de l'INE (mitjana 2005-2006)."];
     return ["publicat", "Oficial: publicat per l'Instituto de Estudios Fiscales (Ministeri d'Economia i Hisenda).", ""];
   }
+  if (s === "rc") return ["mixt", "2011-2014: ingressos i despeses oficials d'Hisenda, amb el saldo recalculat sense Navarra ni el País Basc. 2021-2022: estimació pròpia.",
+    "És la sèrie de la portada. Els dos trams segueixen la mateixa metodologia i el mateix perímetre."];
   if (s === "ief2122") {
     const base = "Ningú no publica balances càrrega-benefici d'aquests anys: les calcula aquesta web amb les dades de base de l'IEF i els criteris de l'SCPT.";
     const det = "Només règim comú (15 comunitats i Ceuta i Melilla): l'IEF no publica els ingressos de Navarra i el País Basc. "
@@ -713,6 +808,7 @@ function omple(sel, opts, val) {
 function seriesOpts() {
   return [["scpt", "SCPT – Hisenda (oficial), 2011-2014"], ["bu2018", "Barberán i Uriel (2018), 1991-2011"], ["ub2007", "Uriel i Barberán (2007), 1991-2005"],
     ["ief2122", "Estimació pròpia amb dades de l'IEF, 2021-2022"],
+    ["rc", "Sèrie principal (règim comú), 2011-2014 i 2021-2022"],
     ...Object.keys(DB.series).filter((k) => k.startsWith("ief2005_")).map((k) => [k, `IEF 2005, ${k.split("_")[1]} (${DB.series[k].enfocament === "flux_monetari" ? "flux monetari" : "càrrega-benefici"})`])];
 }
 function updateControls() {
@@ -727,7 +823,12 @@ function updateControls() {
   const ys = anys(rs.value).filter((y) => valor(fila(rs.value, y, "IB")) !== null);
   omple(ra, ys.slice().reverse().map((y) => [y, y]), ra.value || ys[ys.length - 1]);
 }
+const advObert = () => document.getElementById("avancat").open;
 function renderAll() {
+  renderMain();
+  if (advObert()) renderAdv();
+}
+function renderAdv() {
   updateControls();
   drawEvolucio(); drawComparacio(); drawRanquing(); drawDumbbell();
   const iefKeys = Object.keys(DB.series).filter((k) => k.startsWith("ief2005_"));
@@ -742,12 +843,23 @@ async function init() {
   const raw = await res.json();
   DB = { series: raw.series, territoris: raw.territoris, files: raw.files.map((r) => Object.fromEntries(raw.columnes.map((c, i) => [c, r[i]]))) };
   IDX = new Map(DB.files.map((r) => [`${r.serie}|${r.any}|${r.territori}`, r]));
-  omple(document.getElementById("c-serie"), seriesOpts().slice(0, 4), "bu2018");
+  omple(document.getElementById("c-serie"), seriesOpts().slice(0, 5), "bu2018");
   omple(document.getElementById("r-serie"), seriesOpts(), "scpt");
-  document.getElementById("f-mesura").addEventListener("change", (e) => { state.mesura = e.target.value; renderAll(); });
-  document.getElementById("f-neutr").addEventListener("change", (e) => { state.neutr = e.target.value; renderAll(); });
-  for (const id of ["c-serie", "c-t1", "c-t2", "r-serie", "r-any", "d-cb", "d-fm"]) document.getElementById(id).addEventListener("change", renderAll);
-  tiles(); fonts(); renderAll();
+  document.getElementById("f-mesura").addEventListener("change", (e) => { state.mesura = e.target.value; renderAdv(); });
+  document.getElementById("f-neutr").addEventListener("change", (e) => { state.neutr = e.target.value; renderAdv(); });
+  for (const id of ["c-serie", "c-t1", "c-t2", "r-serie", "r-any", "d-cb", "d-fm"]) document.getElementById(id).addEventListener("change", renderAdv);
+  const ts = territorisDe("rc").filter((t) => t !== "IB").sort((a, b) => nomT(a).localeCompare(nomT(b), "ca"));
+  omple(document.getElementById("p-t1"), [["", "—"], ...ts.map((t) => [t, nomT(t)])], "CT");
+  omple(document.getElementById("p-t2"), [["", "—"], ...ts.map((t) => [t, nomT(t)])], "MD");
+  omple(document.getElementById("p-any"), PANYS.slice().reverse().map((y) => [y, y]), 2022);
+  document.getElementById("p-mesura").addEventListener("change", (e) => { P.m = e.target.value; renderMain(); });
+  for (const id of ["p-t1", "p-t2"]) document.getElementById(id).addEventListener("change", drawPEvol);
+  document.getElementById("p-any").addEventListener("change", drawPRank);
+  const adv = document.getElementById("avancat");
+  adv.addEventListener("toggle", () => { if (adv.open) renderAdv(); });
+  const obre = () => { const id = location.hash.slice(1); const t = id && document.getElementById(id); if (t && adv.contains(t) && !adv.open) { adv.open = true; t.scrollIntoView(); } };
+  window.addEventListener("hashchange", obre);
+  tiles(); fonts(); renderAll(); obre();
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAll, 150); });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
 }

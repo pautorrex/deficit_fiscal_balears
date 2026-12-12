@@ -25,6 +25,10 @@ També permet triar com es neutralitza el dèficit de l'Administració central.
 
 Després del 2014 cap institució no ha publicat balances per a totes les comunitats. Per a 2021 i 2022, l'IEF ha publicat les dades de base sense calcular-ne saldos. Aquest repositori en fa una estimació pròpia amb els criteris de l'SCPT (`scripts/ief_2021_2022.py`; METODOLOGIA.md, secció 5.6). Només cobreix el règim comú i no és una xifra oficial.
 
+## La web
+
+La portada mostra la sèrie principal: el saldo neutralitzat per població (criteri d'Hisenda) de les comunitats de règim comú. Inclou 2011–2014, a partir de l'SCPT oficial, i 2021–2022, a partir de l'estimació pròpia, amb el mateix perímetre. Al costat de cada gràfic hi ha una explicació breu de com s'ha fet. La resta de sèries (1991–2014), els dos enfocaments i els altres criteris de neutralització són a la secció plegada «Per aprofundir».
+
 ## Estructura
 
 ```

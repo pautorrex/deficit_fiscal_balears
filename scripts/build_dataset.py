@@ -396,7 +396,8 @@ afegeix("ief2122", dict(
     url="https://www.ief.es/investigacion/saldosFiscales.vbhtml",
     publicat=[],
     calculat={"ingressos_meur/despeses_meur": "Càlcul propi: la part que l'IEF regionalitza es manté; la resta "
-              "es reparteix amb els criteris de l'SCPT (vegeu METODOLOGIA.md, 5.6). El 2021 s'hi afegeixen, "
+              "es reparteix amb els criteris de l'SCPT (vegeu METODOLOGIA.md, 5.6). L'IRPF, amb la liquidació definitiva "
+              "del finançament autonòmic de cada any (FEDEA, quadre A.6). El 2021 s'hi afegeixen, "
               "estimades, les partides de la Seguretat Social que aquell fitxer no inclou",
               "pib_meur/poblacio": "Indicadors del mateix fitxer de criteris de l'IEF (INE)",
               "neutralitzacions": "Càlcul propi, sobre la suma de les 15 comunitats de règim comú i Ceuta i Melilla"},
@@ -404,6 +405,42 @@ afegeix("ief2122", dict(
          "en una «primera fase», sense saldos. No inclou Navarra ni el País Basc, i per això el saldo relatiu "
          "no és idèntic al de l'SCPT (amb les dades de 2014, el de les Balears hi surt 0,3 punts de PIB menys "
          "negatiu). El 2021 és un any de COVID (ERTO, fons extraordinaris).",
+), pd.concat(recs, ignore_index=True))
+
+# --------------------------------------------------------------------------------------------
+# 6. Serie principal de la web: regim comu (15 comunitats + Ceuta i Melilla) amb la metodologia de
+#    l'SCPT. 2011-2014: ingressos i despeses oficials de l'SCPT, sense Navarra ni el Pais Basc (nomes
+#    canvia el perimetre de la neutralitzacio). 2021-2022: l'estimacio propia de la seccio 5.
+# --------------------------------------------------------------------------------------------
+_prev = pd.concat(FILES, ignore_index=True)
+_cols = ["territori", "any", "ingressos_meur", "despeses_meur", "poblacio", "pib_meur"]
+recs = []
+for y in (2011, 2012, 2013, 2014, 2021, 2022):
+    src = "scpt" if y <= 2014 else "ief2122"
+    z = _prev[(_prev.serie == src) & (_prev["any"] == y) & _prev.territori.isin(IEF2122.RC)][_cols].copy()
+    assert sorted(z.territori) == sorted(IEF2122.RC), (y, sorted(z.territori))
+    z["saldo_meur"] = z["despeses_meur"] - z["ingressos_meur"]
+    recs.append(completa(z, IEF2122.RC))
+afegeix("rc", dict(
+    nom="Sèrie principal: règim comú amb la metodologia de l'SCPT (2011-2014 oficial; 2021-2022 estimació pròpia)",
+    enfocament="carrega_benefici",
+    ambit="'Administració central augmentada' de l'SCPT; 15 comunitats de règim comú i Ceuta i Melilla",
+    anys=[2011, 2022], preus="euros corrents",
+    font="2011-2014: Ministeri d'Hisenda, Sistema de Cuentas Públicas Territorializadas (ingressos i despeses "
+         "per comunitat). 2021-2022: estimació pròpia amb les dades de base de l'IEF (vegeu-ne la fitxa).",
+    url="https://www.ief.es/investigacion/saldosFiscales.vbhtml",
+    publicat=[],
+    calculat={"2011-2014": "Ingressos i despeses oficials de l'SCPT; el saldo neutralitzat es recalcula sense "
+              "Navarra ni el País Basc, per tenir el mateix perímetre que el 2021-2022",
+              "2021-2022": "Estimació pròpia (sèrie ief2122)"},
+    nota="Els dos trams segueixen la mateixa metodologia (de la Fuente, Barberán i Uriel, 2014) i el mateix "
+         "perímetre, però el 2011-2014 la imputació la va fer Hisenda i el 2021-2022 aquesta web. Del 2015 al "
+         "2020 no hi ha dades.",
+    autoria="2011-2014: Ministeri d'Hisenda (SCPT). 2021-2022: càlcul propi d'aquesta web amb dades de l'IEF",
+    tipus_autor="institució pública i càlcul propi",
+    estatus="2011-2014: dades oficials, perímetre ajustat. 2021-2022: estimació pròpia, no oficial",
+    metodologia="de la Fuente, Barberán i Uriel (2014), FEDEA EEE 2014-03",
+    dades_base="SCPT (2011-2014); IEF, SEPE i INE (2021-2022)",
 ), pd.concat(recs, ignore_index=True))
 
 # --------------------------------------------------------------------------------------------
