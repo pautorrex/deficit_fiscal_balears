@@ -110,9 +110,17 @@ const amaga = () => (TT.style.display = "none");
 // ---------------------------------------------------------------- eixos comuns
 function frame(container, height, margin) {
   container.replaceChildren();
-  const W = Math.max(320, container.clientWidth);
+  const W = Math.max(280, container.clientWidth);
   const svg = el("svg", { viewBox: `0 0 ${W} ${height}`, height, role: "img" }, container);
   return { svg, W, H: height, m: margin, iw: W - margin.l - margin.r, ih: height - margin.t - margin.b };
+}
+// Pantalla estreta (mobil): menys marges, menys etiquetes; els valors queden a la llegenda i al tooltip
+const estret = (box) => box.clientWidth < 560;
+// Etiquetes de l'eix d'anys segons l'amplada disponible
+function etiquetaAny(yr, W, nAnys) {
+  if (nAnys <= 6 || W >= 820) return String(yr);
+  if (W < 560) return yr % 5 === 0 ? String(yr) : null;
+  return yr % 2 === 1 ? `'${String(yr).slice(2)}` : null;
 }
 function yAxis(f, ticks, y) {
   const g = el("g", { class: "tick" }, f.svg);
@@ -126,7 +134,8 @@ function yAxis(f, ticks, y) {
 // ---------------------------------------------------------------- 1. evolucio
 function drawEvolucio() {
   const box = document.getElementById("evol");
-  const f = frame(box, 380, { t: 16, r: 150, b: 34, l: 64 });
+  const nar = estret(box);
+  const f = frame(box, nar ? 320 : 380, nar ? { t: 16, r: 12, b: 34, l: 44 } : { t: 16, r: 150, b: 34, l: 64 });
   const series = LINIES.map((s) => ({
     s, pts: anys(s).map((y) => ({ x: y, y: valor(fila(s, y, "IB")) })).filter((p) => p.y !== null),
   }));
@@ -146,9 +155,10 @@ function drawEvolucio() {
   // eix x
   const gx = el("g", { class: "tick" }, f.svg);
   for (let yr = 1991; yr <= 2014; yr++) {
-    if (yr % 2 === 0 && f.W < 640) continue;
+    const lab = etiquetaAny(yr, f.W, 24);
+    if (lab === null) continue;
     const t = el("text", { x: x(yr), y: f.H - 10, "text-anchor": "middle" }, gx);
-    t.textContent = f.W < 820 ? `'${String(yr).slice(2)}` : yr;
+    t.textContent = lab;
   }
   // linia de referencia (0 o 100)
   el("line", { x1: f.m.l, x2: f.W - f.m.r, y1: y(refValor()), y2: y(refValor()), stroke: css("--axis"), "stroke-width": 1 }, f.svg);
@@ -168,7 +178,7 @@ function drawEvolucio() {
       const isolated = !d.pts.some((q) => Math.abs(q.x - p.x) === 1);
       if (isolated || p === d.pts[d.pts.length - 1]) el("circle", { cx: x(p.x), cy: y(p.y), r: 4, fill: col, stroke: css("--surface-1"), "stroke-width": 2 }, f.svg);
       // un punt aillat que no es el final (SCPT 2005) duu la seva etiqueta a la dreta
-      if (isolated && p !== d.pts[d.pts.length - 1]) {
+      if (!nar && isolated && p !== d.pts[d.pts.length - 1]) {
         const t = el("text", { x: x(p.x) + 8, y: y(p.y) + 4 }, f.svg);
         t.textContent = `${SERIE_CURT[d.s].split(" (")[0].replace("SCPT – Hisenda", "SCPT")} ${p.x} ${fmt(p.y)}`;
       }
@@ -185,7 +195,8 @@ function drawEvolucio() {
       if (shape === "diamond") el("rect", { x: cx - 4, y: y(v) - 4, width: 8, height: 8, transform: `rotate(45 ${cx} ${y(v)})`, fill: css("--neutral-mark-strong"), stroke: css("--surface-1"), "stroke-width": 1.5 }, f.svg);
       else el("circle", { cx, cy: y(v), r: 4, fill: css("--surface-1"), stroke: css("--neutral-mark-strong"), "stroke-width": 2 }, f.svg);
     }
-    // etiqueta a l'esquerra, per no topar amb el punt de l'SCPT 2005
+    // etiqueta a l'esquerra, per no topar amb el punt de l'SCPT 2005 (al mobil, nomes la llegenda)
+    if (nar) return;
     const t = el("text", { x: cx - 9, y: y((a + b) / 2) + 4, "text-anchor": "end" }, f.svg);
     t.textContent = label;
   };
@@ -193,7 +204,7 @@ function drawEvolucio() {
   iefMark(fm, "diamond", "IEF 2005 FM", -14);
   // etiquetes finals sense solapar: si xoquen, es deixa la llegenda
   ends.sort((a, b) => a.y - b.y);
-  for (let i = 0; i < ends.length; i++) {
+  for (let i = 0; i < (nar ? 0 : ends.length); i++) {
     const e = ends[i];
     const prev = ends[i - 1];
     if (prev && Math.abs(prev.y - e.y) < 15) continue;
@@ -256,7 +267,8 @@ function drawComparacio() {
   const s = document.getElementById("c-serie").value;
   const t1 = document.getElementById("c-t1").value, t2 = document.getElementById("c-t2").value;
   const box = document.getElementById("comp");
-  const f = frame(box, 320, { t: 16, r: 130, b: 34, l: 64 });
+  const nar = estret(box);
+  const f = frame(box, 320, nar ? { t: 16, r: 12, b: 34, l: 44 } : { t: 16, r: 130, b: 34, l: 64 });
   const ys = anys(s).filter((y) => s !== "scpt" || y >= 2011);
   const ts = [["IB", "--series-1"], [t1, "--series-2"], [t2, "--series-3"]].filter(([t], i, a) => t && a.findIndex((q) => q[0] === t) === i);
   const lines = ts.map(([t, c]) => ({ t, c: css(c), pts: ys.map((yr) => ({ x: yr, y: valor(fila(s, yr, t)) })).filter((p) => p.y !== null) }));
@@ -271,9 +283,10 @@ function drawComparacio() {
   yAxis(f, ticks, y);
   const gx = el("g", { class: "tick" }, f.svg);
   for (const yr of ys) {
-    if (ys.length > 12 && yr % 2 === 0 && f.W < 640) continue;
+    const lab = etiquetaAny(yr, f.W, ys.length);
+    if (lab === null) continue;
     const t = el("text", { x: x(yr), y: f.H - 10, "text-anchor": "middle" }, gx);
-    t.textContent = f.W < 820 && ys.length > 10 ? `'${String(yr).slice(2)}` : yr;
+    t.textContent = lab;
   }
   el("line", { x1: f.m.l, x2: f.W - f.m.r, y1: y(refValor()), y2: y(refValor()), stroke: css("--axis"), "stroke-width": 1 }, f.svg);
   const ends = [];
@@ -286,7 +299,7 @@ function drawComparacio() {
   }
   ends.sort((a, b) => a.y - b.y);
   ends.forEach((e, i) => {
-    if (i && Math.abs(ends[i - 1].y - e.y) < 15) return;
+    if (nar || (i && Math.abs(ends[i - 1].y - e.y) < 15)) return;
     const t = el("text", { x: e.x + 8, y: e.y + 4, class: "label-strong" }, f.svg); t.textContent = e.txt;
   });
   const cross = el("line", { y1: f.m.t, y2: f.H - f.m.b, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden" }, f.svg);
@@ -313,10 +326,11 @@ function drawRanquing() {
   if (!data.length) { box.textContent = "Aquesta font no ofereix aquesta mesura per a l'any triat."; document.getElementById("rank-table").replaceChildren(); return; }
   data.sort((a, b) => a.v - b.v);
   const rowH = 26;
-  const f = frame(box, data.length * rowH + 40, { t: 8, r: 70, b: 28, l: 150 });
+  const nar = estret(box);
+  const f = frame(box, data.length * rowH + 40, nar ? { t: 8, r: 52, b: 28, l: 112 } : { t: 8, r: 70, b: 28, l: 150 });
   const ref = refValor();
   let lo = Math.min(ref, ...data.map((d) => d.v)), hi = Math.max(ref, ...data.map((d) => d.v));
-  const ticks = niceTicks(lo, hi, 6); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  const ticks = niceTicks(lo, hi, nar ? 3 : 6); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
   const x = (v) => f.m.l + ((v - lo) / (hi - lo)) * f.iw;
   const g = el("g", { class: "tick" }, f.svg);
   for (const t of ticks) {
@@ -400,10 +414,11 @@ function drawDumbbell() {
   const data = territorisDe(cb).map((t) => ({ t, a: valor(fila(cb, 2005, t)), b: valor(fila(fm, 2005, t)) })).filter((d) => d.a !== null && d.b !== null);
   data.sort((p, q) => p.b - q.b);
   const rowH = 24;
-  const f = frame(box, data.length * rowH + 40, { t: 8, r: 70, b: 28, l: 150 });
+  const nar = estret(box);
+  const f = frame(box, data.length * rowH + 40, nar ? { t: 8, r: 16, b: 28, l: 112 } : { t: 8, r: 70, b: 28, l: 150 });
   const ref = refValor();
   let lo = Math.min(ref, ...data.flatMap((d) => [d.a, d.b])), hi = Math.max(ref, ...data.flatMap((d) => [d.a, d.b]));
-  const ticks = niceTicks(lo, hi, 6); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  const ticks = niceTicks(lo, hi, nar ? 3 : 6); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
   const x = (v) => f.m.l + ((v - lo) / (hi - lo)) * f.iw;
   const g = el("g", { class: "tick" }, f.svg);
   for (const t of ticks) {
@@ -426,6 +441,7 @@ function drawDumbbell() {
       const t1 = el("text", { x: x(lft) - 10, y: cy + 4, "text-anchor": "end", class: "label-strong" }, f.svg);
       t1.textContent = `FM ${fmt(d.b)} · CB ${fmt(d.a)}`;
       if (x(lft) - 10 - 170 < f.m.l) { t1.setAttribute("x", x(Math.max(d.a, d.b)) + 10); t1.setAttribute("text-anchor", "start"); }
+      if (x(lft) - 10 - 170 < f.m.l && x(Math.max(d.a, d.b)) + 10 + 170 > f.W) t1.remove();  // no hi cap: queda a la llegenda
     }
     const hit = el("rect", { x: 0, y: cy - rowH / 2, width: f.W, height: rowH, fill: "transparent" }, f.svg);
     hit.addEventListener("pointermove", (e) => tooltip(e, `${nomT(d.t)}, 2005`, [
@@ -435,7 +451,9 @@ function drawDumbbell() {
     hit.addEventListener("pointerleave", amaga);
   });
   const lg = document.getElementById("dumb-legend"); lg.replaceChildren();
-  for (const [cls, c, txt] of [["dot", cA, "Càrrega-benefici " + cb.split("_")[1]], ["diamond", cB, "Flux monetari " + fm.split("_")[1]]]) {
+  const ib = data.find((d) => d.t === "IB");
+  const ibTxt = (v) => (ib ? ` (Balears: ${fmt(v)})` : "");
+  for (const [cls, c, txt] of [["dot", cA, "Càrrega-benefici " + cb.split("_")[1] + ibTxt(ib && ib.a)], ["diamond", cB, "Flux monetari " + fm.split("_")[1] + ibTxt(ib && ib.b)]]) {
     const k = h("span", { class: "key" }); const i = h("i", { class: cls }); i.style.background = c; k.append(i, document.createTextNode(txt)); lg.appendChild(k);
   }
   document.getElementById("dumb-sub").textContent = `IEF (2008), any 2005 · ${MESURA_TXT[state.mesura]}${state.mesura === "iaf" ? "" : " · " + NEUTR_TXT[state.neutr]} · ordenat pel flux monetari`;
