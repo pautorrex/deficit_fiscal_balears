@@ -1,6 +1,6 @@
 # El saldo fiscal de les Illes Balears
 
-Base de dades i web per visualitzar la **balança fiscal** de les Illes Balears amb l'Administració central de l'Estat i comparar-la amb la resta de comunitats autònomes. Cobreix el període 1991–2014.
+Base de dades i web per visualitzar la **balança fiscal** de les Illes Balears amb l'Administració central de l'Estat i comparar-la amb la resta de comunitats autònomes. Cobreix el període 1991–2014 amb fonts oficials i acadèmiques, i 2021–2022 amb una estimació pròpia a partir de les dades de base de l'IEF.
 
 El projecte no tria una xifra «correcta». Presenta en paral·lel les fonts acadèmiques i oficials existents i els dos enfocaments legítims de càlcul:
 
@@ -20,9 +20,10 @@ També permet triar com es neutralitza el dèficit de l'Administració central.
 | IEF (2008) | 2005 | 4 variants CB i 2 de flux monetari | Instituto de Estudios Fiscales | Estimació oficial puntual |
 | Barberán i Uriel (2018) | 1991–2011 | Càrrega-benefici | Universitat de Saragossa i Universitat de València | Estimació acadèmica |
 | Uriel i Barberán (2007) | 1991–2005 | Càrrega-benefici | Fundación BBVA | Estimació acadèmica |
-| INE | 1991–2014 | — | Comptabilitat Regional, Padró i Estadística Continua de Població (PIB, deflactor, població) | Oficial |
+| Estimació pròpia (dades de base de l'IEF) | 2021–2022 | Càrrega-benefici (criteris de l'SCPT), només règim comú | Càlcul d'aquest repositori amb dades de l'IEF, el SEPE i l'INE | Càlcul propi, no oficial |
+| INE | 1991–2022 | — | Comptabilitat Regional, Padró, Estadística Continua de Població (PIB, deflactor, població) i EGATUR | Oficial |
 
-Després del 2014 no hi ha balances homogènies per a totes les comunitats.
+Després del 2014 cap institució no ha publicat balances per a totes les comunitats. Per a 2021 i 2022, l'IEF ha publicat les dades de base sense calcular-ne saldos. Aquest repositori en fa una estimació pròpia amb els criteris de l'SCPT (`scripts/ief_2021_2022.py`; METODOLOGIA.md, secció 5.6). Només cobreix el règim comú i no és una xifra oficial.
 
 ## Estructura
 

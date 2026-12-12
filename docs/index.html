@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El saldo fiscal de les Illes Balears</title>
-<meta name="description" content="Balances fiscals de les Illes Balears i de les altres comunitats autònomes amb l'Administració central: fonts oficials i acadèmiques, dos enfocaments metodològics i evolució 1991-2014.">
+<meta name="description" content="Balances fiscals de les Illes Balears i de les altres comunitats autònomes amb l'Administració central: fonts oficials i acadèmiques, dos enfocaments metodològics i evolució 1991-2014, amb una estimació pròpia per a 2021-2022.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -96,6 +96,7 @@
   <div class="card-body">
   <div class="chart-col">
   <div class="chart" id="rank"></div>
+    <p class="caption" id="rank-mit"></p>
     <p class="caption">* Comunitats de règim foral (concert econòmic basc i conveni navarrès): bona part dels seus fluxos fiscals passen pel cupo i l'aportació, i no pel sistema comú.</p>
     <details>
       <summary>Taula de dades d'aquest any</summary>
@@ -163,7 +164,9 @@
 
 <h3>Limitacions que convé tenir presents</h3>
 <ul>
-  <li><strong>No hi ha dades homogènies després de 2014.</strong> Hisenda va deixar de publicar l'SCPT després de l'exercici 2014. El març de 2024 l'IEF va publicar dades de base parcials de 2021, però sense calcular-ne saldos. Fins on hem pogut comprovar, no hi ha cap estimació oficial ni acadèmica posterior per a totes les comunitats.</li>
+  <li><strong>No hi ha cap balança oficial ni acadèmica després de 2014.</strong> Hisenda va deixar de publicar l'SCPT després de l'exercici 2014. L'IEF ha publicat les dades de base de 2021 (2024) i de 2022 (2025), però sense calcular-ne saldos. Del 2015 al 2020 no hi ha res.</li>
+  <li><strong>L'estimació de 2021-2022 és càlcul propi.</strong> Aplica a les dades de base de l'IEF els criteris d'imputació de l'SCPT (de la Fuente, Barberán i Uriel, 2014). Hi ha tres limitacions principals: només cobreix el règim comú, perquè l'IEF no publica els ingressos de Navarra i el País Basc; el 2021 és un any de COVID; i a les dades de la Seguretat Social del 2021 hi falten partides, que s'han completat amb l'estructura del 2022. Com a prova, el mètode aplicat al 2014 dona per a les Balears un saldo de −5,4 % del PIB, quan l'oficial és −5,8 %. L'estimació, doncs, tendeix a quedar-se lleugerament curta. Els detalls i les proves de sensibilitat són a METODOLOGIA.md (apartat 5.6).</li>
+  <li><strong>Mitjana estatal.</strong> Als gràfics 2 i 3 és l'agregat de tots els territoris de la font: la suma dels saldos dividida per la suma del PIB o de la població. No és la mitjana simple de les comunitats. Amb saldos neutralitzats val zero per construcció, i amb l'IAF val 100. A l'estimació de 2021-2022 és la mitjana del règim comú.</li>
   <li><strong>2009-2011 a Barberán i Uriel (2018).</strong> El dèficit de l'Administració central va ser enorme aquests anys. El saldo observat de les Balears hi passa a ser positiu, i el neutralitzat és molt més petit que el de l'SCPT del 2011. Els àmbits i les dades de base són diferents, i les fonts no expliquen la discrepància. No s'han d'empalmar les dues sèries.</li>
   <li><strong>Revisions oficials.</strong> Cada informe de l'SCPT revisa el saldo relatiu de l'any anterior, per «mejoras metodológicas menores y corrección de algunos errores». Per a les Balears, el 2012 va passar de −1.327 M€ (−5,07 % del PIB) a −1.658 M€ (−6,34 %). Les revisions només publiquen el saldo relatiu, no els ingressos ni les despeses. Per això, perquè totes les xifres d'un any surtin d'una mateixa edició, els gràfics mostren l'informe original de cada any, i el valor revisat apareix al quadre emergent i a la taula.</li>
   <li><strong>Errada detectada en una font oficial.</strong> Al quadre 5 de l'informe de l'SCPT de 2012, la columna de saldo per habitant no és coherent amb el saldo total ni amb el llibre de resultats en Excel del mateix Ministeri. Per exemple, per a Navarra l'informe diu 573 €/hab i l'Excel 417 €/hab. Fem servir el valor coherent amb l'Excel.</li>
@@ -178,7 +181,7 @@
 <p><a href="data/saldos_fiscals.csv" download>saldos_fiscals.csv</a> (totes les sèries, format llarg) · <a href="data/series.json" download>series.json</a> (fitxes de les fonts). Els fitxers originals, els scripts que els processen i les validacions són al <a href="https://github.com/pautorrex/deficit_fiscal_balears">repositori</a>.</p>
 
 <footer>
-  Dades descarregades el 12 de desembre de 2026. Fonts primàries: Ministeri d'Hisenda (SCPT 2011-2014), Instituto de Estudios Fiscales (2008), Uriel i Barberán (2007), Barberán i Uriel (2018), INE (Comptabilitat Regional, Padró i Estadística Continua de Població). Les neutralitzacions alternatives, els valors per habitant (excepte els de l'SCPT), la conversió a euros corrents de Barberán i Uriel (2018) i el PIB i la població de les sèries acadèmiques són càlcul propi, documentat a METODOLOGIA.md.
+  Dades descarregades el 12 de desembre de 2026. Fonts primàries: Ministeri d'Hisenda (SCPT 2011-2014), Instituto de Estudios Fiscales (2008 i dades de base de 2021-2022), Uriel i Barberán (2007), Barberán i Uriel (2018), SEPE (despesa en prestacions d'atur), INE (Comptabilitat Regional, Padró, Estadística Continua de Població i EGATUR). Les neutralitzacions alternatives, els valors per habitant (excepte els de l'SCPT), la conversió a euros corrents de Barberán i Uriel (2018), el PIB i la població de les sèries acadèmiques i tota la sèrie 2021-2022 són càlcul propi, documentat a METODOLOGIA.md.
 </footer>
 </main>
 <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>

@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 H = "https://www.hacienda.gob.es/cdi/cuentas%20territorializadas/"
 INE = "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/{}?nult=60&tip=A"
+IEF = "https://www.ief.es/docs/investigacion/saldosfiscales/"
+SEPE = "https://sede.sepe.gob.es/es/portaltrabaja/resources/sede/datos_abiertos/datos/Gastos_Prestaciones_{}_csv.csv"
 FONTS = [
     # (cami a data/raw, URL, descripcio)
     ("hacienda_scpt/scpt_2011_informe.pdf", H + "scpt%202011%20informe.pdf", "SCPT 2011, informe"),
@@ -47,6 +49,22 @@ FONTS = [
      "de la Fuente: Balanzas fiscales, que son y para que sirven"),
     ("fedea/ap2024-19.pdf", "https://documentos.fedea.net/pubs/ap/2024/ap2024-19.pdf",
      "de la Fuente (2024): Las balanzas fiscales y algunas cuestiones relacionadas"),
+    ("fedea/eee2023-25.pdf", "https://documentos.fedea.net/pubs/eee/2023/eee2023-25.pdf",
+     "de la Fuente: liquidacio del sistema de financament autonomic de 2021 (contrast de l'IRPF normatiu)"),
+    ("fedea/eee2024-26.pdf", "https://documentos.fedea.net/pubs/eee/2024/eee2024-26.pdf",
+     "de la Fuente: liquidacio del sistema de financament autonomic de 2022 (quadre A.6, IRPF normatiu)"),
+] + [
+    # IEF: dades de base de 2021 (publicades el 2024) i 2022 (2025), «primera fase», sense saldos
+    (f"ief_2021_2022/{a}_{f}", IEF + ("" if a == 2021 else "2022_") + f, f"IEF, dades de base {a}: {d}")
+    for a in (2021, 2022)
+    for f, d in [("bd_ingresos.xlsx", "ingressos territorialitzats"), ("bd_gastos.xlsx", "despeses territorialitzades"),
+                 ("bd_criterios.xlsx", "indicadors de repartiment"), ("presentacion_datos_DEF.pdf", "presentacio")]
+] + [
+    (f"sepe/Gastos_Prestaciones_{a}_csv.csv", SEPE.format(a), f"SEPE, despesa en prestacions d'atur per provincia, {a}")
+    for a in (2014, 2021, 2022)
+] + [
+    ("ine/egatur_75714.json", "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/75714?nult=120",
+     "INE, EGATUR (taula 75714): despesa dels turistes internacionals"),
     ("ine/tabla_82284.json", INE.format(82284), "INE, Comptabilitat Regional: PIB a preus corrents"),
     ("ine/tabla_82286.json", INE.format(82286), "INE, Comptabilitat Regional: PIB, taxes de volum"),
     ("ine/tabla_2853.json", INE.format(2853), "INE, xifres oficials del padro per comunitats"),
@@ -86,7 +104,10 @@ def main():
             print("descarregat", path)
         elif not p.exists():
             p.parent.mkdir(parents=True, exist_ok=True)
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            hd = {"User-Agent": "Mozilla/5.0"}
+            if url.startswith(IEF):  # el servidor de l'IEF nomes respon amb aquestes capcaleres
+                hd.update({"Accept": "*/*", "Referer": "https://www.ief.es/investigacion/saldosFiscales.vbhtml"})
+            req = urllib.request.Request(url, headers=hd)
             p.write_bytes(urllib.request.urlopen(req, timeout=120).read())
             print("descarregat", path)
         h = sha(p)

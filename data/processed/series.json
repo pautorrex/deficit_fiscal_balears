@@ -269,5 +269,29 @@
     "estatus": "Estadística oficial: operació inclosa al Pla Estadístic Nacional 2017-2020 (RD 410/2016); el valor de 2005 és una estimació acadèmica amb la mateixa metodologia",
     "metodologia": "de la Fuente, Barberán i Uriel (2014), FEDEA EEE 2014-03",
     "dades_base": "Liquidació dels Pressuposts Generals de l'Estat i de la Seguretat Social, recaptació tributària (AEAT i hisendes forals), inversions d'empreses públiques (AENA, ADIF, Ports...) i fons europeus"
+  },
+  "ief2122": {
+    "nom": "Estimació pròpia amb les dades de base de l'IEF (2021-2022)",
+    "enfocament": "carrega_benefici",
+    "ambit": "'Administració central augmentada' com a l'SCPT (el finançament autonòmic i local hi apareix com a despesa i els tributs cedits com a ingrés), consolidada amb la UE; només les 15 comunitats de règim comú i Ceuta i Melilla",
+    "anys": [
+      2021,
+      2022
+    ],
+    "preus": "euros corrents",
+    "font": "Instituto de Estudios Fiscales (2024 i 2025). Bases de datos de ingresos, gastos y criterios de imputación territorial, 2021 i 2022. Complementat amb: liquidació del sistema de finançament (quota normativa de l'IRPF, inclosa a les mateixes dades de l'IEF), SEPE (despesa en prestacions d'atur per província), INE (EGATUR, despesa dels turistes internacionals) i SCPT 2014 (distribució territorial de cada programa).",
+    "url": "https://www.ief.es/investigacion/saldosFiscales.vbhtml",
+    "publicat": [],
+    "calculat": {
+      "ingressos_meur/despeses_meur": "Càlcul propi: la part que l'IEF regionalitza es manté; la resta es reparteix amb els criteris de l'SCPT (vegeu METODOLOGIA.md, 5.6). El 2021 s'hi afegeixen, estimades, les partides de la Seguretat Social que aquell fitxer no inclou",
+      "pib_meur/poblacio": "Indicadors del mateix fitxer de criteris de l'IEF (INE)",
+      "neutralitzacions": "Càlcul propi, sobre la suma de les 15 comunitats de règim comú i Ceuta i Melilla"
+    },
+    "nota": "Ni oficial ni acadèmica: és un càlcul d'aquesta web. L'IEF només ha publicat les dades de base, en una «primera fase», sense saldos. No inclou Navarra ni el País Basc, i per això el saldo relatiu no és idèntic al de l'SCPT (amb les dades de 2014, el de les Balears hi surt 0,3 punts de PIB menys negatiu). El 2021 és un any de COVID (ERTO, fons extraordinaris).",
+    "autoria": "Càlcul propi d'aquesta web a partir de les dades de base de l'Instituto de Estudios Fiscales (Ministeri d'Hisenda), seguint la metodologia de l'SCPT",
+    "tipus_autor": "càlcul propi",
+    "estatus": "Estimació pròpia, no oficial ni acadèmica: l'IEF ha publicat les dades de base però no cap saldo",
+    "metodologia": "de la Fuente, Barberán i Uriel (2014), adaptada a les dades disponibles (METODOLOGIA.md, 5.6)",
+    "dades_base": "Obligacions i drets reconeguts de l'Estat, organismes, Seguretat Social, mútues, empreses públiques inversores i fons europeus, amb la regionalització parcial de l'IEF"
   }
 }

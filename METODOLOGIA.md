@@ -314,7 +314,9 @@ Per mostrar la sèrie anual en % del PIB i per habitant cal, doncs, reconstruir 
 
 ### 5.5 Fonts consultades però no incorporades
 
-**IEF, març de 2024.** L'IEF va publicar dades de base territorialitzades de 2021 (nota de premsa d'Hisenda, 12-3-2024), però **no les balances**. Calcular-les requeriria fer tota la imputació, cosa que queda fora d'aquesta versió.
+**IEF, 2024 i 2025.** L'IEF va publicar les dades de base territorialitzades de 2021 (nota de premsa d'Hisenda, 12-3-2024) i de 2022, però **no les balances**. Aquesta web en fa una estimació pròpia: vegeu la secció 5.6.
+
+**Generalitat de Catalunya, 2020–2021.** Ha publicat la balança de Catalunya d'aquests anys només en flux monetari (2021: −21.982 M€, 9,6 % del PIB). L'última en càrrega-benefici és la del 2019. No es poden comparar amb l'estimació de la secció 5.6, perquè l'enfocament i l'àmbit són diferents.
 
 **Generalitat de Catalunya.** Publica balances per FM i CB, però **només per a Catalunya**. No permet comparar les Balears.
 
@@ -323,12 +325,98 @@ Per mostrar la sèrie anual en % del PIB i per habitant cal, doncs, reconstruir 
 - EEE 2019/08 (*Balanzas fiscales: ¿qué son y para qué sirven?*);
 - AP 2024/19 (*Las balanzas fiscales y algunas cuestiones relacionadas*).
 
+### 5.6 Estimació pròpia 2021–2022 amb les dades de base de l'IEF
+
+**Què és.** Una balança càrrega-benefici de 2021 i 2022 **calculada per aquesta web**. No és cap xifra oficial ni acadèmica: ni Hisenda, ni l'IEF ni cap autor acadèmic no han publicat saldos per comunitats posteriors al 2014. Es mostra perquè, segons les fonts consultades, és l'única manera de tenir una perspectiva posterior al 2014 per a totes les comunitats.
+
+**Dades de base.** L'Instituto de Estudios Fiscales (IEF) ha publicat la «primera fase» de les cuentas territorializadas de 2021 (2024) i de 2022 (2025):
+- tres llibres per any: ingressos, despeses i indicadors de repartiment (fitxers `data/raw/ief_2021_2022/`);
+- ingressos i despeses de l'Estat, els organismes autònoms, la Seguretat Social i les mútues;
+- el finançament autonòmic, en valor normatiu i en valor real;
+- en milers d'euros, en termes pressupostaris (drets i obligacions reconeguts).
+
+Per a cada partida, l'IEF dona la part que ja sap atribuir a cada comunitat i la deixa sense repartir en quatre columnes: «varias comunidades», «servicios centrales», «extranjero» i «no regionalizado». **No calcula cap saldo** i no publica els ingressos de les hisendes forals.
+
+**Mètode.** S'apliquen els criteris de l'SCPT (de la Fuente, Barberán i Uriel 2014, quadres 8 i 9), amb aquestes regles. El codi és a `scripts/ief_2021_2022.py`.
+
+1. **El que l'IEF ja regionalitza es manté tal com ve.** Només es reparteix la part no regionalitzada, o la fila sencera si només porta el total. Cada partida conserva exactament el seu import (validació automàtica).
+2. **Ingressos.** Es fan servir les hipòtesis d'incidència de l'SCPT:
+
+| Ingrés | Indicador |
+|---|---|
+| IRPF | Residència: la fila «IRPF, valor normatiu» del finançament autonòmic. Coincideix amb el quadre A.6 de de la Fuente (EEE 2024/26) per al 2022: Balears 1.708 M€, total 57.704 M€ |
+| IVA i impostos especials | Consum dels residents (indicador de l'IEF). La part dels turistes estrangers (θ) es reparteix per població, com a l'SCPT. θ = despesa dels turistes (INE, EGATUR) ÷ (aquesta despesa + consum dels residents) |
+| Societats | 1/3 consum, 1/3 excedent brut d'explotació, 1/3 remuneració d'assalariats |
+| Cotitzacions | Ingressos regionalitzats de la Seguretat Social (residència del treballador) |
+| IRNR i ingressos no assignables | Població |
+| Altres | Indicador específic de l'IEF: primes d'assegurances, loteries i apostes, vehicles, ocupats públics (MUFACE, MUGEJU, ISFAS, drets passius)… |
+
+3. **Despeses.**
+   - **Atur (programa 251M):** despesa real del SEPE per comunitat de l'any. És la mateixa informació que fa servir l'SCPT, i sí que n'hi ha per al 2021 i el 2022.
+   - **Interessos del deute (951M):** en proporció a la despesa, excepte el finançament territorial i els fons europeus.
+   - **Classes passives (211N, 211O, 219N):** la distribució de les pensions de classes passives de l'SCPT 2014.
+   - **Programes de l'Estat i dels organismes que també eren a l'SCPT 2014:** la part no regionalitzada es reparteix amb la distribució que l'SCPT 2014 va fer d'aquell programa.
+   - **La resta:** Seguretat Social, mútues, fons europeus, inversions d'empreses públiques i programes nous. Es fa servir la part regionalitzada de la mateixa fila si és almenys la meitat de la fila, i la població si no ho és.
+4. **Consolidació amb la UE, com a l'SCPT.** No es compten ni l'aportació al pressupost de la UE (programa 943M) ni els fons que se'n reben. Sí que es compta la despesa que financen.
+5. **Finançament autonòmic.** En **valor real**, la quantitat efectivament transferida aquell any. L'SCPT també segueix aquest criteri. Inclou els fons COVID del 2021: el fons extraordinari de 13.500 M€ i la línia d'ajuts a empreses de 7.000 M€, de la qual corresponen 856 M€ a les Balears.
+
+**Àmbit.** Són les 15 comunitats de règim comú més Ceuta i Melilla, agregades com a l'SCPT. Navarra i el País Basc en queden fora perquè l'IEF no en publica els ingressos. La part de la despesa no regionalitzada que els correspondria es descompta amb el mateix indicador. Per tant, la neutralització i la «mitjana» són les del règim comú.
+
+**Homogeneïtzació del 2021.** Al llibre de la Seguretat Social del 2021 hi falten files que sí que hi ha al del 2022:
+- les transferències no contributives: complements a mínims, ingrés mínim vital, protecció familiar, farmàcia…;
+- la despesa de personal i de funcionament;
+- alguns ingressos menors.
+
+En total són 21.561 M€ de despesa i 1.112 M€ d'ingressos. S'hi afegeixen amb la distribució territorial del 2022, escalades amb la relació 2021/2022 de les files comunes (0,958 per a la despesa i 0,949 per als ingressos). Sense aquest ajust, el saldo de les Balears del 2021 seria de −2,27 % del PIB en lloc de −3,01 %.
+
+**Proves de sensibilitat** (Balears, saldo neutralitzat per població, % del PIB):
+
+| Variant | 2021 | 2022 |
+|---|---|---|
+| Base | −3,01 | −6,51 |
+| Turistes estrangers no separats (θ = 0) | −3,09 | −6,70 |
+| Atur amb la distribució de l'SCPT 2014, en lloc del SEPE de l'any | −5,18 | −6,99 |
+| Tots els programes no regionalitzats per població | −3,11 | −6,49 |
+| 2021 sense homogeneïtzar la Seguretat Social | −2,27 | — |
+
+L'única hipòtesi que pesa és la de l'atur. Per això es fa servir la despesa real de l'any. La quota de les Balears en la despesa d'atur va ser del 4,94 % el 2021 (ERTO en un any de turisme molt baix), del 3,56 % el 2022 i del 2,64 % el 2014.
+
+**Validacions** (`scripts/validate.py`):
+1. Cada partida conserva el seu import en repartir-la.
+2. La despesa d'atur imputada és coherent amb la despesa total del SEPE: 27.298 M€ davant 26.360 M€ el 2021, i 20.653 M€ davant 20.786 M€ el 2022.
+3. Els saldos relatius per comunitat tenen una correlació amb els de l'SCPT 2014 (% del PIB) de 0,974 el 2021 i de 0,990 el 2022.
+4. La suma dels saldos neutralitzats és zero.
+
+**Contrast amb el 2014.** Recalculant l'SCPT 2014 oficial només amb el règim comú, el saldo de les Balears és de −5,43 % del PIB, quan l'oficial és −5,77 %. Al 2011–2013 la diferència és similar. És el biaix que introdueix excloure Navarra i el País Basc de la neutralització: l'estimació 2021–2022 tendeix a quedar uns 0,3 punts per sota (menys negativa) del que donaria l'SCPT complet.
+
+**Resultats** (saldo neutralitzat per població, % del PIB):
+
+| | 2021 | 2022 |
+|---|---|---|
+| Illes Balears | −3,0 (−904 M€) | −6,5 (−2.420 M€; −2.057 €/hab) |
+| Madrid | −10,9 | −9,2 |
+| Catalunya | −4,6 | −4,3 |
+| País Valencià | −1,0 | −2,2 |
+| Andalusia | +5,8 | +4,7 |
+| IAF de les Balears | 109,4 | 120,7 |
+
+Amb aquesta estimació, el 2022 les Balears tornen a ser la segona comunitat més deficitària del règim comú, després de Madrid, en un nivell molt semblant al de l'SCPT 2011–2014. El 2021 és un any excepcional: hi pesen la COVID, la caiguda del turisme (que redueix els impostos sobre el consum imputats a les Illes), els ERTO i els fons extraordinaris.
+
+**Limitacions conegudes:**
+- **Termes pressupostaris.** El finançament autonòmic és el que es va pagar aquell any, que inclou liquidacions d'anys anteriors.
+- **Dèficit agregat del 2021.** És de 109.501 M€, superior al dèficit de l'Administració central en comptabilitat nacional. Hi influeixen el criteri de caixa, la consolidació amb la UE i la homogeneïtzació. Per això el 2021 s'ha de llegir amb prudència, sobretot el saldo sense neutralitzar.
+- **Indicadors del 2022 aplicats al 2021.** Alguns indicadors només són al llibre del 2022 (ocupats públics, primes, loteries, vehicles). L'indicador de consum de l'IEF del 2021 és de 2019.
+- **ITP de compradors estrangers.** No es reassigna, i això sobreestima lleugerament el dèficit de les Balears.
+- **Mútues.** Les «otras transferencias corrientes» de les mútues (4.100 M€ el 2022) poden ser en part transferències internes. Treure-les canviaria el saldo de les Balears en uns −26 M€.
+- **Ceuta i Melilla.** El seu saldo varia molt entre anys (+23 % del PIB el 2021 i +34 % el 2022), sobretot per la cobertura diferent de l'INGESA en els llibres de la Seguretat Social. No s'hi ha de donar importància.
+
+
 ---
 
 ## 6. Incidències de les fonts
 
-### 6.1 No hi ha dades homogènies després del 2014
-L'SCPT es va interrompre i cap institució ha publicat després balances per a totes les comunitats. Les xifres més recents per a les Balears són de 2014.
+### 6.1 No hi ha dades oficials després del 2014
+L'SCPT es va interrompre i cap institució ha publicat després balances per a totes les comunitats. Les xifres oficials més recents per a les Balears són de 2014. Del 2015 al 2020 no hi ha cap dada, ni oficial ni pròpia. Per al 2021 i el 2022 hi ha l'estimació pròpia de la secció 5.6, que no s'ha d'empalmar amb l'SCPT.
 
 ### 6.2 El flux monetari només existeix per al 2005
 És l'únic any amb FM oficial per a totes les comunitats (IEF 2008).
@@ -401,6 +489,14 @@ Cada vegada que es reconstrueix la base de dades es fan aquestes comprovacions. 
 
 Resultat actual: **totes les comprovacions superades**.
 
+### 7.2 bis Estimació 2021–2022
+Per a cada any es comprova:
+- que cada partida conserva el seu import en repartir-la;
+- que la suma dels saldos neutralitzats és zero;
+- que la correlació amb el saldo relatiu de l'SCPT 2014 és superior a 0,8.
+
+També s'imprimeixen la despesa d'atur imputada davant la del SEPE i el pes dels turistes estrangers (θ). Detall a la secció 5.6.
+
 ### 7.3 Grau d'exactitud de cada càlcul propi
 
 | Càlcul | Exactitud |
@@ -414,6 +510,7 @@ Resultat actual: **totes les comprovacions superades**.
 | SCPT 2012, PIB inferit | Error ≤ 0,1 % per a les Balears |
 | Uriel i Barberán (2007), PIB i població implícits | Error d'arrodoniment inferior al 0,05 % |
 | IEF i SCPT, per habitant | Població del padró, la mateixa que usa l'SCPT. L'IEF no en publica |
+| Estimació 2021–2022 (secció 5.6) | Sense xifra oficial per comparar. Correlació de 0,97–0,99 amb l'SCPT 2014. Amb el règim comú sol, el saldo de les Balears queda ≈ 0,3 punts per sota del de l'SCPT complet |
 
 ---
 
@@ -433,6 +530,7 @@ Saldo en % del PIB regional. Negatiu = dèficit.
 | SCPT | 2005 | — | −7,4 (A) |
 | SCPT | 2011–2014 | −1,4 / −1,6 / −1,2 / −2,5 | −5,7 / −5,1 / −5,8 / −5,8 |
 | SCPT, revisat l'any següent | 2012–2013 | — | −6,3 / −5,9 |
+| Estimació pròpia, dades de l'IEF (secció 5.6) | 2021 / 2022 | +6,7 / −2,5 | −3,0 / −6,5 |
 
 **Lectura.** Amb qualsevol font i enfocament, i un cop neutralitzat el dèficit central, les Balears tenen un saldo fiscal negatiu. També tenen sempre un IAF superior a 100, és a dir, són contribuents nets. En el darrer any oficial (SCPT 2014) són la segona comunitat més deficitària en % del PIB, després de Madrid. La magnitud depèn molt de l'enfocament:
 
@@ -459,4 +557,8 @@ Saldo en % del PIB regional. Negatiu = dèficit.
 - Generalitat de Catalunya (2014). *Metodología y cálculo de la balanza fiscal de Cataluña con el sector público central en 2011*. Monografies 16/2014 (citada per Barberán i Uriel 2018).
 - Uriel, E. i Barberán, R. (2015). *Las balanzas fiscales de las comunidades autónomas con la Administración Pública Central, 1991–2011*. València: Publicacions de la Universitat de València.
 - Uriel, E. i Barberán, R. (2007). *Las balanzas fiscales de las comunidades autónomas con la Administración Pública Central (1991–2005)*. Bilbao: Fundación BBVA.
-- INE. Comptabilitat Regional d'Espanya (taules 82284 i 82286), Padró municipal (taula 2853) i Estadística Continua de Població (taula 56940), via l'API `servicios.ine.es/wstempus`.
+- INE. Comptabilitat Regional d'Espanya (taules 82284 i 82286), Padró municipal (taula 2853), Estadística Continua de Població (taula 56940) i EGATUR (taula 75714), via l'API `servicios.ine.es/wstempus`.
+- Instituto de Estudios Fiscales. *Cuentas territorializadas, primera fase: datos de base* de 2021 (2024) i 2022 (2025). https://www.ief.es/investigacion/saldosFiscales.vbhtml
+- Servicio Público de Empleo Estatal. *Gasto en prestaciones por desempleo* (dades obertes), 2014, 2021 i 2022.
+- de la Fuente, Á. *La liquidación de 2021 del sistema de financiación de las comunidades autónomas de régimen común*. FEDEA, EEE 2023/25.
+- de la Fuente, Á. *La liquidación de 2022 del sistema de financiación de las comunidades autónomas de régimen común*. FEDEA, EEE 2024/26.

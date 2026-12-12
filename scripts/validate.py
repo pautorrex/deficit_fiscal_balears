@@ -152,6 +152,35 @@ for nom, e in (("ingressos en % del PIB", e_pct), ("ingressos per habitant", e_h
     print(f"     Desviació relativa dels {nom} respecte de la taula 1 (mitjana abs. "
           f"{sum(abs(v) for v in e.values()) / len(e):.2%}): " + ", ".join(f"{t} {v:+.1%}" for t, v in sorted(e.items())))
 
+# ------------------------------------------------------------------------------------------------
+# Estimacio propia 2021-2022 (dades de base de l'IEF)
+# ------------------------------------------------------------------------------------------------
+print("\nEstimació pròpia 2021-2022 amb dades de l'IEF:")
+import ief_2021_2022 as IEF2122  # noqa: E402
+for y in (2021, 2022):
+    res, comp, info = IEF2122.calcula(y)
+    # 1) cada partida es reparteix sencera: el que s'imputa a les 18 unitats = regionalitzat + resta
+    dif = max(abs(c["total"] - sum(c[u] for u in IEF2122.ES)) for c in comp)
+    check(f"IEF {y}: cada partida conserva el seu import en repartir-la", dif < 1e-6, f"max {dif:.2e}")
+    # 2) indicadors: l'IRPF i l'atur sumen el que diuen les fonts
+    sepe = IEF2122.sepe(y)
+    atur = sum(c["total"] for c in comp if c["criteri"] and c["criteri"].startswith("Despesa en prestacions del SEPE"))
+    print(f"     {y}: atur imputat {atur:,.0f} M€; despesa SEPE total {sum(sepe.values()):,.0f} M€; "
+          f"pes del consum dels turistes estrangers (theta) {info['theta']:.3f}")
+    # 3) estructura comparable a la de l'SCPT 2014 (mateix àmbit de règim comú)
+    x = df[(df.serie == "ief2122") & (df["any"] == y)].set_index("territori")
+    s14 = df[(df.serie == "scpt") & (df["any"] == 2014)].set_index("territori")
+    r = s14[s14.index.isin(x.index)]
+    Dr = r.saldo_meur.sum()
+    rel14 = (r.saldo_meur - Dr * r.poblacio / r.poblacio.sum()) / r.pib_meur * 100
+    corr = x.n_pob_pct_pib.corr(rel14)
+    check(f"IEF {y}: correlació amb el saldo relatiu de l'SCPT 2014 (% PIB) > 0,8", corr > 0.8, f"r = {corr:.3f}")
+    check(f"IEF {y}: la suma dels saldos neutralitzats és zero",
+          abs(x.n_pob_meur.sum()) < 0.01 and abs(x.n_ingr_meur.sum()) < 0.01)
+    D = x.saldo_meur.sum()
+    print(f"     {y}: dèficit agregat imputat {D:,.0f} M€; Balears: saldo relatiu {x.n_pob_meur['IB']:,.0f} M€ "
+          f"({x.n_pob_pct_pib['IB']:.2f} % del PIB); r amb SCPT 2014 = {corr:.3f}")
+
 print("\nIlles Balears, saldo en % del PIB (observat | neutralitzat per poblacio):")
 ib = df[df.territori == "IB"].sort_values(["serie", "any"])
 for _, r in ib.iterrows():

@@ -1,0 +1,422 @@
+"""Estimacio propia de les balances fiscals de 2021 i 2022 (carrega-benefici) a partir de les dades de
+base que l'IEF va publicar el 2024-2025 sense calcular-ne cap saldo.
+
+Execucio autonoma (taula de components per revisar-la):  python3 scripts/ief_2021_2022.py
+build_dataset.py n'importa calcula(any) per afegir la serie "ief2122".
+
+Metodologia (detall a METODOLOGIA.md, seccio 5.6). Se segueixen els criteris de l'SCPT (de la Fuente,
+Barberan i Uriel, 2014, quadres 8 i 9):
+  * Tot el que l'IEF ja regionalitza (columnes de cada comunitat) es mante tal com ve.
+  * La part no regionalitzada (columnes "varias comunidades", "servicios centrales", "extranjero" i
+    "no regionalizado", o la fila sencera si nomes te total) es reparteix amb un indicador:
+      - ingressos: hipotesis d'incidencia de l'SCPT (IRPF per residencia, IVA i especials pel consum dels
+        residents, Societats 1/3 consum - 1/3 capital - 1/3 treball, la resta per poblacio...);
+      - despeses: atur amb la despesa del SEPE de l'any per comunitat; classes passives amb la
+        distribucio de l'SCPT 2014; interessos del deute en proporcio a la despesa; la resta de
+        programes, amb la distribucio que l'SCPT 2014 va fer del mateix programa, o amb la part
+        regionalitzada de la mateixa fila, o per poblacio.
+  * Ambit: les 15 comunitats de regim comu + Ceuta i Melilla (agregades, com a l'SCPT). L'IEF no
+    publica dades de les hisendes forals: Navarra i el Pais Basc en queden fora, i el que els
+    correspondria de la despesa no regionalitzada es descompta.
+  * Consolidacio amb la UE, com a l'SCPT: no es compten ni l'aportacio al pressupost de la UE
+    (programa 943M) ni els fons que se'n reben com a ingres; si, la despesa que financen.
+"""
+import csv
+import io
+import json
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+import openpyxl
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import RAW  # noqa: E402
+
+DIR = RAW / "ief_2021_2022"
+RC = ["AN", "AR", "AS", "IB", "CN", "CB", "CL", "CM", "CT", "VC", "EX", "GA", "MD", "MC", "RI", "CEML"]
+FOR = ["NC", "PV"]
+ES = RC + FOR
+
+COL = {"ANDALUCIA": "AN", "ARAGON": "AR", "CANARIAS": "CN", "CANTABRIA": "CB", "CASTILLA-LA MANCHA": "CM",
+       "CASTILLA-LEON": "CL", "CATALUNA": "CT", "COMUNIDAD VALENCIANA": "VC", "EXTREMADURA": "EX",
+       "GALICIA": "GA", "ILLES BALEARS": "IB", "LA RIOJA": "RI", "MADRID": "MD",
+       "PRINCIPADO DE ASTURIAS": "AS", "REGION DE MURCIA": "MC", "CEUTA": "CEML", "MELILLA": "CEML",
+       "NAVARRA": "NC", "PAIS VASCO": "PV"}
+REST = ("VARIAS", "SERVICIOS", "EXTRANJ", "NO REGION")
+
+
+def _norm(s):
+    s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode()
+    return re.sub(r"\s+", " ", s).strip().upper()
+
+
+def _num(v):
+    return float(v) if isinstance(v, (int, float)) else 0.0
+
+
+# ------------------------------------------------------------------------------------------------
+# Lectura dels llibres de l'IEF
+# ------------------------------------------------------------------------------------------------
+def llegeix(fitxer):
+    """Llista de files {full, etiqueta, codi, total, reg:{unitat: M EUR}, resta: M EUR}."""
+    wb = openpyxl.load_workbook(fitxer, data_only=True, read_only=True)
+    out = []
+    for ws in wb.worksheets:
+        rows = list(ws.iter_rows(values_only=True))
+        hi = next((i for i, r in enumerate(rows) if any(_norm(v).startswith("ANDALUC") for v in r if v)), None)
+        if hi is None:
+            continue
+        hdr = [_norm(v) if v is not None else "" for v in rows[hi]]
+        ia = next(i for i, v in enumerate(hdr) if v.startswith("ANDALUC"))
+        itot = next((i for i, v in enumerate(hdr[:ia]) if "TOTAL" in v), None)
+        unit = {i: COL[v] for i, v in enumerate(hdr) if v in COL}
+        rest = [i for i, v in enumerate(hdr) if v.startswith(REST)]
+        assert len(unit) >= 17 and len(rest) == 4, (fitxer, ws.title, hdr)
+        concepte = ""
+        for r in rows[hi + 1:]:
+            labs = [str(r[i]).strip() for i in range(ia) if i != itot and r[i] is not None
+                    and not isinstance(r[i], (int, float))]
+            if not labs:
+                continue
+            # la primera columna buida vol dir que la fila continua el concepte anterior ("Valor real")
+            if r[0] is None or (isinstance(r[0], str) and not r[0].strip()):
+                if not re.match(r"^\d{3}[A-Z]$", labs[0]):
+                    labs = [concepte] + labs
+            else:
+                concepte = labs[0]
+            et = " | ".join(labs)
+            m = re.search(r"\b(\d{3}[A-Z])\b", et)
+            reg = {}
+            for i, u in unit.items():
+                reg[u] = reg.get(u, 0.0) + _num(r[i] if i < len(r) else None) / 1000
+            resta = sum(_num(r[i] if i < len(r) else None) for i in rest) / 1000
+            total = _num(r[itot]) / 1000 if itot is not None else None
+            if not any(reg.values()) and not resta and total:
+                resta = total  # fila amb nomes el total nacional
+            if not any(reg.values()) and not resta:
+                continue
+            out.append(dict(full=ws.title, etiqueta=et, codi=m.group(1) if m else None, total=total,
+                            reg=reg, resta=resta))
+    return out
+
+
+def criteris(fitxer):
+    wb = openpyxl.load_workbook(fitxer, data_only=True, read_only=True)
+    ws = wb.worksheets[0]
+    rows = list(ws.iter_rows(values_only=True))
+    hdr = [_norm(v) if v is not None else "" for v in rows[0]]
+    unit = {i: COL[v] for i, v in enumerate(hdr) if v in COL}
+    out = {}
+    for r in rows[1:]:
+        if not r[0]:
+            continue
+        d = {}
+        for i, u in unit.items():
+            d[u] = d.get(u, 0.0) + _num(r[i])
+        out[str(r[0]).strip()] = d
+    return out
+
+
+def crit(C, *noms):
+    for n in noms:
+        for k, v in C.items():
+            if k.lower().startswith(n.lower()):
+                return v
+    raise KeyError(noms)
+
+
+# ------------------------------------------------------------------------------------------------
+# Fonts externes: SEPE (atur), INE (EGATUR) i SCPT 2014 (distribucio de cada programa)
+# ------------------------------------------------------------------------------------------------
+SEPE_CA = {"Andalucía": "AN", "Aragón": "AR", "Asturias, Principado de": "AS", "Balears, Illes": "IB",
+           "Canarias": "CN", "Cantabria": "CB", "Castilla y León": "CL", "Castilla - La Mancha": "CM",
+           "Cataluña": "CT", "Comunitat Valenciana": "VC", "Extremadura": "EX", "Galicia": "GA",
+           "Madrid, Comunidad de": "MD", "Murcia, Región de": "MC", "Navarra, Comunidad Foral de": "NC",
+           "País Vasco": "PV", "Rioja, La": "RI", "Ceuta": "CEML", "Melilla": "CEML"}
+
+
+def sepe(any_):
+    f = RAW / "sepe" / f"Gastos_Prestaciones_{any_}_csv.csv"
+    d = {}
+    for r in csv.reader(io.open(f, encoding="latin1"), delimiter=";"):
+        if len(r) < 7 or not r[0].strip().isdigit() or r[3].strip() not in SEPE_CA:
+            continue
+        v = float(r[6].replace(".", "").replace(",", ".")) if "," in r[6] else float(r[6] or 0)
+        u = SEPE_CA[r[3].strip()]
+        d[u] = d.get(u, 0.0) + v / 1000
+    assert set(d) == set(ES), d.keys()
+    return d
+
+
+def egatur_total(any_):
+    d = json.load(open(RAW / "ine" / "egatur_75714.json", encoding="utf-8"))
+    s = next(s for s in d if s["Nombre"].startswith("Gasto total. Total Nacional. Turista. Dato base"))
+    pts = [p["Valor"] for p in s["Data"] if p["Anyo"] == any_]
+    assert len(pts) == 12
+    return sum(pts)
+
+
+SCPT_COL = {"An": "AN", "Ar": "AR", "As": "AS", "Ba": "IB", "Cana": "CN", "Cnt": "CB", "CyL": "CL",
+            "C-M": "CM", "Cat": "CT", "Va": "VC", "Ex": "EX", "Ga": "GA", "Ma": "MD", "Mu": "MC",
+            "Na": "NC", "PV": "PV", "Ri": "RI", "CyMel": "CEML"}
+
+
+def scpt2014():
+    """{codi: {unitat: M EUR}} de despeses (programes) i ingressos (I...) imputats per l'SCPT 2014."""
+    wb = openpyxl.load_workbook(RAW / "hacienda_scpt" / "scpt_2014_resultados_cuadros.xlsx",
+                                data_only=True, read_only=True)
+    out = {}
+    for r in wb["Gasto_o_ing_total"].iter_rows(values_only=True):
+        v = [x for x in r if x is not None]
+        if v and v[0] == "An":
+            cols = v
+            continue
+        if len(v) == 21 and isinstance(v[0], str) and re.match(r"^[0-9A-Z]{4}(_\d)?$", v[0].strip()):
+            out[v[0].strip()] = {SCPT_COL[c]: x / 1000 for c, x in zip(cols[:18], v[2:20])}
+    return out
+
+
+SCPT14 = None
+
+
+def prog14(codi):
+    """Distribucio SCPT 2014 del programa: codi exacte o variant general (_1)."""
+    for k in (codi, codi + "_1"):
+        if k in SCPT14 and sum(SCPT14[k].values()) > 0:
+            return SCPT14[k]
+    return None
+
+
+# ------------------------------------------------------------------------------------------------
+# Repartiment
+# ------------------------------------------------------------------------------------------------
+def quotes(ind, domini):
+    s = sum(ind.get(u, 0.0) for u in domini)
+    return {u: ind.get(u, 0.0) / s for u in domini}
+
+
+def imputa(fila, ind, domini, criteri):
+    """Part regionalitzada + resta repartida amb ind sobre el domini; retorna {unitat: M EUR} (ES)."""
+    q = quotes(ind, domini)
+    v = {u: fila["reg"].get(u, 0.0) + fila["resta"] * q.get(u, 0.0) for u in ES}
+    fila["criteri"] = criteri
+    return v
+
+
+def _clau_ss(f):
+    return re.sub(r"^\d+\s*", "", f["etiqueta"].split("|")[0]).strip().lower()[:25]
+
+
+def homogeneitza_ss(ING, GAS):
+    """El fitxer de 2021 de la Seguretat Social no porta les transferencies no contributives
+    (complements a minims, ingres minim vital, proteccio familiar, farmacia...), ni la despesa de
+    funcionament, ni alguns ingressos menors; el de 2022 si. Per fer comparables els dos anys,
+    s'hi afegeixen aquestes files amb la distribucio territorial de 2022, escalades amb la relacio
+    2021/2022 de les files que hi ha tots dos anys."""
+    I22 = llegeix(DIR / "2022_bd_ingresos.xlsx")
+    G22 = llegeix(DIR / "2022_bd_gastos.xlsx")
+    out = []
+    for L21, L22 in ((ING, I22), (GAS, G22)):
+        s21 = [f for f in L21 if f["full"].lower().startswith("seguridad")]
+        s22 = [f for f in L22 if f["full"].lower().startswith("seguridad")]
+        k21 = {_clau_ss(f) for f in s21}
+        comuns22 = [f for f in s22 if _clau_ss(f) in k21]
+        tot = lambda L: sum(sum(f["reg"].values()) + f["resta"] for f in L)  # noqa: E731
+        esc = tot(s21) / tot(comuns22)
+        noves = []
+        for f in s22:
+            if _clau_ss(f) not in k21:
+                g = dict(f, reg={u: x * esc for u, x in f["reg"].items()}, resta=f["resta"] * esc,
+                         etiqueta=f["etiqueta"] + f" [estimat amb la distribucio de 2022 x {esc:.4f}]")
+                noves.append(g)
+        out.append(L21 + noves)
+    return out
+
+
+def calcula(any_, variant=()):
+    """variant: proves de sensibilitat ("theta0", "atur_scpt14", "programes_pob")."""
+    global SCPT14
+    if SCPT14 is None:
+        SCPT14 = scpt2014()
+    pre = "2022_" if any_ == 2022 else "2021_"
+    ING = llegeix(DIR / f"{pre}bd_ingresos.xlsx")
+    GAS = llegeix(DIR / f"{pre}bd_gastos.xlsx")
+    C = criteris(DIR / f"{pre}bd_criterios.xlsx")
+    if any_ == 2021 and "sense_homog" not in variant:
+        ING, GAS = homogeneitza_ss(ING, GAS)
+    C22 = criteris(DIR / "2022_bd_criterios.xlsx")  # indicadors que el fitxer de 2021 no porta
+
+    POB = crit(C, "Población ambos sexos", "Población")
+    PIB = crit(C, "PIB")
+    CONS = crit(C, "Gasto en consumo final de los hogares", "Consumo final de los hogares")
+    RA = crit(C, "Remuneración de asalariados")
+    EEB = crit(C, "Excedente de explotación bruto", "Excedente bruto de explotación")
+    EFECT = {u: crit(C22, "Efectivos de la Administración del Estado")[u]
+             + crit(C22, "Efectivos de las Fuerzas Armadas y Fuerzas")[u]
+             + crit(C22, "Efectivos de la Administracion de Justicia")[u] for u in ES}
+    PRIMES = crit(C22, "Gasto en primas de seguros")
+    LOTER = crit(C22, "Gasto en ventas de Loterias")
+    APOST = crit(C22, "Gasto en Apuestas Mutuas")
+    VEHIC = crit(C22, "Parque de veh")
+    # Consum per residencia (carrega-benefici): el consum dels turistes estrangers es reparteix per
+    # poblacio (convencio de l'SCPT). theta = pes del consum dels no residents en el consum interior.
+    T = egatur_total(any_)
+    theta = 0.0 if "theta0" in variant else T / (T + sum(CONS[u] for u in ES) / 1000)
+    qpob = quotes(POB, RC)
+
+    # IRPF: quota normativa de la liquidacio del sistema de financament (tram autonomic sense
+    # capacitat normativa, per residencia del contribuent). Ceuta i Melilla: rati de l'SCPT 2014.
+    irpf_row = next(f for f in GAS if f["full"].startswith("Financiaci") and f["etiqueta"].startswith("IRPF")
+                    and "normativo" in f["etiqueta"].lower())
+    IRPF = {u: irpf_row["reg"][u] for u in RC}
+    i14 = SCPT14["I111"]
+    IRPF["CEML"] = sum(IRPF.values()) * i14["CEML"] / sum(i14[u] for u in RC if u != "CEML")
+
+    def consum(k):
+        cq = quotes({u: CONS[u] * k.get(u, 1.0) for u in RC}, RC)
+        return {u: (1 - theta) * cq[u] + theta * qpob[u] for u in RC}
+
+    # IVA: Canaries (IGIC) i Ceuta i Melilla (IPSI) no en paguen pel seu consum.
+    IVA = consum({"CN": 0.0, "CEML": 0.0})
+    # Especials: Canaries i Ceuta i Melilla en paguen molt menys; s'escala el seu consum amb la
+    # relacio especials/habitant de l'SCPT 2014 respecte de la resta.
+    e14 = SCPT14["I122"]
+    k_ie = {}
+    for u in ("CN", "CEML"):
+        resta = [x for x in RC if x not in ("CN", "CEML")]
+        k_ie[u] = (e14[u] / POB[u]) / (sum(e14[x] for x in resta) / sum(POB[x] for x in resta))
+    IIEE = consum(k_ie)
+    CONSRC = consum({})
+    SOC = {u: (CONSRC[u] + quotes(EEB, RC)[u] + quotes(RA, RC)[u]) / 3 for u in RC}
+    # Cotitzacions socials regionalitzades (Seguretat Social): indicador per a les quotes del SEPE i FOGASA
+    COT = {u: 0.0 for u in ES}
+    for f in ING:
+        if f["full"].startswith("Seguridad Social"):
+            for u in ES:
+                COT[u] += max(f["reg"][u], 0.0)
+
+    # -------------------------------------------------------------------- ingressos
+    ingr = {u: 0.0 for u in ES}
+    comp = []
+
+    def suma(dest, v, fila, tipus):
+        for u in ES:
+            dest[u] += v[u]
+        comp.append(dict(tipus=tipus, full=fila["full"], etiqueta=fila["etiqueta"], criteri=fila.get("criteri"),
+                         total=sum(v.values()), **{u: v[u] for u in ES}))
+
+    for f in ING:
+        e = f["etiqueta"].lower()
+        if f["full"].startswith("Fondos"):
+            continue  # consolidacio amb la UE
+        if f["full"].startswith(("Tributos", "Impuestos ced")):
+            if e.startswith("irpf"):
+                v = imputa(f, IRPF, RC, "IRPF: quota normativa de la liquidació del sistema de finançament")
+            elif e.startswith("iva"):
+                v = imputa(f, IVA, RC, "IVA: consum dels residents; el dels turistes estrangers, per població")
+            elif e.startswith(("alcohol", "productos intermedios", "cerveza", "tabaco", "hidrocarburos")) and not any(f["reg"].values()):
+                v = imputa(f, IIEE, RC, "Impostos especials: consum dels residents")
+            else:
+                v = imputa(f, qpob, RC, "Regionalitzat per l'IEF (tributs cedits)")
+        elif f["full"].startswith("Otros ingresos"):
+            if "sociedades" in e:
+                v = imputa(f, SOC, RC, "Societats: 1/3 consum, 1/3 excedent brut, 1/3 remuneració d'assalariats")
+            elif e.startswith("irnr"):
+                v = imputa(f, POB, RC, "Població")
+            elif "derechos pasivos" in e:
+                v = imputa(f, EFECT, ES, "Efectius de l'Administració de l'Estat")
+            elif "aranceles" in e or "electrica" in e or "carb" in e or "plásticos" in e or "fluorados" in e \
+                    or "digitales" in e or "otros impuestos indirectos" in e:
+                v = imputa(f, CONSRC, RC, "Consum dels residents")
+            elif "primas de seguros" in e:
+                v = imputa(f, PRIMES, RC, "Despesa en primes d'assegurances")
+            elif "apuestas" in e:
+                v = imputa(f, APOST, RC, "Despesa en apostes mútues")
+            elif "loterias" in e or "selae" in e:
+                v = imputa(f, LOTER, ES, "Vendes de loteries")
+            elif "transacciones financieras" in e:
+                v = imputa(f, EEB, RC, "Excedent brut d'explotació")
+            else:
+                v = imputa(f, POB, ES, "Població (altres ingressos)")
+        elif f["full"].startswith("Ingresos OOAA"):
+            if any(x in e for x in ("muface", "mugeju", "isfas")):
+                v = imputa(f, EFECT, ES, "Efectius de l'Administració de l'Estat")
+            elif any(x in e for x in ("sepe", "fogasa")):
+                v = imputa(f, COT, ES, "Cotitzacions socials regionalitzades")
+            elif "tr" in e and "fico" in e:
+                v = imputa(f, VEHIC, ES, "Parc de vehicles")
+            else:
+                v = imputa(f, POB, ES, "Població")
+        elif f["full"].startswith(("Seguridad", "Mutuas")):
+            v = imputa(f, f["reg"], ES, "Regionalitzat per l'IEF; la resta, en proporció")
+        else:
+            continue  # empreses publiques: ingressos de gestio (no tributaris), no s'inclouen
+        suma(ingr, v, f, "ingres")
+
+    # -------------------------------------------------------------------- despeses
+    desp = {u: 0.0 for u in ES}
+    desp_deute_base = {u: 0.0 for u in ES}
+    pendents = []
+    SEPE = sepe(any_)
+    for f in GAS:
+        e = f["etiqueta"].lower()
+        full = f["full"]
+        if full.startswith("Financiaci"):
+            if "normativo" in e and not e.startswith("tasas"):
+                continue  # es fa servir el valor real (el que s'ha transferit)
+            v = imputa(f, POB, RC, "Regionalitzat per l'IEF (finançament territorial)")
+            suma(desp, v, f, "despesa")
+            continue
+        if f["codi"] == "943M":
+            continue  # aportacio al pressupost de la UE: consolidacio amb la UE
+        if f["codi"] == "951M":
+            pendents.append(f)
+            continue
+        own = sum(f["reg"][u] for u in ES)
+        if f["codi"] == "251M":
+            v = imputa(f, SCPT14["251M_1"] if "atur_scpt14" in variant else SEPE, ES,
+                       "Despesa en prestacions del SEPE de l'any per comunitat")
+        elif f["codi"] in ("211N", "211O", "219N"):
+            v = imputa(f, SCPT14["211N"], ES, "Distribució de les classes passives a l'SCPT 2014")
+        elif f["resta"] == 0:
+            v = imputa(f, POB, ES, "Regionalitzat per l'IEF")
+        elif "programes_pob" in variant and not full.lower().startswith(("seguridad", "mutuas", "fondos", "inv")):
+            v = imputa(f, POB, ES, "Població (prova de sensibilitat)")
+        elif f["codi"] and prog14(f["codi"]) and not full.lower().startswith(("seguridad", "mutuas", "fondos", "inv")):
+            v = imputa(f, prog14(f["codi"]), ES, f"Distribució del programa {f['codi']} a l'SCPT 2014")
+        elif own > 0 and own >= 0.5 * (own + abs(f["resta"])):
+            v = imputa(f, f["reg"], ES, "Part regionalitzada de la mateixa fila")
+        else:
+            v = imputa(f, POB, ES, "Població")
+        suma(desp, v, f, "despesa")
+        if not full.lower().startswith("fondos"):
+            for u in ES:
+                desp_deute_base[u] += v[u]
+    # Interessos del deute (SCPT, quadre 8): en proporcio a la despesa que ha pogut ser financada amb
+    # deute (sense finançament autonomic i local ni fons europeus)
+    for f in pendents:
+        v = imputa(f, desp_deute_base, ES, "Interessos del deute: en proporció a la despesa (sense finançament territorial ni fons UE)")
+        suma(desp, v, f, "despesa")
+
+    res = {u: dict(ingressos_meur=ingr[u], despeses_meur=desp[u], poblacio=POB[u], pib_meur=PIB[u] / 1000)
+           for u in RC}
+    info = dict(theta=theta, egatur=T)
+    return res, comp, info
+
+
+if __name__ == "__main__":
+    import pandas as pd
+    for y in (2021, 2022):
+        res, comp, info = calcula(y)
+        df = pd.DataFrame(res).T
+        df["saldo"] = df.despeses_meur - df.ingressos_meur
+        D = df.saldo.sum()
+        df["rel"] = df.saldo - D * df.poblacio / df.poblacio.sum()
+        df["rel_pct"] = df.rel / df.pib_meur * 100
+        print(y, "theta", round(info["theta"], 4), "ingr", round(df.ingressos_meur.sum()), "desp",
+              round(df.despeses_meur.sum()), "D", round(D))
+        print(df[["ingressos_meur", "despeses_meur", "saldo", "rel", "rel_pct"]].round(1).to_string())
+        c = pd.DataFrame(comp)
+        c.to_csv(Path(sys.argv[1]) / f"ief_comp_{y}.csv" if len(sys.argv) > 1 else sys.stdout, index=False)
