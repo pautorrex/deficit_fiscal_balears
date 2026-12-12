@@ -39,18 +39,20 @@
     "font": "Barberán, R. i Uriel, E. (2018). Balanzas fiscales y redistribución territorial en España, 1991-2011. Hacienda Pública Española / Review of Public Economics, 224, 37-85. Taula A1.",
     "url": "https://www.uv.es/uriel/publicaciones/197%202018%20HPE.pdf",
     "publicat": [
-      "pub_saldo_meur_2011"
+      "pub_saldo_meur_2011",
+      "pub_ingressos_meur_2011",
+      "pub_despeses_meur_2011"
     ],
     "calculat": {
-      "ingressos_meur/despeses_meur/saldo_meur": "M€ de 2011 publicats x deflactor del PIB (1991-1996: el dels mateixos autors; 1997-1999: el d'Uriel i Barberán 2007 enllaçat; 2000-2011: INE, Comptabilitat Regional)",
-      "pib_meur": "INE, Comptabilitat Regional (2000-2011); 1991-1999 retropolat amb Uriel i Barberán (2007)",
-      "poblacio": "1991-2005: implícita d'Uriel i Barberán (2007); 2006-2011: padró INE (mitjana anual)",
+      "ingressos_meur/despeses_meur/saldo_meur": "M€ de 2011 publicats x deflactor del PIB (1991-2004: el dels mateixos autors, exacte; 2005-2011: INE, Comptabilitat Regional)",
+      "pib_meur": "1991-2005: el dels autors (implícit a Uriel i Barberán 2007); 2006-2011: enllaçat amb el creixement nominal del PIB de l'INE (Comptabilitat Regional)",
+      "poblacio": "1991-2005: la dels autors (implícita a Uriel i Barberán 2007); 2006-2011: INE, Estadística Continua de Població (1 de juliol)",
       "neutralitzacions": "Càlcul propi"
     },
     "autoria": "Ramón Barberán (Universitat de Saragossa) i Ezequiel Uriel (Universitat de València)",
     "tipus_autor": "acadèmic",
     "estatus": "Estimació acadèmica (no oficial), article amb revisió per experts a Hacienda Pública Española (IEF)",
-    "metodologia": "La mateixa d'Uriel i Barberán (2007), actualitzada a Uriel i Barberán (2015) per al 2005-2011",
+    "metodologia": "La mateixa d'Uriel i Barberán (2007), actualitzada i estesa fins al 2011 a Uriel i Barberán (2015)",
     "dades_base": "Cuentas de las Administraciones Públicas de la IGAE (comptabilitat nacional) i indicadors de repartiment territorial"
   },
   "ief2005_CB-1A": {
@@ -251,13 +253,13 @@
       "pub_saldo_pct_pib",
       "pub_rel_meur",
       "pub_rel_pct_pib",
-      "pub_rel_orig_meur",
-      "pub_rel_orig_pct_pib",
-      "pub_rel_orig_eur_hab",
+      "pub_rel_eur_hab",
+      "pub_rel_rev_meur",
+      "pub_rel_rev_pct_pib",
       "poblacio"
     ],
     "calculat": {
-      "n_pob_*": "És el saldo relatiu oficial (darrera revisió publicada); el càlcul propi (n_pob_calc_meur) el reprodueix",
+      "n_pob_*": "És el saldo relatiu oficial publicat al mateix informe de l'any; el càlcul propi (n_pob_calc_meur) el reprodueix. La revisió de l'any següent és a pub_rel_rev_*",
       "pib_meur": "Llibres de resultats (2011, 2013, 2014); 2012 inferit del saldo relatiu publicat",
       "altres neutralitzacions": "Càlcul propi a partir del saldo absolut publicat"
     },

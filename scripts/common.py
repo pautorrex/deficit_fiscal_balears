@@ -25,7 +25,7 @@ _ALIES = {
     "baleares": "IB", "illesbalears": "IB", "canarias": "CN", "cantabria": "CB",
     "castillayleon": "CL", "castilla-lamancha": "CM", "cast.-lamancha": "CM", "c.-lamancha": "CM",
     "castillalamancha": "CM", "cataluna": "CT", "valencia": "VC", "comunitatvalenciana": "VC",
-    "c.valenciana": "VC", "extremadura": "EX", "galicia": "GA", "madrid": "MD",
+    "c.valenciana": "VC", "com.valenciana": "VC", "extremadura": "EX", "galicia": "GA", "madrid": "MD",
     "comunidaddemadrid": "MD", "murcia": "MC", "regiondemurcia": "MC", "navarra": "NC",
     "comunidadforaldenavarra": "NC", "paisvasco": "PV", "larioja": "RI", "rioja": "RI",
     "ceuta": "CE", "ciudaddeceuta": "CE", "melilla": "ML", "ciudaddemelilla": "ML",

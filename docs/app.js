@@ -74,6 +74,14 @@ function valor(r, mesura = state.mesura, neutr = state.neutr) {
   return v === undefined ? null : v;
 }
 const fila = (s, y, t) => IDX.get(`${s}|${y}|${t}`);
+// SCPT: saldo relatiu (neutralitzat per poblacio) revisat a l'informe de l'any seguent, si n'hi ha
+function revisio(r, mesura = state.mesura, neutr = state.neutr) {
+  if (!r || r.serie !== "scpt" || neutr !== "pob" || r.pub_rel_rev_meur == null) return null;
+  if (mesura === "meur") return r.pub_rel_rev_meur;
+  if (mesura === "pct_pib") return r.pub_rel_rev_pct_pib;
+  if (mesura === "eur_hab") return r.pub_rel_rev_meur * 1e6 / r.poblacio;
+  return null;
+}
 const anys = (s) => [...new Set(DB.files.filter((r) => r.serie === s).map((r) => r.any))].sort((a, b) => a - b);
 const territorisDe = (s) => [...new Set(DB.files.filter((r) => r.serie === s && !["ES", "RDM"].includes(r.territori)).map((r) => r.territori))];
 const nomT = (t) => (t === "ES" ? "Espanya" : DB.territoris[t] || t);
@@ -201,6 +209,8 @@ function drawEvolucio() {
     for (const d of series) {
       const p = d.pts.find((q) => q.x === yr);
       if (p) rows.push({ color: css(SERIE_COLOR[d.s]), valor: fmt(p.y), nom: SERIE_CURT[d.s] });
+      const rv = p ? revisio(fila(d.s, yr, "IB")) : null;
+      if (rv !== null && Math.abs(rv - p.y) > 1e-9) rows.push({ color: css(SERIE_COLOR[d.s]), valor: fmt(rv), nom: `SCPT, revisat a l'informe de ${yr + 1}` });
     }
     if (yr === 2005) {
       for (const k of Object.keys(DB.series).filter((k) => k.startsWith("ief2005_"))) {
@@ -342,6 +352,8 @@ function drawRanquing() {
         { color: col, valor: fmt(d.v), nom: state.mesura === "iaf" ? "IAF" : NEUTR_TXT[state.neutr] },
         ...(state.mesura !== "iaf" && state.neutr !== "obs" && valor(rr, state.mesura, "obs") !== null
           ? [{ color: "transparent", valor: fmt(valor(rr, state.mesura, "obs")), nom: "sense neutralitzar" }] : []),
+        ...(revisio(rr) !== null && Math.abs(revisio(rr) - d.v) > 1e-9
+          ? [{ color: "transparent", valor: fmt(revisio(rr)), nom: `revisat a l'informe de ${yr + 1}` }] : []),
       ]);
     });
     hit.addEventListener("pointerleave", amaga);
@@ -363,6 +375,8 @@ function taula(s, yr) {
     ["Neutralitzat (% PIB)", (r) => valor(r, "pct_pib", state.neutr === "obs" ? "pob" : state.neutr), "pct_pib"],
     ["Neutralitzat (€/hab)", (r) => valor(r, "eur_hab", state.neutr === "obs" ? "pob" : state.neutr), "eur_hab"],
     ["IAF", (r) => r.iaf, "iaf"]];
+  if (s === "scpt" && DB.files.some((r) => r.serie === s && r.any === yr && r.pub_rel_rev_meur != null))
+    cols.splice(8, 0, ["Saldo relatiu revisat l'any següent (% PIB)", (r) => r.pub_rel_rev_pct_pib, "pct_pib"]);
   const thead = h("thead"); const tr = h("tr");
   cols.forEach(([n]) => tr.appendChild(h("th", { scope: "col" }, n)));
   thead.appendChild(tr); t.appendChild(thead);

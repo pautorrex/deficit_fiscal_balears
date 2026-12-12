@@ -9,6 +9,7 @@ Totes les xifres publicades es llegeixen dels fitxers de data/raw (o de la trans
 verificada de data/manual). Les xifres calculades (neutralitzacions, per capita, conversions de
 preus) es documenten a METODOLOGIA.md i es marquen a series.json.
 """
+import datetime
 import json
 import math
 import re
@@ -154,32 +155,64 @@ a = next(i for i, l in enumerate(L18) if l.startswith("Tabla A1. INGRESOS"))
 b = next(i for i, l in enumerate(L18) if l.startswith("Tabla A2. INGRESOS"))
 A1 = {(codi(c), k): v for (c, k), v in parse_bu2018_table(L18, a, b).items()}
 
-# Deflactor P_t/P_2011 implicit en les taules dels autors
+# Deflactor P_t/P_2011 dels autors.
+# 1991-1996: les dades regionals son identiques a les d'Uriel i Barberan (2007), nomes deflactades: el
+#   quocient corrent/constant es el mateix per a totes les comunitats.
+# 1997-2004: els totals d'Espanya tambe son identics (les comunitats canvien lleugerament per revisions
+#   d'imputacio): el quocient dels totals d'Espanya es el deflactor exacte dels autors.
+# 2005-2011: les dades es van revisar (Uriel i Barberan 2015); s'usa el deflactor del PIB de l'INE.
 DEF = {}
 for t, y in enumerate(range(1991, 1997)):
     rat = [c51[(c, "Ingresos")][t] / 1000 / A1[(c, "Ingresos")][t] for c in REGIONS_SEP + ["ES"]]
     assert max(rat) - min(rat) < 2e-3, (y, rat)  # dades identiques, nomes deflactades
-    DEF[y] = c51[("ES", "Ingresos")][t] / 1000 / A1[("ES", "Ingresos")][t]
-old = {y: c51[("ES", "Ingresos")][y - 1991] / c52[("ES", "Ingresos")][y - 1991] for y in range(1991, 2006)}
-K = sum(DEF[y] / old[y] for y in range(1991, 1997)) / 6  # P_2005/P_2011 implicit
-for y in (1997, 1998, 1999):
-    DEF[y] = old[y] * K
-DEF.update({y: v for y, v in deflactor_ine().items()})
+for t, y in enumerate(range(1991, 2005)):
+    ri = c51[("ES", "Ingresos")][t] / 1000 / A1[("ES", "Ingresos")][t]
+    rg = c51[("ES", "Gastos")][t] / 1000 / A1[("ES", "Gastos")][t]
+    assert abs(ri / rg - 1) < 1e-3, (y, ri, rg)  # mateix factor per a ingressos i despeses
+    DEF[y] = (c51[("ES", "Ingresos")][t] + c51[("ES", "Gastos")][t]) / 1000 / (
+        A1[("ES", "Ingresos")][t] + A1[("ES", "Gastos")][t])
+DEF_INE = deflactor_ine()
+DEF.update({y: DEF_INE[y] for y in range(2005, 2012)})
+
+
+def ecp_juliol():
+    """Poblacio a 1 de juliol, Estadistica Continua de Poblacio (INE, taula 56940)."""
+    out = {}
+    for o in json.load(open(RAW / "ine" / "ecp_56940_ccaa.json", encoding="utf-8")):
+        n = o["Nombre"]
+        c = codi(n.split(".")[2].strip() if n.startswith("Total.") else "Total Nacional")
+        for p in o["Data"]:
+            dt = datetime.datetime.fromtimestamp(p["Fecha"] / 1000 + 7200, datetime.timezone.utc).date()
+            if dt.month == 7 and dt.day == 1:
+                out.setdefault(c, {})[dt.year] = p["Valor"]
+    return out
+
+
+ECP = ecp_juliol()
+UBi = {y: UB[y].set_index("territori") for y in UB}
 
 BU = {}
 for t, y in enumerate(range(1991, 2012)):
     recs = []
     for c in REGIONS_SEP + ["ES"]:
         real = {k: A1[(c, k)][t] for k in ("Ingresos", "Gastos", "Saldos")}
-        if y >= 2000:
-            pib = PIB_INE[c][y]
-        else:  # retropolacio: PIB implicit d'Uriel i Barberan (2007) escalat al nivell INE de 2000
-            pib = UB[y].set_index("territori").loc[c, "pib_meur"] * (
-                PIB_INE[c][2000] / UB[2000].set_index("territori").loc[c, "pib_meur"])
-        pob = (UB[y].set_index("territori").loc[c, "poblacio"] if y <= 2005 else padro_mitja(c, y))
+        # PIB: el que van fer servir els mateixos autors (implicit a Uriel i Barberan 2007) fins al 2005;
+        # 2006-2011, enllacat amb el creixement nominal del PIB de l'INE (Comptabilitat Regional)
+        if y <= 2005:
+            pib = UBi[y].loc[c, "pib_meur"]
+        else:
+            pib = UBi[2005].loc[c, "pib_meur"] * PIB_INE[c][y] / PIB_INE[c][2005]
+        # Poblacio: la dels autors fins al 2005; 2006-2011, INE (Estadistica Continua de Poblacio, 1 de juliol)
+        if y <= 2005:
+            pob = UBi[y].loc[c, "poblacio"]
+        elif c == "ES":
+            pob = ECP["ES"][y]
+        else:
+            pob = ECP[c][y]
         recs.append(dict(territori=c, any=y, ingressos_meur=real["Ingresos"] * DEF[y],
                          despeses_meur=real["Gastos"] * DEF[y], saldo_meur=real["Saldos"] * DEF[y],
                          poblacio=pob, pib_meur=pib, pub_saldo_meur_2011=real["Saldos"],
+                         pub_ingressos_meur_2011=real["Ingresos"], pub_despeses_meur_2011=real["Gastos"],
                          deflactor=DEF[y]))
     BU[y] = completa(pd.DataFrame(recs), REGIONS_SEP)
 afegeix("bu2018", dict(
@@ -189,12 +222,13 @@ afegeix("bu2018", dict(
     font="Barberán, R. i Uriel, E. (2018). Balanzas fiscales y redistribución territorial en España, "
          "1991-2011. Hacienda Pública Española / Review of Public Economics, 224, 37-85. Taula A1.",
     url="https://www.uv.es/uriel/publicaciones/197%202018%20HPE.pdf",
-    publicat=["pub_saldo_meur_2011"],
+    publicat=["pub_saldo_meur_2011", "pub_ingressos_meur_2011", "pub_despeses_meur_2011"],
     calculat={"ingressos_meur/despeses_meur/saldo_meur": "M€ de 2011 publicats x deflactor del PIB "
-              "(1991-1996: el dels mateixos autors; 1997-1999: el d'Uriel i Barberán 2007 enllaçat; "
-              "2000-2011: INE, Comptabilitat Regional)",
-              "pib_meur": "INE, Comptabilitat Regional (2000-2011); 1991-1999 retropolat amb Uriel i Barberán (2007)",
-              "poblacio": "1991-2005: implícita d'Uriel i Barberán (2007); 2006-2011: padró INE (mitjana anual)",
+              "(1991-2004: el dels mateixos autors, exacte; 2005-2011: INE, Comptabilitat Regional)",
+              "pib_meur": "1991-2005: el dels autors (implícit a Uriel i Barberán 2007); 2006-2011: enllaçat "
+                          "amb el creixement nominal del PIB de l'INE (Comptabilitat Regional)",
+              "poblacio": "1991-2005: la dels autors (implícita a Uriel i Barberán 2007); 2006-2011: INE, "
+                          "Estadística Continua de Població (1 de juliol)",
               "neutralitzacions": "Càlcul propi"},
 ), pd.concat(BU.values()))
 
@@ -290,12 +324,13 @@ for y in range(2011, 2015):
     recs = []
     for c in REGIONS_SCPT:
         a_, r_ = abs_[y][c], rel[y][c]
-        rv_meur, rv_pct = revisio.get(y, {}).get(c, (r_[2], r_[3]))
+        rv = revisio.get(y, {}).get(c)
         recs.append(dict(
             territori=c, any=y, ingressos_meur=a_[0], despeses_meur=a_[1], saldo_meur=a_[2],
             poblacio=POB_SCPT[y][c], pib_meur=PIB_SCPT[y][c], pub_saldo_pct_pib=a_[3],
-            pub_rel_orig_meur=r_[2], pub_rel_orig_pct_pib=r_[3], pub_rel_orig_eur_hab=r_[6],
-            pub_rel_meur=rv_meur, pub_rel_pct_pib=rv_pct, edicio_rel=y + 1 if y in revisio else y))
+            pub_rel_meur=r_[2], pub_rel_pct_pib=r_[3], pub_rel_eur_hab=r_[6],
+            pub_rel_rev_meur=rv[0] if rv else None, pub_rel_rev_pct_pib=rv[1] if rv else None,
+            edicio_rev=y + 1 if rv else None))
     a_ = abs_[y]["ES"]
     recs.append(dict(territori="ES", any=y, ingressos_meur=a_[0], despeses_meur=a_[1], saldo_meur=a_[2],
                      poblacio=sum(POB_SCPT[y].values()), pib_meur=sum(PIB_SCPT[y].values()),
@@ -305,11 +340,13 @@ for y in range(2011, 2015):
 # 2005: nomes el saldo relatiu (publicat a l'informe SCPT 2011, quadre 14)
 r05 = pd.DataFrame([dict(territori=c, any=2005, pub_rel_meur=v[0], pub_rel_pct_pib=v[1],
                          poblacio=sum(padro_mitja(x, 2005) for x in ("CE", "ML")) if c == "CEML"
-                         else padro_mitja(c, 2005), edicio_rel=2011)
+                         else padro_mitja(c, 2005))
                     for c, v in revisio[2005].items() if c in REGIONS_SCPT])
 recs_all.append(r05)
 scpt = pd.concat(recs_all, ignore_index=True)
-# El saldo neutralitzat per població de l'SCPT és el saldo relatiu oficial (darrera revisió publicada)
+# El saldo neutralitzat per poblacio de l'SCPT es el saldo relatiu oficial publicat AL MATEIX INFORME que
+# els ingressos, les despeses, la poblacio i el PIB de l'any (coherencia interna de cada fila). La revisio
+# publicada l'any seguent es conserva a pub_rel_rev_* (no se'n publiquen ingressos ni despeses revisats).
 m = scpt["pub_rel_meur"].notna()
 scpt.loc[m, "n_pob_calc_meur"] = scpt.loc[m, "n_pob_meur"]
 scpt.loc[m, "n_pob_meur"] = scpt.loc[m, "pub_rel_meur"]
@@ -325,10 +362,9 @@ afegeix("scpt", dict(
          "(2014) recollit a l'informe de 2011.",
     url="https://www.hacienda.gob.es/es-ES/CDI/Paginas/OtraInformacionEconomica/Sistema-cuentas-territorializadas.aspx",
     publicat=["ingressos_meur", "despeses_meur", "saldo_meur", "pub_saldo_pct_pib", "pub_rel_meur",
-              "pub_rel_pct_pib", "pub_rel_orig_meur", "pub_rel_orig_pct_pib", "pub_rel_orig_eur_hab",
-              "poblacio"],
-    calculat={"n_pob_*": "És el saldo relatiu oficial (darrera revisió publicada); el càlcul propi "
-                         "(n_pob_calc_meur) el reprodueix",
+              "pub_rel_pct_pib", "pub_rel_eur_hab", "pub_rel_rev_meur", "pub_rel_rev_pct_pib", "poblacio"],
+    calculat={"n_pob_*": "És el saldo relatiu oficial publicat al mateix informe de l'any; el càlcul propi "
+                         "(n_pob_calc_meur) el reprodueix. La revisió de l'any següent és a pub_rel_rev_*",
               "pib_meur": "Llibres de resultats (2011, 2013, 2014); 2012 inferit del saldo relatiu publicat",
               "altres neutralitzacions": "Càlcul propi a partir del saldo absolut publicat"},
     nota="Ceuta i Melilla s'hi presenten agregades. Hisenda va deixar de publicar l'SCPT després del "
@@ -359,7 +395,7 @@ FITXES = {
         autoria="Ramón Barberán (Universitat de Saragossa) i Ezequiel Uriel (Universitat de València)",
         tipus_autor="acadèmic",
         estatus="Estimació acadèmica (no oficial), article amb revisió per experts a Hacienda Pública Española (IEF)",
-        metodologia="La mateixa d'Uriel i Barberán (2007), actualitzada a Uriel i Barberán (2015) per al 2005-2011",
+        metodologia="La mateixa d'Uriel i Barberán (2007), actualitzada i estesa fins al 2011 a Uriel i Barberán (2015)",
         dades_base="Cuentas de las Administraciones Públicas de la IGAE (comptabilitat nacional) i "
                    "indicadors de repartiment territorial"),
     "scpt": dict(
@@ -394,7 +430,8 @@ json.dump(SERIES, open(PROCESSED / "series.json", "w", encoding="utf-8"), ensure
 # JSON compacte per a la web
 web_cols = ["serie", "any", "territori", "ingressos_meur", "despeses_meur", "poblacio", "pib_meur",
             "saldo_meur", "saldo_pct_pib", "saldo_eur_hab", "iaf"] + [
-    f"n_{k}_{u}" for k in ("pob", "pib", "ingr", "desp") for u in ("meur", "pct_pib", "eur_hab")]
+    f"n_{k}_{u}" for k in ("pob", "pib", "ingr", "desp") for u in ("meur", "pct_pib", "eur_hab")] + [
+    "pub_rel_rev_meur", "pub_rel_rev_pct_pib"]
 w = tot[[c for c in web_cols if c in tot.columns]]
 out = {"series": SERIES, "territoris": {c: n for c, n in NOM.items()}, "columnes": list(w.columns),
        "files": [[None if (isinstance(v, float) and math.isnan(v)) else (round(v, 4) if isinstance(v, float) else v)

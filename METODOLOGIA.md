@@ -106,14 +106,31 @@ Per construcció, `Σ N_i = 0`.
 | Criteri a la web | `w_i` | Qui l'utilitza |
 |---|---|---|
 | **Població** (per defecte) | Població / població total | És el «saldo fiscal relativo» oficial de l'SCPT (Ministeri d'Hisenda; de la Fuente, Barberán i Uriel 2014) |
-| PIB | PIB regional / PIB total | Criteri alternatiu, inclòs aquí com a anàlisi de sensibilitat (càlcul propi) |
-| Ingressos | Ingressos imputats / total | Criteri alternatiu: el dèficit es «paga» en proporció a la contribució (càlcul propi) |
-| Despeses | Despesa imputada / total | Criteri alternatiu: el dèficit es reparteix segons el benefici rebut (càlcul propi) |
-| Sense neutralitzar | `N_i = S_i` | Saldo observat, tal com el publiquen les fonts. És el que publiquen l'IEF (2008), que declara expressament que «no se introduce ajuste alguno» per compensar el dèficit o superàvit central, i Uriel i Barberán |
+| PIB | PIB regional / PIB total | Barberán i Uriel (2018), taula 5 (mitjana 1991–2011) |
+| Ingressos | Ingressos imputats / total | Barberán i Uriel (2018), taula 5. Segons aquests autors, és un dels dos criteris «más habitualmente utilizados en España» (citen la Generalitat de Catalunya, 2014) |
+| Despeses | Despesa imputada / total | Barberán i Uriel (2018), taula 5; l'altre criteri més habitual segons els mateixos autors |
+| Sense neutralitzar | `N_i = S_i` | Saldo observat, tal com el publiquen les fonts. És el que publica l'IEF (2008), que declara expressament que «no se introduce ajuste alguno» per compensar el dèficit o superàvit central. També és el que publiquen Uriel i Barberán, que consideren que els saldos neutralitzats depenen d'un criteri «ad hoc» i porten a equívocs |
 
 **Estatus de cada xifra:**
-- **SCPT, població.** La web mostra el **saldo relatiu oficial publicat**, en la darrera revisió disponible (vegeu 6.4). El càlcul propi amb la fórmula anterior el reprodueix amb una diferència de 4 M€ o menys. Es conserva a la columna `n_pob_calc_meur` com a validació.
+- **SCPT, població.** La web mostra el **saldo relatiu oficial publicat al mateix informe** que la resta de xifres de l'any (vegeu 6.4 sobre les revisions). El càlcul propi amb la fórmula anterior el reprodueix amb una diferència de 4 M€ o menys. Es conserva a la columna `n_pob_calc_meur` com a validació.
 - **Totes les altres neutralitzacions** (tots els criteris per a Uriel–Barberán i l'IEF, i PIB/ingressos/despeses per a l'SCPT) són **càlcul propi** a partir dels saldos absoluts publicats.
+
+**Validació de la fórmula.** La fórmula s'ha contrastat amb dues fonts que publiquen saldos neutralitzats:
+
+| Font | Què es reprodueix | Resultat |
+|---|---|---|
+| SCPT (Hisenda), 2011–2014 | Saldo relatiu oficial (criteri de població), totes les comunitats | Diferència ≤ 4 M€ (arrodoniments) |
+| Barberán i Uriel (2018), taula 5 | Mitjana 1991–2011 dels quatre criteris, totes les comunitats | Ingressos i despeses: diferència ≤ 0,5 M€ de 2011, és a dir, exacta. Població: ≤ 12 M€. PIB: ≤ 19 M€. Per a les Balears, per població: −963 M€ (publicat: −965) |
+
+Les petites diferències en els criteris de població i PIB no venen de la fórmula sinó de les dades: els autors no publiquen les sèries anuals de població i PIB que van fer servir, i aquí s'han hagut d'aproximar (secció 5.3). Barberán i Uriel neutralitzen les mitjanes del període; la web, en canvi, neutralitza cada any amb el seu propi saldo agregat, que és el que fa l'SCPT.
+
+**Neutralització quan hi ha «Resto del Mundo» (IEF, càrrega-benefici).** El total d'Espanya inclou la part imputada a no residents, sobretot impostos pagats per turistes. La neutralització es fa sobre la suma de les 19 comunitats (`D = Σ S_i` sense «Resto del Mundo»). Amb el criteri de població, això és **algebraicament idèntic** a la convenció de l'SCPT, que primer reparteix per població el que paguen els no residents i després neutralitza el total:
+
+```
+S_i + R·w_i − (Σ S_j + R)·w_i = S_i − (Σ S_j)·w_i
+```
+
+on `R` és el saldo de «Resto del Mundo». Amb els altres criteris, la part dels no residents queda repartida implícitament segons aquell criteri.
 
 ### 3.1 Índex d'autofinançament (IAF)
 
@@ -124,8 +141,9 @@ IAF_i = (I_i / Σ I) / (G_i / Σ G) × 100
 - `I` són els ingressos imputats i `G` la despesa imputada.
 - Si `IAF > 100`, el territori aporta una proporció dels ingressos més gran que la proporció de la despesa que rep: és contribuent net.
 - L'IAF és **independent del dèficit central** i no necessita cap criteri de neutralització.
-- El recomanen **Barberán i Uriel (2018)** com a indicador sintètic de comparació.
-- **Estatus:** càlcul propi a la web per a totes les sèries, amb la fórmula dels autors.
+- El proposa Barberán (2001, 2006b) i el recomanen **Barberán i Uriel (2018)** com a indicador preferible als saldos neutralitzats: «es la opción que nosotros recomendamos utilizar».
+- **Estatus:** càlcul propi a la web per a totes les sèries, amb la fórmula dels autors. Les sumes `Σ I` i `Σ G` es fan sobre les comunitats i ciutats autònomes (sense «Resto del Mundo»).
+- **Validació:** la mitjana 1991–2011 de l'IAF anual calculat aquí reprodueix la taula 6 de Barberán i Uriel (2018) per a totes les comunitats, amb una diferència màxima de ±0,05 (arrodoniment a un decimal). Per a les Balears: 120,5, igual que el publicat.
 
 ---
 
@@ -168,16 +186,18 @@ La taula següent diu l'estatus de cada variable:
 |---|---|---|
 | Ingressos, despeses i saldo absolut (M€) | O | Informe de cada any: quadre 11 (2011) o quadre 4 (2012–2014) |
 | Saldo absolut en % del PIB | O | Mateixos quadres |
-| Saldo relatiu (neutralitzat per població), M€, % PIB i €/hab | O | Quadre 12 (2011) o quadre 5 (2012–2014). Revisions: quadre 7 de l'informe de l'any següent |
+| Saldo relatiu (neutralitzat per població), M€, % PIB i €/hab | O | Quadre 12 (2011) o quadre 5 (2012–2014) del **mateix informe de l'any** |
+| Saldo relatiu revisat (M€ i % PIB) | O | Quadre 7 de l'informe de l'any següent. Es mostra com a dada complementària (vegeu 6.4) |
 | Població | O | Llibre de resultats (Excel), full «Resumen» |
 | PIB 2011, 2013 i 2014 | O | Llibre de resultats, full «Resumen» |
-| PIB 2012 | P | No figura al llibre de resultats. S'infereix com a `saldo_relatiu_M€ / (saldo_relatiu_%PIB / 100)` del quadre 5 |
+| PIB 2012 | P | No figura al llibre de resultats. S'infereix com a `saldo_relatiu_M€ / (saldo_relatiu_%PIB / 100)` del quadre 5. Error màxim per arrodoniment del percentatge: 0,1 % per a les Balears i per sota del 0,35 % per a totes les comunitats excepte Múrcia (1,4 %) i La Rioja (0,9 %), que tenen saldos relatius molt petits |
 | Saldo relatiu de 2005 | A | Estimació de de la Fuente, Barberán i Uriel amb la mateixa metodologia, recollida al quadre 14 de l'informe SCPT 2011 |
 | Neutralitzacions per PIB, ingressos o despeses; IAF | P | Fórmules de la secció 3 |
 
 **Notes:**
 - Ceuta i Melilla s'hi presenten agregades.
 - Per al 2005 només hi ha el saldo relatiu. La població de 2005 (per al càlcul en €/hab) és la mitjana del padró de l'INE.
+- Cada informe fa servir el PIB regional vigent en el moment de publicar-se. L'informe de 2011 usa una versió anterior de la Comptabilitat Regional a la dels informes de 2012–2014. Per això, per exemple, el PIB de Madrid «creix» un 4,4 % del 2011 al 2012. Els percentatges sobre el PIB de cada any són coherents amb el seu informe, però el canvi de versió afecta lleugerament la comparació entre el 2011 i els anys següents.
 
 ### 5.2 Instituto de Estudios Fiscales (2008): balances de 2005
 
@@ -208,8 +228,8 @@ La taula següent diu l'estatus de cada variable:
 |---|---|---|
 | Ingressos, despeses, saldo (k€) i saldo en % del PIB | O | Quadres 1–6 del document de l'IEF. Transcripció manual a `data/manual/ief2005_balances.csv` |
 | PIB 2005 | O | «Pro memoria» del quadre 1 (`data/manual/ief2005_pib.csv`) |
-| Població | P | Padró de l'INE: mitjana de l'1-1-2005 i l'1-1-2006 |
-| Neutralitzacions i IAF | P | Fórmules de la secció 3, sobre la suma de les 19 comunitats i ciutats autònomes. «Resto del Mundo» queda exclòs |
+| Població | P | Padró de l'INE: mitjana de l'1-1-2005 i l'1-1-2006, la mateixa convenció de població que l'SCPT. L'IEF no publica valors per habitant |
+| Neutralitzacions i IAF | P | Fórmules de la secció 3, sobre la suma de les 19 comunitats i ciutats autònomes. «Resto del Mundo» queda exclòs: amb el criteri de població, equival a la convenció de l'SCPT (secció 3) |
 
 **Sobre la transcripció.**
 - Els quadres del PDF de l'IEF són imatges, de manera que s'han transcrit a mà.
@@ -222,40 +242,53 @@ La taula següent diu l'estatus de cada variable:
 
 **Estatus.** Estimació acadèmica, no oficial, en una revista amb revisió per experts. Enfocament càrrega-benefici. Àmbit: Administració Pública Central.
 
+**Què publiquen els autors.**
+- Valors anuals: ingressos, despeses i saldo de cada comunitat, en **M€ constants de 2011** (taula A1).
+- Mitjanes 1991–2011: % del PIB i euros per habitant (taula 1), saldos neutralitzats amb quatre criteris (taula 5) i IAF (taula 6).
+- **No publiquen** els valors anuals en euros corrents, ni en % del PIB, ni per habitant, ni el PIB, la població o el deflactor anuals que van fer servir.
+
+Per mostrar la sèrie anual en % del PIB i per habitant cal, doncs, reconstruir aquestes tres peces. Cada peça s'ha triat de manera que reprodueixi el que publiquen els autors, i s'ha comprovat contra les seves taules 1, 5 i 6.
+
 **Origen de les variables:**
 
 | Variable | Estatus | Origen |
 |---|---|---|
 | Ingressos, despeses i saldo en M€ **de 2011** | A | Taula A1 de l'article |
 | Ingressos, despeses i saldo en euros corrents | P | M€ de 2011 × deflactor (vegeu més avall) |
-| PIB 2000–2011 | O | INE, Comptabilitat Regional d'Espanya, vintage vigent (taula 82284) |
-| PIB 1991–1999 | P | Retropolació (vegeu més avall) |
-| Població 1991–2005 | A | Implícita d'Uriel i Barberán (2007): quadre 5.2 / quadre 5.4 |
-| Població 2006–2011 | O | Padró de l'INE, mitjana anual (taula 2853) |
+| PIB 1991–2005 | A | El dels mateixos autors, implícit a Uriel i Barberán (2007): ingressos (quadre 5.1) / ingressos en % del PIB (quadre 5.6) |
+| PIB 2006–2011 | P | PIB dels autors de 2005 × creixement nominal del PIB de cada comunitat segons l'INE (Comptabilitat Regional d'Espanya, taula 82284) |
+| Població 1991–2005 | A | La dels mateixos autors, implícita a Uriel i Barberán (2007): quadre 5.2 / quadre 5.4 |
+| Població 2006–2011 | O | INE, Estadística Continua de Població, població a 1 de juliol (taula 56940) |
 | Neutralitzacions i IAF | P | Secció 3 |
 
-**Deflactor (P_t / P_2011).** Els autors publiquen en euros constants de 2011 amb el deflactor del PIB. Per tornar a euros corrents (i així poder calcular el % del PIB):
+**Deflactor (P_t / P_2011).** Els autors publiquen en euros constants de 2011, deflactats amb el deflactor del PIB. Per tornar a euros corrents:
 
-- **1991–1996.** Per a aquests anys, els M€ corrents d'Uriel i Barberán (2007) i els M€ de 2011 de l'article de 2018 són les mateixes dades, només deflactades.
-  - El quocient `corrent_2007 / constant_2018` és el mateix per a totes les comunitats, amb una diferència inferior a 0,002. Es comprova amb un `assert`.
-  - Aquest quocient és, doncs, el deflactor exacte dels autors.
-- **1997–1999.**
-  - El llibre de 2007 també dona els valors en euros de 2005. D'aquí s'obté el deflactor P_t/P_2005 dels autors.
-  - S'enllaça amb la base 2011 amb el factor K = mitjana de 1991–1996 de (P_t/P_2011) / (P_t/P_2005).
-  - Resulta K ≈ 0,903. El deflactor de l'INE dona 0,902 (P_2005/P_2011).
-- **2000–2011.**
-  - Deflactor implícit del PIB d'Espanya de l'INE (Comptabilitat Regional): PIB nominal (taula 82284) / índex de volum encadenat construït amb les taxes de variació en volum (taula 82286).
-  - Base 2011 = 1.
+- **1991–2004: deflactor exacte dels autors.**
+  - Per al 1991–1996, les dades de l'article de 2018 són les mateixes que les del llibre de 2007, només deflactades. El quocient «M€ corrents de 2007 / M€ de 2011 de 2018» és el mateix per a totes les comunitats. L'script ho comprova.
+  - Per al 1997–2004, els autors van revisar lleugerament la imputació entre comunitats, però els **totals d'Espanya** són idèntics. El quocient és el mateix per als ingressos i per a les despeses, amb una diferència inferior al 0,1 %.
+  - El deflactor de cada any és, per tant, `(I + G)_Espanya, 2007 / (I + G)_Espanya, 2018`.
+- **2005–2011: deflactor del PIB d'Espanya de l'INE.**
+  - Les dades d'aquests anys són diferents de les de 2007, perquè es van revisar en l'actualització d'Uriel i Barberán (2015). Per tant, no es pot obtenir el deflactor exacte.
+  - Es fa servir el deflactor implícit de la Comptabilitat Regional vigent: PIB nominal (taula 82284) / índex de volum encadenat (taula 82286), amb base 2011 = 1.
+  - On es poden comparar (1997–2004), el deflactor de l'INE vigent i el dels autors difereixen com a màxim un 0,4 %. Aquest és l'ordre de l'error possible en 2005–2010 (en 2011 és zero per definició).
+- **Efecte sobre els resultats.** El deflactor només afecta els M€ corrents i els percentatges del PIB. Un error de 0,4 % en el deflactor canvia un saldo del −6 % del PIB en ±0,02 punts. No afecta l'IAF ni els euros per habitant de 2011.
 
-**Retropolació del PIB 1991–1999.**
+**PIB.**
+- Els autors no diuen quin PIB fan servir. S'han provat dues opcions i s'han comparat amb la mitjana 1991–2011 dels ingressos en % del PIB de la taula 1:
 
-```
-PIB_i,t = PIB_UB2007_i,t × PIB_INE_i,2000 / PIB_UB2007_i,2000
-```
+  | Opció | Desviació mitjana | Balears, saldo % PIB (publicat −3,04) |
+  |---|---|---|
+  | PIB vigent de l'INE (Comptabilitat Regional actual) | 2,5 % | −2,97 |
+  | **PIB dels autors fins al 2005, enllaçat amb el creixement de l'INE** | **0,9 %** | **−3,04** |
 
-- El PIB implícit d'Uriel i Barberán (2007) és ingressos (quadre 5.1) / ingressos en % del PIB (quadre 5.6).
-- Es fa així perquè el PIB vigent de l'INE és un 2–3 % més alt que el de la base antiga i no arriba abans del 2000.
-- L'escalat per comunitat evita un salt artificial l'any 2000.
+- S'ha adoptat la segona opció. La primera subestima sistemàticament els percentatges, perquè el PIB vigent de l'INE, després de les revisions estadístiques posteriors, és més alt que el de la versió amb què van treballar els autors. Per al 2005, la diferència és del 2,7 % per al conjunt d'Espanya i del 3,0 % per a les Balears.
+- Amb aquesta opció, el saldo en % del PIB del 1991–1996 és idèntic al d'Uriel i Barberán (2007), com ha de ser, perquè les dades són les mateixes.
+- Desviació màxima respecte de la taula 1: ±1,4 % del valor en les comunitats, i fins al 3 % a Ceuta i Melilla. Per a les Balears, 0,0 %.
+
+**Població.**
+- Fins al 2005, la dels autors.
+- Per al 2006–2011, la sèrie oficial actual de l'INE (Estadística Continua de Població, 1 de juliol), que és la continuació de les estimacions de població que van usar els autors.
+- Comprovació amb la taula 1: els ingressos per habitant (mitjana 1991–2011) difereixen dels publicats en un 0,5 % de mitjana i en un 1,5 % com a màxim. Per a les Balears la diferència és del 0,9 %.
 
 **Advertiment sobre 2009–2011.**
 - Neutralitzat per població, el saldo de les Balears d'aquesta sèrie és ≈ −1 % del PIB.
@@ -309,12 +342,18 @@ Els valors en €/hab del saldo relatiu no són coherents amb els M€ i la pobl
 En canvi, el valor de les Balears (−1.189,8 €/hab, saldo relatiu original) coincideix en totes tres fonts. La web fa servir el càlcul coherent (M€ / població).
 
 ### 6.4 Revisions de l'SCPT
-Cada informe revisa el saldo relatiu de l'any anterior (quadre 7). La web mostra la **darrera revisió**; el valor original es conserva a `pub_rel_orig_*`. El cas més rellevant per a les Balears:
+Cada informe revisa el saldo relatiu de l'any anterior (quadre 7). Segons l'informe de 2013, les dades de 2012 «han sido revisados para incorporar ciertas mejoras metodológicas menores y a la corrección de algunos errores». Per a les Balears:
 
-| SCPT 2012 | Saldo relatiu |
-|---|---|
-| Original | −1.327 M€ (−5,07 % del PIB) |
-| Revisat a l'informe de 2013 | −1.658 M€ (−6,34 %) |
+| Any | Informe original | Revisió de l'any següent |
+|---|---|---|
+| 2011 | −1.483 M€ (−5,71 % del PIB) | Sense canvis |
+| 2012 | −1.327 M€ (−5,07 %) | −1.658 M€ (−6,34 %), informe de 2013 |
+| 2013 | −1.511 M€ (−5,84 %) | −1.530 M€ (−5,91 %), informe de 2014 |
+| 2014 | −1.516 M€ (−5,77 %) | No hi ha informe posterior |
+
+**Quina xifra mostra la web.** Les revisions només publiquen el saldo relatiu, no els ingressos, les despeses ni el saldo absolut. Si es mostrés la revisió, la mateixa fila de dades barrejaria dues edicions. Per exemple, les Balears 2012 donarien −6,34 % amb el criteri de població però ≈ −5,1 % amb els altres criteris, només pel canvi d'edició. Per això:
+- els gràfics i les neutralitzacions fan servir sempre **l'informe original de cada any**, internament coherent;
+- el valor revisat apareix al quadre emergent i a la taula de la web, i a les columnes `pub_rel_rev_meur` i `pub_rel_rev_pct_pib` de les dades.
 
 ### 6.5 Règims forals
 El País Basc i Navarra tenen concert i conveni econòmic. Els seus saldos depenen del càlcul del cupo i de l'aportació, i no són comparables amb els de règim comú. A la web es marquen amb un asterisc.
@@ -323,7 +362,9 @@ El País Basc i Navarra tenen concert i conveni econòmic. Els seus saldos depen
 
 ## 7. Validacions automàtiques (`scripts/validate.py`)
 
-Cada vegada que es reconstrueix la base de dades es comprova:
+Cada vegada que es reconstrueix la base de dades es fan aquestes comprovacions. Si alguna falla, l'script s'atura amb error.
+
+### 7.1 Coherència interna de les dades publicades
 
 1. **Identitat comptable.** `despesa − ingrés = saldo`. Toleràncies:
 
@@ -334,15 +375,45 @@ Cada vegada que es reconstrueix la base de dades es comprova:
    | Resta | 0,01 |
 
 2. **Suma de territoris = total d'Espanya publicat.** Excepte en el CB de l'IEF, on hi ha «Resto del Mundo».
-3. **Saldo en % del PIB recalculat = publicat.**
-   - Tolerància de 0,012 punts.
-   - Per a l'SCPT 2012–2014, 0,06 punts, perquè el PIB del llibre de resultats pot ser d'un vintage lleugerament diferent.
-4. **Les neutralitzacions sumen zero** entre territoris.
-5. **La neutralització per població pròpia reprodueix el saldo relatiu oficial de l'SCPT**, amb una diferència de 4 M€ o menys.
-6. **La població de l'SCPT és coherent amb els €/hab publicats.** L'any 2012 queda exclòs per l'errada 6.3.
-7. **Barberán i Uriel (2018) = Uriel i Barberán (2007) per a 1991–1996**, un cop deflactat (diferència relativa inferior a 0,2 %).
+3. **Saldo en % del PIB recalculat = publicat.** Tolerància de 0,012 punts. Per a l'SCPT 2012–2014, 0,06 punts, perquè el PIB del llibre de resultats pot ser d'una versió lleugerament diferent de la de l'informe.
+4. **La població de l'SCPT és coherent amb els €/hab publicats.** L'any 2012 queda exclòs per l'errada 6.3.
+
+### 7.2 Comprovació dels càlculs propis contra xifres publicades
+
+5. **Les neutralitzacions sumen zero** entre territoris, any per any.
+6. **SCPT.** La neutralització per població calculada aquí reprodueix el saldo relatiu oficial de cada informe, amb una diferència de 4 M€ o menys.
+7. **Barberán i Uriel (2018) = Uriel i Barberán (2007)** un cop passat a euros corrents:
+   - per comunitat, en 1991–1996 (diferència relativa inferior al 0,2 %);
+   - per al total d'Espanya, en 1991–2004: ingressos, despeses i PIB (inferior al 0,1 %).
+8. **Barberán i Uriel (2018), taula 5.** Saldos neutralitzats, mitjana 1991–2011, totes les comunitats:
+
+   | Criteri | Tolerància | Diferència màxima actual |
+   |---|---|---|
+   | Ingressos | 1 M€ de 2011 | 0,5 |
+   | Despeses | 1 M€ de 2011 | 0,4 |
+   | Població | 15 M€ de 2011 | 11,8 |
+   | PIB | 25 M€ de 2011 | 18,6 |
+
+9. **Barberán i Uriel (2018), taula 6.** IAF mitjà 1991–2011 de totes les comunitats, ±0,06.
+10. **Barberán i Uriel (2018), taula 1.** Mitjanes 1991–2011:
+    - ingressos en % del PIB, ±3,5 % (desviació mitjana actual: 0,9 %);
+    - ingressos per habitant, ±2 % (desviació mitjana actual: 0,5 %).
 
 Resultat actual: **totes les comprovacions superades**.
+
+### 7.3 Grau d'exactitud de cada càlcul propi
+
+| Càlcul | Exactitud |
+|---|---|
+| Fórmula de neutralització | Reprodueix exactament l'SCPT i la taula 5 de Barberán i Uriel (ingressos i despeses, a la unitat) |
+| IAF | Reprodueix exactament la taula 6 de Barberán i Uriel |
+| Barberán i Uriel 1991–2004 en euros corrents | Exacte: deflactor dels autors |
+| Barberán i Uriel 2005–2011 en euros corrents | Error possible ≤ 0,4 % (deflactor de l'INE) |
+| Barberán i Uriel, % del PIB | Desviació mitjana de 0,9 % respecte de les mitjanes publicades; 0,0 % per a les Balears |
+| Barberán i Uriel, per habitant | Desviació mitjana de 0,5 %; 0,9 % per a les Balears |
+| SCPT 2012, PIB inferit | Error ≤ 0,1 % per a les Balears |
+| Uriel i Barberán (2007), PIB i població implícits | Error d'arrodoniment inferior al 0,05 % |
+| IEF i SCPT, per habitant | Població del padró, la mateixa que usa l'SCPT. L'IEF no en publica |
 
 ---
 
@@ -354,14 +425,16 @@ Saldo en % del PIB regional. Negatiu = dèficit.
 |---|---|---|---|
 | Uriel i Barberán (2007) | 1991–2001 | −0,7 a −6,8 | −6,0 a −7,1 |
 | Uriel i Barberán (2007) | 2002–2005 | −4,0 a −6,1 | −3,7 a −4,8 |
-| Barberán i Uriel (2018) | 2006–2008 | −6,3 / −6,5 / −1,9 | −4,6 / −4,3 / −3,8 |
-| Barberán i Uriel (2018) | 2009–2011 | +6,9 / +4,1 / +2,5 | −1,0 / −0,7 / −0,8 |
+| Barberán i Uriel (2018) | 2006–2008 | −6,5 / −6,7 / −2,0 | −4,8 / −4,5 / −3,9 |
+| Barberán i Uriel (2018) | 2009–2011 | +7,1 / +4,2 / +2,6 | −0,9 / −0,7 / −0,8 |
+| Barberán i Uriel (2018) | mitjana 1991–2011 | −3,0 | IAF 120,5 |
 | IEF CB (4 variants) | 2005 | −7,5 a −8,6 | −6,4 a −7,3 |
 | IEF FM (2 variants) | 2005 | −14,2 / −14,0 | −13,0 / −12,8 |
 | SCPT | 2005 | — | −7,4 (A) |
-| SCPT | 2011–2014 | −1,4 / −1,6 / −1,2 / −2,5 | −5,7 / −6,3 / −5,9 / −5,8 |
+| SCPT | 2011–2014 | −1,4 / −1,6 / −1,2 / −2,5 | −5,7 / −5,1 / −5,8 / −5,8 |
+| SCPT, revisat l'any següent | 2012–2013 | — | −6,3 / −5,9 |
 
-**Lectura.** Amb qualsevol font i enfocament, i un cop neutralitzat el dèficit central, les Balears tenen un saldo fiscal negatiu. En el darrer any oficial (SCPT 2014) són la segona comunitat més deficitària en % del PIB, després de Madrid. La magnitud depèn molt de l'enfocament:
+**Lectura.** Amb qualsevol font i enfocament, i un cop neutralitzat el dèficit central, les Balears tenen un saldo fiscal negatiu. També tenen sempre un IAF superior a 100, és a dir, són contribuents nets. En el darrer any oficial (SCPT 2014) són la segona comunitat més deficitària en % del PIB, després de Madrid. La magnitud depèn molt de l'enfocament:
 
 | Enfocament (2005) | Saldo neutralitzat |
 |---|---|
@@ -372,6 +445,8 @@ Saldo en % del PIB regional. Negatiu = dèficit.
 
 ## 9. Referències
 
+- Barberán, R. (2001). *Variaciones metodológicas y resultados en el cálculo de balanzas fiscales regionales*. Madrid: Instituto de Estudios Fiscales.
+- Barberán, R. (2006b). Las balanzas fiscales regionales. *Economistas*, 108, 206–211.
 - Barberán, R. i Uriel, E. (2018). Balanzas fiscales y redistribución territorial en España, 1991–2011. *Hacienda Pública Española / Review of Public Economics*, 224, 37–85.
 - Comisión de expertos (2006). *Informe sobre metodología de cálculo de las balanzas fiscales*. Madrid: Instituto de Estudios Fiscales (publicat el 2008).
 - de la Fuente, Á., Barberán, R. i Uriel, E. (2014). *Un sistema de cuentas públicas territorializadas para España: metodología y resultados para 2011*. FEDEA, EEE 2014/03.
@@ -381,5 +456,7 @@ Saldo en % del PIB regional. Negatiu = dèficit.
 - de la Fuente, Á. (2024). Las balanzas fiscales y algunas cuestiones relacionadas. FEDEA, Apuntes 2024/19.
 - Instituto de Estudios Fiscales (2008). *Las balanzas fiscales de las CC.AA. españolas con las AA.PP. centrales 2005*. Madrid, 15-7-2008.
 - Ministerio de Hacienda. *Sistema de Cuentas Públicas Territorializadas*, informes i llibres de resultats de 2011, 2012, 2013 i 2014.
+- Generalitat de Catalunya (2014). *Metodología y cálculo de la balanza fiscal de Cataluña con el sector público central en 2011*. Monografies 16/2014 (citada per Barberán i Uriel 2018).
+- Uriel, E. i Barberán, R. (2015). *Las balanzas fiscales de las comunidades autónomas con la Administración Pública Central, 1991–2011*. València: Publicacions de la Universitat de València.
 - Uriel, E. i Barberán, R. (2007). *Las balanzas fiscales de las comunidades autónomas con la Administración Pública Central (1991–2005)*. Bilbao: Fundación BBVA.
-- INE. Comptabilitat Regional d'Espanya (taules 82284 i 82286) i Padró municipal (taula 2853), via l'API `servicios.ine.es/wstempus`.
+- INE. Comptabilitat Regional d'Espanya (taules 82284 i 82286), Padró municipal (taula 2853) i Estadística Continua de Població (taula 56940), via l'API `servicios.ine.es/wstempus`.

@@ -20,7 +20,7 @@ També permet triar com es neutralitza el dèficit de l'Administració central.
 | IEF (2008) | 2005 | 4 variants CB i 2 de flux monetari | Instituto de Estudios Fiscales | Estimació oficial puntual |
 | Barberán i Uriel (2018) | 1991–2011 | Càrrega-benefici | Universitat de Saragossa i Universitat de València | Estimació acadèmica |
 | Uriel i Barberán (2007) | 1991–2005 | Càrrega-benefici | Fundación BBVA | Estimació acadèmica |
-| INE | 1991–2011 | — | Comptabilitat Regional i Padró (PIB, deflactor, població) | Oficial |
+| INE | 1991–2014 | — | Comptabilitat Regional, Padró i Estadística Continua de Població (PIB, deflactor, població) | Oficial |
 
 Després del 2014 no hi ha balances homogènies per a totes les comunitats.
 

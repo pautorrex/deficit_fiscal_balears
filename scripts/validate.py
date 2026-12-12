@@ -2,12 +2,15 @@
 
 Execucio: python3 scripts/validate.py
 """
+import re
 import sys
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from common import NUM, RAW, codi, num, pdf_text  # noqa: E402
 df = pd.read_csv(ROOT / "data" / "processed" / "saldos_fiscals.csv")
 REG = lambda d: d[~d.territori.isin(["ES", "RDM"])]  # noqa: E731
 errors = []
@@ -49,13 +52,13 @@ for s, g in df.groupby("serie"):
             check(f"{s}: neutralitzacio per {k} suma zero", sm < 0.01 or s == "scpt", f"{sm}")
 
 # SCPT: el saldo neutralitzat per poblacio calculat reprodueix el saldo relatiu oficial (edicio original)
-sc = df[(df.serie == "scpt") & df.pub_rel_orig_meur.notna()]
-d = (sc.n_pob_calc_meur - sc.pub_rel_orig_meur).abs().max()
+sc = df[(df.serie == "scpt") & df.pub_rel_meur.notna() & df.n_pob_calc_meur.notna()]
+d = (sc.n_pob_calc_meur - sc.pub_rel_meur).abs().max()
 check("scpt: neutralitzacio propia per poblacio = saldo relatiu oficial", d <= 4, f"max dif {d:.2f} M€")
 # Tolerancia: els M EUR publicats estan arrodonits a la unitat. S'exclou 2012: el quadre 5 de l'informe
 # de 2012 te una columna per capita incoherent amb el seu propi llibre de resultats (vegeu METODOLOGIA.md).
 s2 = sc[sc["any"] != 2012]
-d = ((s2.pub_rel_orig_meur * 1e6 / s2.poblacio - s2.pub_rel_orig_eur_hab).abs()
+d = ((s2.pub_rel_meur * 1e6 / s2.poblacio - s2.pub_rel_eur_hab).abs()
      - (0.5e6 / s2.poblacio + 1)).max()
 check("scpt: poblacio coherent amb saldo relatiu per capita publicat", d <= 0, f"excés {d:.2f} €")
 
@@ -64,6 +67,90 @@ a = df[(df.serie == "bu2018") & df["any"].between(1991, 1996)].set_index(["any",
 b = df[(df.serie == "ub2007") & df["any"].between(1991, 1996)].set_index(["any", "territori"]).saldo_meur
 d = ((a - b).abs() / b.abs().clip(lower=50)).max()
 check("bu2018 = ub2007 en 1991-1996 un cop passat a euros corrents", d < 0.002, f"max dif rel {d:.4f}")
+for c in ("ingressos_meur", "despeses_meur", "pib_meur"):
+    a = df[(df.serie == "bu2018") & (df.territori == "ES") & df["any"].between(1991, 2004)].set_index("any")[c]
+    b = df[(df.serie == "ub2007") & (df.territori == "ES") & df["any"].between(1991, 2004)].set_index("any")[c]
+    d = ((a / b) - 1).abs().max()
+    check(f"bu2018 = ub2007 per al total d'Espanya en 1991-2004 ({c})", d < 0.001, f"max dif rel {d:.4f}")
+
+# --------------------------------------------------------------------------------------------------
+# Contrast amb les mitjanes 1991-2011 que publiquen Barberan i Uriel (2018): taules 1, 5 i 6.
+# Reprodueix el calcul propi (PIB, poblacio, neutralitzacions i IAF) amb les xifres dels autors.
+# --------------------------------------------------------------------------------------------------
+L = pdf_text(RAW / "uriel_barberan" / "Barberan_Uriel_2018_HPE.pdf")
+
+
+def taula_mitjanes(titol, n):
+    i0 = next(i for i, l in enumerate(L) if titol in l)
+    out = {}
+    for ln in L[i0:i0 + 120]:
+        m = re.match(r"^\s*(\D+?)\s{2,}(.*)$", ln)
+        if not m or codi(m.group(1).strip()) is None:
+            continue
+        vals = re.findall(NUM + r"|(?<!\d)–(?!\d)", m.group(2))
+        if len(vals) >= n:
+            out.setdefault(codi(m.group(1).strip()), [None if v == "–" else num(v) for v in vals])
+    out.pop("ES", None)
+    return out
+
+
+def taula1():
+    i0 = next(i for i, l in enumerate(L) if "RESUMEN DE RESULTADOS, MEDIA" in l)
+    out, cur = {}, None
+    for ln in L[i0:i0 + 110]:
+        t = ln.strip()
+        if t and not re.search(r"\d", t) and codi(t):
+            cur = codi(t)
+        m = re.match(r"^(Ingresos|Gastos|Saldos)\s+(.*)$", t)
+        if m and cur:
+            out[(cur, m.group(1))] = [num(v) for v in re.findall(NUM, m.group(2))]
+    return {k: v for k, v in out.items() if k[0] != "ES"}
+
+
+T5, T6, T1 = taula_mitjanes("SALDOS OBSERVADOS Y SALDOS NEUTRALIZADOS, MEDIA", 15), \
+    taula_mitjanes("ÍNDICE DE AUTOFINANCIACIÓN, MEDIA", 6), taula1()
+bu = REG(df[df.serie == "bu2018"]).copy()
+for c in ("ingressos_meur", "despeses_meur", "saldo_meur", "pib_meur"):
+    bu[c + "_11"] = bu[c] / bu.deflactor  # euros de 2011, com a les taules dels autors
+m = bu.groupby("territori")[["ingressos_meur_11", "despeses_meur_11", "saldo_meur_11", "pib_meur_11",
+                             "poblacio", "iaf"]].mean()
+D = m.saldo_meur_11.sum()
+crit = {1: "pib_meur_11", 2: "poblacio", 3: "ingressos_meur_11", 4: "despeses_meur_11"}
+check("Barberán i Uriel (2018), taula 5: les 19 comunitats llegides", len(T5) == 19, str(sorted(T5)))
+check("Barberán i Uriel (2018), taula 6: les 19 comunitats llegides", len(T6) == 19, str(sorted(T6)))
+# Ingressos i despeses: dades dels autors, reproduccio exacta (arrodoniment a 1 M€). Poblacio i PIB:
+# els autors no publiquen les series anuals que van usar; la diferencia mesura l'efecte de les nostres.
+pitjor = {k: 0 for k in range(5)}
+for t, v in T5.items():
+    obs = m.saldo_meur_11[t]
+    pitjor[0] = max(pitjor[0], abs(obs - v[0]))
+    for k, col in crit.items():
+        pitjor[k] = max(pitjor[k], abs(obs - D * m[col][t] / m[col].sum() - v[k]))
+check("B&U taula 5: saldo observat mitjà = publicat (±1 M€ de 2011)", pitjor[0] <= 1, f"{pitjor[0]:.2f}")
+for k, nom, tol in ((3, "ingressos", 1), (4, "despeses", 1), (2, "població", 15), (1, "PIB", 25)):
+    check(f"B&U taula 5: neutralització per {nom} = publicada (±{tol} M€ de 2011)", pitjor[k] <= tol,
+          f"max dif {pitjor[k]:.1f}")
+    print(f"     diferència màxima, neutralització per {nom}: {pitjor[k]:.1f} M€ de 2011")
+d = max(abs(m.iaf[t] - v[0]) for t, v in T6.items())
+check("B&U taula 6: IAF mitjà = publicat (±0,06)", d <= 0.06, f"max dif {d:.3f}")
+bu["ing_pct"] = bu.ingressos_meur / bu.pib_meur * 100
+bu["sal_pct"] = bu.saldo_meur / bu.pib_meur * 100
+bu["ing_hab"] = bu.ingressos_meur_11 * 1e6 / bu.poblacio
+q = bu.groupby("territori")[["ing_pct", "sal_pct", "ing_hab"]].mean()
+e_pct = {t: q.ing_pct[t] / T1[(t, "Ingresos")][6] - 1 for t in q.index if (t, "Ingresos") in T1}
+e_hab = {t: q.ing_hab[t] / T1[(t, "Ingresos")][3] - 1 for t in q.index if (t, "Ingresos") in T1}
+check("B&U taula 1: totes les comunitats llegides", len(e_pct) == 19, str(sorted(e_pct)))
+mx = max(abs(v) for v in e_pct.values())
+check("B&U taula 1: ingressos en % del PIB (PIB propi) ±3,5 %", mx <= 0.035, f"max dif rel {mx:.4f}")
+mx = max(abs(v) for v in e_hab.values())
+check("B&U taula 1: ingressos per habitant (població pròpia) ±2 %", mx <= 0.02, f"max dif rel {mx:.4f}")
+print(f"     Balears, mitjana 1991-2011: saldo {q.sal_pct['IB']:.2f} % del PIB (publicat "
+      f"{T1[('IB', 'Saldos')][6]:.2f}); IAF {m.iaf['IB']:.1f} (publicat {T6['IB'][0]:.1f}); "
+      f"neutralitzat per població {m.saldo_meur_11['IB'] - D * m.poblacio['IB'] / m.poblacio.sum():.0f} M€ "
+      f"de 2011 (publicat {T5['IB'][2]:.0f})")
+for nom, e in (("ingressos en % del PIB", e_pct), ("ingressos per habitant", e_hab)):
+    print(f"     Desviació relativa dels {nom} respecte de la taula 1 (mitjana abs. "
+          f"{sum(abs(v) for v in e.values()) / len(e):.2%}): " + ", ".join(f"{t} {v:+.1%}" for t, v in sorted(e.items())))
 
 print("\nIlles Balears, saldo en % del PIB (observat | neutralitzat per poblacio):")
 ib = df[df.territori == "IB"].sort_values(["serie", "any"])

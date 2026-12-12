@@ -53,6 +53,22 @@ FONTS = [
 ]
 
 
+ECP = ("ine/ecp_56940_ccaa.json", "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/56940",
+       "INE, Estadistica Continua de Poblacio (taula 56940): poblacio total per comunitat, series descarregades "
+       "una a una amb DATOS_SERIE/<codi>?nult=200")
+
+
+def descarrega_ecp(p):
+    """Taula 56940: nomes les series 'Total. Todas las edades. <CCAA>' i el total nacional."""
+    import json
+    get = lambda u: json.load(urllib.request.urlopen(u, timeout=120))  # noqa: E731
+    sel = [s for s in get(ECP[1] + "?nult=1")
+           if s["Nombre"].startswith(("Total. Todas las edades.", "Total Nacional. Todas las edades. Total."))
+           and s["Nombre"].endswith("Población. Número. ")]
+    out = [get(f"https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/{s['COD']}?nult=200") for s in sel]
+    p.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+
+
 def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -63,9 +79,12 @@ def main():
     if man.exists():
         prev = {r["fitxer"]: r for r in csv.DictReader(open(man, encoding="utf-8"))}
     rows, ok = [], True
-    for path, url, desc in FONTS:
+    for path, url, desc in FONTS + [ECP]:
         p = RAW / path
-        if not p.exists():
+        if not p.exists() and (path, url, desc) == ECP:
+            descarrega_ecp(p)
+            print("descarregat", path)
+        elif not p.exists():
             p.parent.mkdir(parents=True, exist_ok=True)
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             p.write_bytes(urllib.request.urlopen(req, timeout=120).read())
