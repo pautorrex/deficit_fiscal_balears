@@ -10,7 +10,7 @@
   var NS = "http://www.w3.org/2000/svg";
   var DB, NOM, TERR, ALT = {};
   var E = { m: "pct_pib", h: "CT" }, R = { m: "pct_pib", y: 2022, c: "min" };
-  var CRITERIS = [["min", "Ministeri d'Hisenda"], ["flux", "Flux monetari per a l'IVA"]];
+  var CRITERIS = [["min", "Consum dels residents (Ministeri d'Hisenda)"], ["flux", "Consum territorial"]];
 
   // ---------------------------------------------------------------- format
   var dec = function (x, d) {
@@ -35,7 +35,7 @@
   // ---------------------------------------------------------------- dades
   var fila = function (t, y) { return DB.get(t + "|" + y); };
   var val = function (t, y, m) { var r = fila(t, y); return r ? r["n_pob_" + m] : null; };
-  // variant amb l'IVA dels turistes imputat on es gasta (criteri del flux monetari per a l'IVA), nomes 2021-2022
+  // variant amb l'IVA dels turistes imputat on es gasta (consum territorial), nomes 2021-2022
   var alt = function (t, y, m) { return ALT[y] && ALT[y][t] ? ALT[y][t][m] : null; };
   function ordenats(y, m, fn) {
     fn = fn || val;
@@ -187,7 +187,7 @@
         el("rect", { x: x(p.x) - 2.5, y: Y(p.y) - 2.5, width: 5, height: 5, fill: "#fff", stroke: IB_COL, "stroke-width": 1.25 }, gH);
       });
       var ua = ptsAlt[1];
-      ets.push({ y: Y(ua.y), x: x(ua.x), t: ["IVA amb criteri de", "flux monetari " + fmt(ua.y, m)], col: IB_COL, ib: false, alt: true });
+      ets.push({ y: Y(ua.y), x: x(ua.x), t: ["Consum territorial", fmt(ua.y, m)], col: IB_COL, ib: false, alt: true });
     }
     // etiquetes finals (separades si es toquen)
     if (!estret) {
@@ -210,7 +210,7 @@
       var o = ordenats(y, "pct_pib"), p = o.findIndex(function (d) { return d.t === "IB"; }) + 1;
       tip(cont, ev, "<b>" + y + "</b> · " + (oficial(y) ? "xifres d'Hisenda" : "estimació pròpia") +
         "<br><span style='color:" + IB_COL + "'>Illes Balears: " + fmt(val("IB", y, m), m) + "</span>" +
-        (alt("IB", y, m) != null ? "<br><span style='color:" + IB_COL + "'>IVA amb criteri de flux monetari: " + fmt(alt("IB", y, m), m) + "</span>" : "") +
+        (alt("IB", y, m) != null ? "<br><span style='color:" + IB_COL + "'>Amb el consum territorial: " + fmt(alt("IB", y, m), m) + "</span>" : "") +
         (E.h ? "<br>" + NOM[E.h] + ": " + fmt(val(E.h, y, m), m) : "") +
         "<br><span style='color:#6b6b6b'>Les Balears, " + (ORD[p - 1] || p + "a") + " més deficitària de " + o.length + "</span>");
     });
@@ -224,7 +224,7 @@
       return "<tr" + (cls ? " class='" + cls + "'" : "") + "><td>" + nom + "</td>" +
         [2021, 2022].map(function (y) { return "<td class='num'>" + fmt(fn("IB", y, m), m) + "</td>"; }).join("") + "</tr>";
     };
-    tb.innerHTML = f("Ministeri d'Hisenda", val) + f("Flux monetari", alt, "alt");
+    tb.innerHTML = f("Consum dels residents", val) + f("Consum territorial", alt, "alt");
   }
 
   // ---------------------------------------------------------------- 2. rànquing
@@ -260,7 +260,7 @@
       row.addEventListener("mousemove", function (ev) {
         tip(cont, ev, "<b>" + NOM[r.t] + "</b>, " + y + " · " + (i + 1) + "a de " + d.length + "<br>" +
           fmt(fv(r.t, y, "pct_pib"), "pct_pib") + " del PIB · " + fmt(fv(r.t, y, "eur_hab"), "eur_hab") + " per habitant · " + fmt(fv(r.t, y, "meur"), "meur") +
-          (flux ? "<br><span style='color:#6b6b6b'>Criteri del Ministeri: " + fmt(val(r.t, y, m), m) + "</span>" : ""));
+          (flux ? "<br><span style='color:#6b6b6b'>Amb el consum dels residents: " + fmt(val(r.t, y, m), m) + "</span>" : ""));
       });
       row.addEventListener("mouseleave", function () { amaga(cont); });
       cont.appendChild(row);
@@ -271,8 +271,8 @@
     var p = d.findIndex(function (r) { return r.t === "IB"; }) + 1;
     document.getElementById("rank-any").textContent = y;
     document.getElementById("rank-sub").textContent = (flux
-      ? "Amb l'IVA i els impostos especials comptats allà on es paguen, turistes inclosos (criteri del flux monetari). La resta, amb el criteri del Ministeri. "
-      : "Criteri del Ministeri d'Hisenda: cada impost, per a qui en suporta el cost. ") +
+      ? "Consum territorial: l'IVA i els impostos especials compten allà on es paguen, turistes inclosos. La resta, igual que l'altre criteri. "
+      : "Consum dels residents (criteri del Ministeri d'Hisenda): cada impost, per a qui en suporta el cost. ") +
       "De més deficitària a més excedentària. Les Balears són la " + (ORD[p - 1] || p + "a") + " de " + d.length + ". Zero és la mitjana.";
     document.getElementById("rank-font").textContent = oficial(y)
       ? "Font: Ministeri d'Hisenda (Sistema de Cuentas Públicas Territorializadas), recalculat sense Navarra ni el País Basc."
