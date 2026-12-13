@@ -276,10 +276,24 @@ def irpf_liquidacio(any_, col=0):
     return out
 
 
+# Part de l'ITP i AJD recaptat a les Balears que paguen no residents a les Illes (prova de sensibilitat).
+# Els estrangers fan prop del 34 % de les compres d'habitatge a les Balears el 2022 (Registradores) i els
+# no residents, un 28 % (MITMA, 2n trimestre); en valor la proporcio es mes alta. Supòsit central: 30 %.
+ITP_NORES_IB = 0.30
+
+
+def es_mrr(etiqueta):
+    """Fila de fons extraordinaris europeus: MRR (componentes Cxx.Iyy al 2022) o REACT-UE."""
+    e = etiqueta or ""
+    return bool(re.search(r"\bC\d+\.I\d+", e)) or "Recuperaci" in e or "REACT" in e
+
+
 def calcula(any_, variant=()):
     """variant: proves de sensibilitat ("theta0", "atur_scpt14", "programes_pob", "irpf_ief", "sense_homog",
     "iva_territorial": IVA per l'indice de consum del sistema de financament, turistes inclosos, com la Generalitat;
-    "bens_publics_tot": els bens publics purs, sencers per poblacio, sense la part localitzada de l'IEF)."""
+    "bens_publics_tot": els bens publics purs, sencers per poblacio, sense la part localitzada de l'IEF;
+    "sense_mrr": sense la despesa del Mecanisme de Recuperacio i Resiliencia ni de REACT-UE;
+    "itp_nores": la part de l'ITP de les Balears que paguen no residents, per poblacio)."""
     global SCPT14
     if SCPT14 is None:
         SCPT14 = scpt2014()
@@ -372,6 +386,12 @@ def calcula(any_, variant=()):
                 v = imputa(f, IIEE, RC, "Impostos especials: consum dels residents")
             else:
                 v = imputa(f, qpob, RC, "Regionalitzat per l'IEF (tributs cedits)")
+                if "itp_nores" in variant and e.startswith("itp"):
+                    # Prova: la part de l'ITP i AJD de les Balears que paguen compradors no residents a les
+                    # Illes es reparteix per poblacio, com l'SCPT fa amb les compres dels estrangers
+                    # (supòsit: ITP_NORES_IB; a la resta de comunitats no es corregeix).
+                    x = v["IB"] * ITP_NORES_IB
+                    v = {u: v[u] - (x if u == "IB" else 0.0) + x * qpob.get(u, 0.0) for u in ES}
         elif f["full"].startswith("Otros ingresos"):
             if "sociedades" in e:
                 v = imputa(f, SOC, RC, "Societats: 1/3 consum, 1/3 excedent brut, 1/3 remuneració d'assalariats")
@@ -423,6 +443,8 @@ def calcula(any_, variant=()):
             continue
         if f["codi"] == "943M":
             continue  # aportacio al pressupost de la UE: consolidacio amb la UE
+        if "sense_mrr" in variant and full.startswith("Fondos") and es_mrr(f["etiqueta"]):
+            continue  # prova: sense el Mecanisme de Recuperacio i Resiliencia ni REACT-UE, com la Generalitat
         if f["codi"] == "951M":
             pendents.append(f)
             continue

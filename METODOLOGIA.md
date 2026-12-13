@@ -377,7 +377,7 @@ Per a cada partida, l'IEF dona la part que ja sap atribuir a cada comunitat i la
 - la despesa de personal i de funcionament;
 - alguns ingressos menors.
 
-En total són 21.561 M€ de despesa i 1.112 M€ d'ingressos. S'hi afegeixen amb la distribució territorial del 2022, escalades amb la relació 2021/2022 de les files comunes (0,958 per a la despesa i 0,949 per als ingressos). Sense aquest ajust, el saldo de les Balears del 2021 seria de −1,23 % del PIB en lloc de −1,97 %.
+En total són 21.561 M€ de despesa i 1.112 M€ d'ingressos. S'hi afegeixen amb la distribució territorial del 2022, escalades amb la relació 2021/2022 de les files comunes (0,958 per a la despesa i 0,949 per als ingressos). Sense aquest ajust, el saldo de les Balears del 2021 seria de −1,31 % del PIB en lloc de −2,06 %.
 
 **IRPF del 2021.** Segons la presentació de l'IEF, els valors del finançament autonòmic són pressupostaris: entregues a compte de l'any més la liquidació de l'any n−2. El 2022, la fila «IRPF, valor normativo» coincideix exactament amb la liquidació definitiva de l'any (FEDEA, quadre A.6). El 2021, en canvi, no hi coincideix:
 
@@ -386,7 +386,7 @@ En total són 21.561 M€ de despesa i 1.112 M€ d'ingressos. S'hi afegeixen am
 | Fitxer de l'IEF | 1.498 M€ | 3,0 % |
 | Liquidació definitiva | 1.394 M€ | 2,7 % |
 
-Comprovat en una revisió posterior: per repartir l'IRPF segons la residència del contribuent, l'indicador correcte és la liquidació de l'any. Per això s'usa la liquidació per als dos anys. Amb la fila de l'IEF, el saldo de les Balears del 2021 seria de −2,82 % del PIB.
+Comprovat en una revisió posterior: per repartir l'IRPF segons la residència del contribuent, l'indicador correcte és la liquidació de l'any. Per això s'usa la liquidació per als dos anys. Amb la fila de l'IEF, el saldo de les Balears del 2021 seria de −2,90 % del PIB.
 
 **Proves de sensibilitat** (Balears, saldo neutralitzat per població, % del PIB):
 
@@ -400,8 +400,11 @@ Comprovat en una revisió posterior: per repartir l'IRPF segons la residència d
 | 2021 sense homogeneïtzar la Seguretat Social | −1,31 | — |
 | Béns públics purs sencers per població, també la part que l'IEF localitza (SCPT estricte) | −1,97 | −6,18 |
 | IVA i especials segons el consum territorial (turistes inclosos), com la Generalitat de Catalunya | −4,07 | −7,76 |
+| Sense la despesa del Mecanisme de Recuperació i Resiliència ni de REACT-UE (com la Generalitat) | −2,06 | −6,57 |
+| ITP i AJD: un 30 % pagat per no residents a les Illes, repartit per població (criteri SCPT; 25–40 %: de −1,40 a −1,01 el 2021, de −6,15 a −5,98 el 2022) | −1,27 | −6,09 |
+| Béns públics sencers per població i ITP de no residents corregit (SCPT més estricte) | −1,19 | −5,84 |
 
-**Impostos sobre el consum: consum dels residents o consum territorial.** L'SCPT atribueix l'IVA i els especials segons el **consum dels residents** i reparteix per població el que paguen els turistes estrangers. La Generalitat de Catalunya fa servir, en els dos enfocaments de la seva balança, els indicadors amb què el sistema de finançament cedeix aquests impostos, que mesuren el **consum territorial** (el que es consumeix al territori, turistes inclosos). La Generalitat fa servir aquest mateix indicador en els dos enfocaments de la seva balança, el de càrrega-benefici i el de flux monetari. Amb el consum territorial (quadre A.6 de FEDEA, liquidació de l'any), les Balears hi aporten el 3,7 % de l'IVA del 2022 en lloc del 3,1 %. El 2021 l'indicador dona el 4,0 %, més que el 2022 malgrat la caiguda del turisme, perquè no és del tot contemporani. És la diferència de criteri que més pesa per a les Balears. L'article mostra el saldo de les Balears i el rànquing del 2021 i el 2022 amb tots dos criteris (`docs/data/variant_iva_turistes.json`, generat per `build_dataset.py`).
+**Impostos sobre el consum: consum dels residents o consum territorial.** L'SCPT atribueix l'IVA i els especials segons el **consum dels residents** i reparteix per població el que paguen els turistes estrangers. La Generalitat de Catalunya fa servir, en els dos enfocaments de la seva balança, els indicadors amb què el sistema de finançament cedeix aquests impostos, que mesuren el **consum territorial** (el que es consumeix al territori, turistes inclosos). Al seu quadre A.I.2, l'IVA i els impostos especials imputats a Catalunya són idèntics en els dos enfocaments (2022: 10.008 M€ d'IVA, el 19,8 %). Amb el consum territorial (quadre A.6 de FEDEA, liquidació de l'any), les Balears hi aporten el 3,7 % de l'IVA del 2022 en lloc del 3,1 %. El 2021 l'indicador dona el 4,0 %, més que el 2022 malgrat la caiguda del turisme, perquè no és del tot contemporani. És la diferència de criteri que més pesa per a les Balears. L'article mostra el saldo de les Balears i el rànquing del 2021 i el 2022 amb tots dos criteris (`docs/data/variant_iva_turistes.json`, generat per `build_dataset.py`).
 
 L'única hipòtesi de càrrega-benefici que pesa és la de l'atur. Per això es fa servir la despesa real de l'any. La quota de les Balears en la despesa d'atur va ser del 4,94 % el 2021 (ERTO en un any de turisme molt baix), del 3,56 % el 2022 i del 2,64 % el 2014.
 
@@ -413,7 +416,15 @@ L'única hipòtesi de càrrega-benefici que pesa és la de l'atur. Per això es 
 5. L'IRPF de la liquidació del 2022 (FEDEA) coincideix amb el de l'IEF, comunitat per comunitat.
 6. En els béns públics purs, la part que l'IEF no localitza es reparteix exactament per població.
 
-**Contrast amb el 2014.** Recalculant l'SCPT 2014 oficial només amb el règim comú, el saldo de les Balears és de −5,43 % del PIB, quan l'oficial és −5,77 %. Al 2011–2013 la diferència és similar. És el biaix que introdueix excloure Navarra i el País Basc de la neutralització: l'estimació 2021–2022 tendeix a quedar uns 0,3 punts per sota (menys negativa) del que donaria l'SCPT complet.
+**Desviacions respecte de l'SCPT.** El mètode segueix l'SCPT allà on les dades ho permeten. Les diferències, totes amb prova de sensibilitat o quantificades, són:
+- **Béns públics purs:** l'SCPT els reparteix sencers per població; aquí es manté la part que l'IEF localitza on hi ha les bases o les seus (−0,25 punts per a les Balears el 2022).
+- **ITP i AJD:** on es recapta, no segons la residència del comprador (vegeu les limitacions).
+- **Impost de societats:** el terç del capital es reparteix per l'excedent brut d'explotació de cada comunitat, perquè no hi ha dades de rendes de fons propis per residència del propietari. Probablement sobreestima una mica la càrrega de les Balears, on l'activitat turística és en part propietat de no residents.
+- **Neutralització:** només entre les comunitats de règim comú (vegeu el contrast amb el 2014).
+- **IRPF:** amb la quota normativa de la liquidació del sistema de finançament, en lloc de la quota líquida per residència; tots dos mesuren la càrrega dels residents.
+- **Distribucions de 2014:** la part no regionalitzada dels programes es reparteix com ho feia l'SCPT 2014, perquè no hi ha indicadors més recents per programa.
+
+**Contrast amb el 2014.** Recalculant l'SCPT 2014 oficial només amb el règim comú, el saldo de les Balears és de −5,43 % del PIB, quan l'oficial és −5,77 %. Al 2011–2013 la diferència és similar. No és una prova del mètode d'imputació, sinó l'efecte del perímetre: és el biaix que introdueix excloure Navarra i el País Basc de la neutralització: l'estimació 2021–2022 tendeix a quedar uns 0,3 punts per sota (menys negativa) del que donaria l'SCPT complet.
 
 **Resultats** (saldo neutralitzat per població, % del PIB):
 
@@ -441,7 +452,8 @@ Els dos trams segueixen la mateixa metodologia, però el 2011–2014 la imputaci
 - **Termes pressupostaris.** El finançament autonòmic és el que es va pagar aquell any, que inclou liquidacions d'anys anteriors.
 - **Dèficit agregat del 2021.** És de 109.501 M€, superior al dèficit de l'Administració central en comptabilitat nacional. Hi influeixen el criteri de caixa, la consolidació amb la UE i la homogeneïtzació. Per això el 2021 s'ha de llegir amb prudència, sobretot el saldo sense neutralitzar.
 - **Indicadors del 2022 aplicats al 2021.** Alguns indicadors només són al llibre del 2022 (ocupats públics, primes, loteries, vehicles). L'indicador de consum de l'IEF del 2021 és de 2019.
-- **ITP de compradors estrangers.** No es reassigna, i això sobreestima lleugerament el dèficit de les Balears.
+- **ITP de compradors no residents.** L'ITP i l'AJD es compten on els recapta cada comunitat. L'SCPT, en canvi, reparteix aquests impostos segons la residència del comprador, i les compres dels estrangers, per població. A les Balears els estrangers fan prop del 34 % de les compres d'habitatge (Registradores, 2022), i en valor encara més. Sense dades per comunitat de l'import pagat per no residents, la correcció només es fa com a prova de sensibilitat (taula de dalt): amb un 30 %, el saldo de les Balears milloraria 0,8 punts el 2021 (quan la fila de l'IEF és la recaptació real, 803 M€) i 0,3 el 2022 (quan per a les Balears és la normativa, 426 M€, i no la real, 990 M€, segons FEDEA, quadre A.4). **És el biaix més important de l'estimació en contra de les Balears.** Amb el criteri del consum territorial no s'aplica, perquè aquest criteri compta els impostos allà on es paguen.
+- **Fons europeus de recuperació.** S'inclou la despesa del MRR, com l'SCPT incloïa les ajudes europees. La Generalitat l'exclou. Treure-la fa el saldo de les Balears del 2022 0,14 punts més negatiu, perquè les Illes en van rebre més que la seva part de població; el 2021 l'efecte és nul perquè l'IEF gairebé no el regionalitza.
 - **Mútues.** Les «otras transferencias corrientes» de les mútues (4.100 M€ el 2022) poden ser en part transferències internes. Treure-les canviaria el saldo de les Balears en uns −26 M€.
 - **Ceuta i Melilla.** El seu saldo varia molt entre anys (+23 % del PIB el 2021 i +34 % el 2022), sobretot per la cobertura diferent de l'INGESA en els llibres de la Seguretat Social. No s'hi ha de donar importància.
 

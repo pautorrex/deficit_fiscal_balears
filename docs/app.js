@@ -622,7 +622,7 @@ function notaSerie(s) {
   if (s === "ief2122") {
     const base = "Ningú no publica balances càrrega-benefici d'aquests anys: les calcula aquesta web amb les dades de base de l'IEF i els criteris de l'SCPT.";
     const det = "Només règim comú (15 comunitats i Ceuta i Melilla): l'IEF no publica els ingressos de Navarra i el País Basc. "
-      + "Validació: aplicat al 2014 amb la mateixa base, el saldo de les Balears difereix 0,3 punts del PIB de l'oficial. "
+      + "Sense Navarra ni el País Basc, la neutralització és només del règim comú: amb aquest perímetre, l'SCPT oficial de 2014 dona per a les Balears un saldo 0,3 punts del PIB menys negatiu. "
       + "2021 és un any de COVID (fons extraordinaris i ERTO), i a les dades de la Seguretat Social del 2021 els falten partides que s'han completat amb l'estructura del 2022.";
     if (m === "iaf") return ["propi", base, det];
     if (n === "obs") return ["propi", base, "El saldo sense neutralitzar inclou el dèficit de l'Administració central, enorme el 2021: gairebé totes les comunitats hi surten amb superàvit. " + det];
