@@ -428,7 +428,7 @@ L'única hipòtesi de càrrega-benefici que pesa és la de l'atur. Per això es 
 
 Amb aquesta estimació, el 2022 les Balears tornen a ser la segona comunitat més deficitària del règim comú, després de Madrid, en un nivell molt semblant al de l'SCPT 2011–2014. Sobre el mateix perímetre, els anys 2011–2014 van entre −4,9 % i −5,7 %. El 2021 són la tercera, després de Madrid i Catalunya. El 2021 és un any excepcional: hi pesen la COVID, la caiguda del turisme (que redueix els impostos sobre el consum imputats a les Illes), els ERTO i els fons extraordinaris.
 
-**Sèrie principal de la web (règim comú, 2011–2022).** Perquè l'estimació tingui perspectiva temporal, la web la mostra al costat dels anys 2011–2014 de l'SCPT oficial, recalculats sobre el mateix perímetre. Es fan servir els ingressos i les despeses oficials de cada comunitat, i el saldo neutralitzat per població es recalcula sense Navarra ni el País Basc. No es modifica cap dada oficial: només canvia el conjunt de comunitats entre les quals es reparteix el dèficit de l'Estat.
+**Sèrie de l'article (règim comú, 2011–2022).** Perquè l'estimació tingui perspectiva temporal, la web la mostra al costat dels anys 2011–2014 de l'SCPT oficial, recalculats sobre el mateix perímetre. Es fan servir els ingressos i les despeses oficials de cada comunitat, i el saldo neutralitzat per població es recalcula sense Navarra ni el País Basc. No es modifica cap dada oficial: només canvia el conjunt de comunitats entre les quals es reparteix el dèficit de l'Estat.
 
 | Balears, % del PIB | 2011 | 2012 | 2013 | 2014 |
 |---|---|---|---|---|

@@ -203,7 +203,7 @@ function drawEvolucio() {
     ends.push({ y: y(last.y), x: x(last.x), txt: `${etiquetaCurta(d.s)} ${fmt(last.y)}`, col });
   }
   // marques IEF 2005 (neutres, amb forma i etiqueta)
-  const iefMark = (vals, shape, label, dx) => {
+  const iefMark = (vals, shape, label, dx, below) => {
     if (!vals.length) return;
     const a = Math.min(...vals), b = Math.max(...vals), cx = x(2005) + dx;
     el("line", { x1: cx, x2: cx, y1: y(a), y2: y(b), stroke: css("--neutral-mark-strong"), "stroke-width": 2 }, f.svg);
@@ -213,17 +213,20 @@ function drawEvolucio() {
     }
     // etiqueta a l'esquerra, per no topar amb el punt de l'SCPT 2005 (al mobil, nomes la llegenda)
     if (nar) return;
-    const t = el("text", { x: cx - 9, y: y((a + b) / 2) + 4, "text-anchor": "end" }, f.svg);
+    const t = below
+      ? el("text", { x: cx, y: y(a) + 18, "text-anchor": "middle" }, f.svg)
+      : el("text", { x: cx - 9, y: y((a + b) / 2) + 4, "text-anchor": "end" }, f.svg);
     t.textContent = label;
   };
-  iefMark(cb, "circle", "IEF 2005 CB", -14);
+  iefMark(cb, "circle", "IEF 2005 CB", -14, true);
   iefMark(fm, "diamond", "IEF 2005 FM", -14);
   // etiquetes finals sense solapar: si xoquen, es deixa la llegenda
   ends.sort((a, b) => a.y - b.y);
   for (let i = 0; i < (nar ? 0 : ends.length); i++) {
     const e = ends[i];
-    const prev = ends[i - 1];
-    if (prev && Math.abs(prev.y - e.y) < 15) continue;
+    // nomes xoquen si tambe son a prop en horitzontal
+    if (ends.slice(0, i).some((p) => p.shown && Math.abs(p.y - e.y) < 15 && Math.abs(p.x - e.x) < 100)) continue;
+    e.shown = true;
     const t = el("text", { x: Math.min(e.x + 8, f.W - f.m.r + 8), y: e.y + 4, class: "label-strong" }, f.svg);
     t.textContent = e.txt;
   }
@@ -595,7 +598,7 @@ function notaSerie(s) {
   if (s === "bu2018") {
     const avis = " El 2009-2011 discrepa molt de l'SCPT 2011, i les fonts no ho expliquen: no s'han d'empalmar.";
     if (m === "iaf") return ["propi", "Càlcul propi amb les dades dels autors.", "Reprodueix la mitjana 1991-2011 que publiquen a la taula 6 (Balears: 120,5)." + avis];
-    if (n !== "obs") return ["propi", "Càlcul propi anual; els autors només en publiquen la mitjana 1991-2011.",
+    if (n !== "obs") return ["propi", "Saldo neutralitzat: càlcul propi. Els autors publiquen el saldo sense neutralitzar de cada any, i el neutralitzat només com a mitjana 1991-2011.",
       "La mateixa fórmula reprodueix la seva taula 5: exacta amb ingressos i despeses; amb població i PIB, la diferència és de 19 M€ de 2011 o menys." + avis];
     if (m === "meur") return ["mixt", "Publicat pels autors en euros de 2011; el pas a euros corrents és càlcul propi.",
       "Deflactor dels mateixos autors fins al 2004 (exacte) i de l'INE del 2005 al 2011." + avis];
@@ -604,18 +607,18 @@ function notaSerie(s) {
   }
   if (s === "ub2007") {
     if (m === "iaf") return ["propi", "Càlcul propi amb els ingressos i despeses dels autors.", ""];
-    if (n !== "obs") return ["propi", "Càlcul propi: els autors publiquen el saldo sense neutralitzar.", ""];
+    if (n !== "obs") return ["propi", "Saldo neutralitzat: càlcul propi. Els autors només publiquen el saldo sense neutralitzar.", ""];
     return ["publicat", "Publicat per Uriel i Barberán (2007, Fundación BBVA).", "En milions d'euros, en % del PIB i per habitant."];
   }
   if (s.startsWith("ief2005_")) {
     if (m === "iaf") return ["propi", "Càlcul propi amb els ingressos i despeses oficials de l'IEF.", ""];
-    if (n !== "obs") return ["propi", "Càlcul propi: l'IEF no neutralitza.",
+    if (n !== "obs") return ["propi", "Saldo neutralitzat: càlcul propi. L'IEF només publica el saldo sense neutralitzar.",
       "Declara que no hi introdueix «ajuste alguno». Es neutralitza sobre la suma de les 19 comunitats, sense la part imputada a no residents («Resto del Mundo»)."];
     if (m === "eur_hab") return ["mixt", "Saldo oficial de l'IEF; el pas a euros per habitant és càlcul propi.", "Amb el padró de l'INE (mitjana 2005-2006)."];
     return ["publicat", "Oficial: publicat per l'Instituto de Estudios Fiscales (Ministeri d'Economia i Hisenda).", ""];
   }
   if (s === "rc") return ["mixt", "2011-2014: ingressos i despeses oficials d'Hisenda, amb el saldo recalculat sense Navarra ni el País Basc. 2021-2022: estimació pròpia.",
-    "És la sèrie de la portada. Els dos trams segueixen la mateixa metodologia i el mateix perímetre."];
+    "És la sèrie de l'article. Els dos trams segueixen la mateixa metodologia i el mateix perímetre."];
   if (s === "ief2122") {
     const base = "Ningú no publica balances càrrega-benefici d'aquests anys: les calcula aquesta web amb les dades de base de l'IEF i els criteris de l'SCPT.";
     const det = "Només règim comú (15 comunitats i Ceuta i Melilla): l'IEF no publica els ingressos de Navarra i el País Basc. "
@@ -695,7 +698,7 @@ function omple(sel, opts, val) {
 function seriesOpts() {
   return [["scpt", "SCPT – Hisenda (oficial), 2011-2014"], ["bu2018", "Barberán i Uriel (2018), 1991-2011"], ["ub2007", "Uriel i Barberán (2007), 1991-2005"],
     ["ief2122", "Estimació pròpia amb dades de l'IEF, 2021-2022"],
-    ["rc", "Sèrie principal (règim comú), 2011-2014 i 2021-2022"],
+    ["rc", "SCPT 2011-2014 i estimació pròpia 2021-2022 (règim comú)"],
     ...Object.keys(DB.series).filter((k) => k.startsWith("ief2005_")).map((k) => [k, `IEF 2005, ${k.split("_")[1]} (${DB.series[k].enfocament === "flux_monetari" ? "flux monetari" : "càrrega-benefici"})`])];
 }
 function updateControls() {
@@ -722,7 +725,7 @@ function renderAdv() {
 }
 
 async function init() {
-  const res = await fetch("data/saldos.json");
+  const res = await fetch("data/saldos.json?v=2");
   const raw = await res.json();
   DB = { series: raw.series, territoris: raw.territoris, files: raw.files.map((r) => Object.fromEntries(raw.columnes.map((c, i) => [c, r[i]]))) };
   IDX = new Map(DB.files.map((r) => [`${r.serie}|${r.any}|${r.territori}`, r]));

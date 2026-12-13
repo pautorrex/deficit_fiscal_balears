@@ -405,7 +405,9 @@ afegeix("ief2122", dict(
     nota="Ni oficial ni acadèmica: és un càlcul d'aquesta web. L'IEF només ha publicat les dades de base, "
          "en una «primera fase», sense saldos. No inclou Navarra ni el País Basc, i per això el saldo relatiu "
          "no és idèntic al de l'SCPT (amb les dades de 2014, el de les Balears hi surt 0,3 punts de PIB menys "
-         "negatiu). El 2021 és un any de COVID (ERTO, fons extraordinaris).",
+         "negatiu). El 2021 és un any de COVID (ERTO, fons extraordinaris). Aquí l'IVA i els impostos especials "
+         "es reparteixen segons el consum dels residents; a l'article també hi ha el resultat amb el consum "
+         "territorial, allà on es paguen, turistes inclosos (Balears 2022: −7,8% del PIB).",
 ), pd.concat(recs, ignore_index=True))
 
 # --------------------------------------------------------------------------------------------
@@ -423,7 +425,7 @@ for y in (2011, 2012, 2013, 2014, 2021, 2022):
     z["saldo_meur"] = z["despeses_meur"] - z["ingressos_meur"]
     recs.append(completa(z, IEF2122.RC))
 afegeix("rc", dict(
-    nom="Sèrie principal: règim comú amb la metodologia de l'SCPT (2011-2014 oficial; 2021-2022 estimació pròpia)",
+    nom="Sèrie de l'article: règim comú amb la metodologia de l'SCPT (2011-2014 oficial; 2021-2022 estimació pròpia)",
     enfocament="carrega_benefici",
     ambit="'Administració central augmentada' de l'SCPT; 15 comunitats de règim comú i Ceuta i Melilla",
     anys=[2011, 2022], preus="euros corrents",

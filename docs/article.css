@@ -140,3 +140,17 @@
   .costat-taula td{white-space:normal;}
   .costat-taula td.num,.costat-taula th.num{white-space:nowrap;padding-left:.5rem;}
   .chip:disabled{opacity:.3;cursor:not-allowed;}
+
+  /* Altres xifres que circulen */
+  table.altres-xifres{margin:1.2rem 0 1.4rem;font-family:var(--sans);font-size:.82rem;line-height:1.45;}
+  table.altres-xifres td{white-space:normal;vertical-align:top;}
+  table.altres-xifres td:first-child{font-weight:600;color:var(--ink);min-width:9rem;}
+  table.altres-xifres tr.propi td{background:#faf6ee;}
+  @media(max-width:640px){
+    table.altres-xifres thead{display:none;}
+    table.altres-xifres tr{display:block;padding:.65rem .3rem;border-bottom:1px solid var(--rule);}
+    table.altres-xifres td{display:block;border:0;padding:.1rem 0;}
+    table.altres-xifres td:nth-child(2),table.altres-xifres td:nth-child(3){display:inline;color:var(--muted);}
+    table.altres-xifres td:nth-child(2)::after{content:' · ';}
+    table.altres-xifres td:nth-child(4){margin-top:.2rem;}
+  }

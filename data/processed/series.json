@@ -287,7 +287,7 @@
       "pib_meur/poblacio": "Indicadors del mateix fitxer de criteris de l'IEF (INE)",
       "neutralitzacions": "Càlcul propi, sobre la suma de les 15 comunitats de règim comú i Ceuta i Melilla"
     },
-    "nota": "Ni oficial ni acadèmica: és un càlcul d'aquesta web. L'IEF només ha publicat les dades de base, en una «primera fase», sense saldos. No inclou Navarra ni el País Basc, i per això el saldo relatiu no és idèntic al de l'SCPT (amb les dades de 2014, el de les Balears hi surt 0,3 punts de PIB menys negatiu). El 2021 és un any de COVID (ERTO, fons extraordinaris).",
+    "nota": "Ni oficial ni acadèmica: és un càlcul d'aquesta web. L'IEF només ha publicat les dades de base, en una «primera fase», sense saldos. No inclou Navarra ni el País Basc, i per això el saldo relatiu no és idèntic al de l'SCPT (amb les dades de 2014, el de les Balears hi surt 0,3 punts de PIB menys negatiu). El 2021 és un any de COVID (ERTO, fons extraordinaris). Aquí l'IVA i els impostos especials es reparteixen segons el consum dels residents; a l'article també hi ha el resultat amb el consum territorial, allà on es paguen, turistes inclosos (Balears 2022: −7,8% del PIB).",
     "autoria": "Càlcul propi d'aquesta web a partir de les dades de base de l'Instituto de Estudios Fiscales (Ministeri d'Hisenda), seguint la metodologia de l'SCPT",
     "tipus_autor": "càlcul propi",
     "estatus": "Estimació pròpia, no oficial ni acadèmica: l'IEF ha publicat les dades de base però no cap saldo",
@@ -295,7 +295,7 @@
     "dades_base": "Obligacions i drets reconeguts de l'Estat, organismes, Seguretat Social, mútues, empreses públiques inversores i fons europeus, amb la regionalització parcial de l'IEF"
   },
   "rc": {
-    "nom": "Sèrie principal: règim comú amb la metodologia de l'SCPT (2011-2014 oficial; 2021-2022 estimació pròpia)",
+    "nom": "Sèrie de l'article: règim comú amb la metodologia de l'SCPT (2011-2014 oficial; 2021-2022 estimació pròpia)",
     "enfocament": "carrega_benefici",
     "ambit": "'Administració central augmentada' de l'SCPT; 15 comunitats de règim comú i Ceuta i Melilla",
     "anys": [
