@@ -53,6 +53,20 @@ FONTS = [
      "de la Fuente: liquidacio del sistema de financament autonomic de 2021 (contrast de l'IRPF normatiu)"),
     ("fedea/eee2024-26.pdf", "https://documentos.fedea.net/pubs/eee/2024/eee2024-26.pdf",
      "de la Fuente: liquidacio del sistema de financament autonomic de 2022 (quadre A.6, IRPF normatiu)"),
+    # Consum territorial 2011-2014: recaptacio real de l'ITP i AJD (quadre A.4.b)
+    ("fedea/delafuente_liq2011_iae.pdf", "https://ddd.uab.cat/pub/worpap/2013/hdl_2072_250494/93413.pdf",
+     "de la Fuente (2013): la financiacio de les CA de regim comu el 2011 (quadre A.4.b, ITP real)"),
+    ("fedea/bbva_wp14-22_liq2012.pdf", "https://www.bbvaresearch.com/wp-content/uploads/2014/09/WP14-22_Liq-Note.pdf",
+     "de la Fuente (2014): la financiacio de les CA de regim comu el 2012 (quadre A.4.b, ITP real)"),
+    ("fedea/eee2016-28.pdf", "https://documentos.fedea.net/pubs/eee/eee2016-28.pdf",
+     "de la Fuente (2016): la liquidacio de 2014 del sistema de financament (quadre A.4.b, ITP real)"),
+] + [
+    # Liquidacions del sistema de financament 2011-2014 (Ministeri d'Hisenda): IVA i especials per comunitat
+    (f"hacienda_liquidacions/{k.lower()}_liquidacion_{a}.pdf",
+     f"https://www.hacienda.gob.es/CDI/Sist%20Financiacion%20y%20Deuda/Informaci%C3%B3nCCAA/{k}_Liquidaci%C3%B3n_{a}.pdf",
+     f"Ministeri d'Hisenda, liquidacio del sistema de financament {a}: {d}")
+    for a in (2011, 2012, 2013, 2014)
+    for k, d in [("Texto", "text"), ("Cuadros", "quadres (1.8.2 i 1.9.3.3)"), ("Anexos", "annexos")]
 ] + [
     # IEF: dades de base de 2021 (publicades el 2024) i 2022 (2025), «primera fase», sense saldos
     (f"ief_2021_2022/{a}_{f}", IEF + ("" if a == 2021 else "2022_") + f, f"IEF, dades de base {a}: {d}")

@@ -310,7 +310,7 @@
       "2011-2014": "Ingressos i despeses oficials de l'SCPT; el saldo neutralitzat es recalcula sense Navarra ni el País Basc, per tenir el mateix perímetre que el 2021-2022",
       "2021-2022": "Estimació pròpia (sèrie ief2122)"
     },
-    "nota": "Els dos trams segueixen la mateixa metodologia (de la Fuente, Barberán i Uriel, 2014) i el mateix perímetre, però el 2011-2014 la imputació la va fer Hisenda i el 2021-2022 aquesta web. Del 2015 al 2020 no hi ha dades.",
+    "nota": "Els dos trams segueixen la mateixa metodologia (de la Fuente, Barberán i Uriel, 2014) i el mateix perímetre, però el 2011-2014 la imputació la va fer Hisenda i el 2021-2022 aquesta web. Del 2015 al 2020 no hi ha dades. A l'article hi ha també, per a tots els anys, el resultat amb el consum territorial (IVA, especials i ITP allà on es paguen); per al 2011-2014 és un càlcul propi amb la liquidació del sistema de finançament.",
     "autoria": "2011-2014: Ministeri d'Hisenda (SCPT). 2021-2022: càlcul propi d'aquesta web amb dades de l'IEF",
     "tipus_autor": "institució pública i càlcul propi",
     "estatus": "2011-2014: dades oficials, perímetre ajustat. 2021-2022: estimació pròpia, no oficial",

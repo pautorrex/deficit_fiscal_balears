@@ -128,7 +128,7 @@
   .costat-kicker{font-weight:700;color:#b3261e;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;margin:0 0 .25rem;}
   .costat h3{font-family:var(--serif);font-weight:600;font-size:1.22rem;line-height:1.2;color:var(--ink);margin:0 0 .6rem;}
   .costat p{margin:0 0 .7rem;}
-  .costat-taula{width:100%;border-collapse:collapse;margin:.2rem 0 .5rem;font-size:.82rem;font-variant-numeric:tabular-nums;}
+  .costat-taula{width:100%;border-collapse:collapse;margin:.2rem 0 .5rem;font-size:.78rem;font-variant-numeric:tabular-nums;}
   .costat-taula th,.costat-taula td{padding:.3rem .2rem;border-bottom:1px solid #e2e2e2;text-align:left;font-weight:400;}
   .costat-taula th{color:var(--muted);font-size:.74rem;}
   .costat-taula .num{text-align:right;}
@@ -138,7 +138,7 @@
   .llegenda-evol{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;font-family:var(--sans);font-size:.78rem;color:#333;margin:.2rem 0 .6rem;}
   .llegenda-evol span{display:inline-flex;align-items:center;gap:.4rem;}
   .costat-taula td{white-space:normal;}
-  .costat-taula td.num,.costat-taula th.num{white-space:nowrap;padding-left:.5rem;}
+  .costat-taula td.num,.costat-taula th.num{white-space:nowrap;padding-left:.35rem;}
   .chip:disabled{opacity:.3;cursor:not-allowed;}
 
   /* Altres xifres que circulen */

@@ -408,7 +408,7 @@ Comprovat en una revisió posterior: per repartir l'IRPF segons la residència d
 | ITP del 2022 amb la fila de l'IEF (normativa per a les Balears) | — | −5,90 |
 | IVA i especials segons el consum territorial (turistes inclosos), com la Generalitat de Catalunya | −3,98 | −7,51 |
 
-**Impostos sobre el consum: consum dels residents o consum territorial.** L'SCPT atribueix l'IVA i els especials segons el **consum dels residents** i reparteix per població el que paguen els turistes estrangers. La Generalitat de Catalunya fa servir, en els dos enfocaments de la seva balança, els indicadors amb què el sistema de finançament cedeix aquests impostos, que mesuren el **consum territorial** (el que es consumeix al territori, turistes inclosos). Al seu quadre A.I.2, l'IVA i els impostos especials imputats a Catalunya són idèntics en els dos enfocaments (2022: 10.008 M€ d'IVA, el 19,8 %). Amb el consum territorial (quadre A.6 de FEDEA, liquidació de l'any), les Balears hi aporten el 3,7 % de l'IVA del 2022 en lloc del 3,1 %. El 2021 l'indicador dona el 4,0 %, més que el 2022 malgrat la caiguda del turisme, perquè no és del tot contemporani. És la diferència de criteri que més pesa per a les Balears. L'article mostra el saldo de les Balears i el rànquing del 2021 i el 2022 amb tots dos criteris (`docs/data/variant_iva_turistes.json`, generat per `build_dataset.py`).
+**Impostos sobre el consum: consum dels residents o consum territorial.** L'SCPT atribueix l'IVA i els especials segons el **consum dels residents** i reparteix per població el que paguen els turistes estrangers. La Generalitat de Catalunya fa servir, en els dos enfocaments de la seva balança, els indicadors amb què el sistema de finançament cedeix aquests impostos, que mesuren el **consum territorial** (el que es consumeix al territori, turistes inclosos). Al seu quadre A.I.2, l'IVA i els impostos especials imputats a Catalunya són idèntics en els dos enfocaments (2022: 10.008 M€ d'IVA, el 19,8 %). Amb el consum territorial (quadre A.6 de FEDEA, liquidació de l'any), les Balears hi aporten el 3,7 % de l'IVA del 2022 en lloc del 3,1 %. El 2021 l'indicador dona el 4,0 %, més que el 2022 malgrat la caiguda del turisme, perquè no és del tot contemporani. És la diferència de criteri que més pesa per a les Balears. L'article mostra el saldo de les Balears i el rànquing de tots els anys amb tots dos criteris (per al 2011–2014, vegeu més avall) (`docs/data/variant_iva_turistes.json`, generat per `build_dataset.py`).
 
 L'única hipòtesi de càrrega-benefici que pesa és la de l'atur. Per això es fa servir la despesa real de l'any. La quota de les Balears en la despesa d'atur va ser del 4,94 % el 2021 (ERTO en un any de turisme molt baix), del 3,56 % el 2022 i del 2,64 % el 2014.
 
@@ -451,6 +451,25 @@ Amb aquesta estimació, el 2022 les Balears tornen a ser la segona comunitat mé
 | Règim comú | −5,42 | −4,90 | −5,65 | −5,43 |
 
 Els dos trams segueixen la mateixa metodologia, però el 2011–2014 la imputació la va fer Hisenda i el 2021–2022 aquesta web. Al codi, la sèrie s'anomena `rc`.
+
+**Consum territorial, 2011–2014.** Hisenda només va publicar el criteri del consum dels residents. Per poder comparar tota la sèrie amb els dos criteris, `scripts/territorial_2011_2014.py` calcula el consum territorial dels anys de l'SCPT amb el mateix enfocament que el 2021–2022:
+- Es mantenen els totals de règim comú que va repartir l'SCPT de l'IVA (I121), dels impostos especials (I122, sense l'electricitat ni el de matriculació) i de l'ITP i AJD (I127). Només canvia com es reparteixen.
+- **IVA:** segons l'índice de consumo territorial de la liquidació del sistema de finançament de cada any (Ministeri d'Hisenda, quadre 1.9.3.3, columna 2). Canàries i Ceuta i Melilla hi tenen pes zero, perquè no hi ha IVA.
+- **Especials:** segons la columna 3 del mateix quadre (alcohol, cervesa, productes intermedis, hidrocarburs i tabac), menys l'electricitat del quadre 1.8.2. Ceuta i Melilla mantenen la seva part de l'SCPT.
+- **ITP i AJD:** segons la recaptació real de cada comunitat (de la Fuente, quadre A.4.b de les notes sobre la liquidació de 2011, 2012 i 2014). No s'ha trobat la del 2013: s'hi fa servir la mitjana de les quotes del 2012 i el 2014. Ceuta i Melilla mantenen la seva part de l'SCPT.
+- Després es torna a neutralitzar per població sobre el règim comú.
+
+| Balears | 2011 | 2012 | 2013 | 2014 |
+|---|---|---|---|---|
+| Quota de l'IVA, consum dels residents (SCPT) | 2,8 % | 2,9 % | 2,8 % | 2,8 % |
+| Quota de l'IVA, consum territorial (liquidació) | 4,1 % | 4,0 % | 3,5 % | 3,5 % |
+| Quota de l'ITP, recaptació real | 4,1 % | 5,0 % | 5,5 % | 6,0 % |
+| Saldo, consum dels residents (% del PIB) | −5,42 | −4,90 | −5,65 | −5,43 |
+| Saldo, consum territorial (% del PIB) | −8,47 | −7,73 | −8,02 | −8,08 |
+| Saldo, consum territorial (M€) | −2.256 | −2.024 | −2.075 | −2.124 |
+| Lloc entre les 15 comunitats | 1a | 2a | 2a | 2a |
+
+L'IVA explica la major part de la diferència (entre 1,5 i 2,5 punts de PIB), l'ITP entre 0,3 i 0,6 punts i els especials entre 0,2 i 0,4. Amb aquest criteri, el 2011 les Balears van ser la comunitat més deficitària, per davant de Madrid (−8,09 %). Validacions: l'IVA de la liquidació llegit comunitat per comunitat coincideix amb el total del quadre, els ingressos totals del règim comú es conserven i els saldos neutralitzats sumen zero cada any. Fonts a `data/raw/hacienda_liquidacions/` i `data/raw/fedea/`.
 
 **Limitacions conegudes:**
 - **Termes pressupostaris.** El finançament autonòmic és el que es va pagar aquell any, que inclou liquidacions d'anys anteriors.

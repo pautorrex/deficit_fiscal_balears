@@ -219,6 +219,26 @@ for y in (2011, 2012, 2013, 2014, 2021, 2022):
     z = df[(df.serie == "rc") & (df["any"] == y)]
     check(f"rc {y}: suma dels saldos neutralitzats = 0", abs(z.n_pob_meur.sum()) < 0.01)
 
+# Consum territorial 2011-2014: la liquidació llegida suma el total del quadre, el repartiment conserva
+# els ingressos totals del règim comú i la variant suma zero.
+import territorial_2011_2014 as TERR  # noqa: E402
+import json as _json  # noqa: E402
+VAR = _json.load(open(ROOT / "docs" / "data" / "variant_iva_turistes.json", encoding="utf-8"))["anys"]
+for y in TERR.ANYS:
+    lq = TERR.liquidacio(y)
+    L = TERR.pdf_text(TERR.LIQ / f"cuadros_liquidacion_{y}.pdf")
+    i = next(k for k, l in enumerate(L) if "1.9.3.3" in l and "SUJETOS A LIQUIDACI" in l and "NO SUJETOS" not in l)
+    tot = next(l for l in L[i:i + 60] if re.match(r"\s*Total\s", l))
+    t_iva = TERR.es_num(re.findall(TERR.NUM, tot)[1])
+    check(f"consum territorial {y}: IVA de la liquidació = total del quadre 1.9.3.3",
+          abs(sum(lq["iva"].values()) - t_iva) < 1, f"{sum(lq['iva'].values()):.0f} vs {t_iva:.0f}")
+    z = df[(df.serie == "rc") & (df["any"] == y)]
+    nou, _ = TERR.ingressos_territorials(y, dict(zip(z.territori, z.ingressos_meur)), list(z.territori))
+    check(f"consum territorial {y}: conserva els ingressos totals del règim comú",
+          abs(sum(nou.values()) - z.ingressos_meur.sum()) < 0.01)
+for y, v in VAR.items():
+    check(f"consum territorial {y}: suma dels saldos neutralitzats = 0", abs(sum(x["meur"] for x in v.values())) < 0.01)
+
 print("\nIlles Balears, saldo en % del PIB (observat | neutralitzat per poblacio):")
 ib = df[df.territori == "IB"].sort_values(["serie", "any"])
 for _, r in ib.iterrows():

@@ -439,7 +439,9 @@ afegeix("rc", dict(
               "2021-2022": "Estimació pròpia (sèrie ief2122)"},
     nota="Els dos trams segueixen la mateixa metodologia (de la Fuente, Barberán i Uriel, 2014) i el mateix "
          "perímetre, però el 2011-2014 la imputació la va fer Hisenda i el 2021-2022 aquesta web. Del 2015 al "
-         "2020 no hi ha dades.",
+         "2020 no hi ha dades. A l'article hi ha també, per a tots els anys, el resultat amb el consum territorial "
+         "(IVA, especials i ITP allà on es paguen); per al 2011-2014 és un càlcul propi amb la liquidació del "
+         "sistema de finançament.",
     autoria="2011-2014: Ministeri d'Hisenda (SCPT). 2021-2022: càlcul propi d'aquesta web amb dades de l'IEF",
     tipus_autor="institució pública i càlcul propi",
     estatus="2011-2014: dades oficials, perímetre ajustat. 2021-2022: estimació pròpia, no oficial",
@@ -528,8 +530,21 @@ shutil.copy(PROCESSED / "saldos_fiscals.csv", ROOT / "docs" / "data" / "saldos_f
 shutil.copy(PROCESSED / "series.json", ROOT / "docs" / "data" / "series.json")
 
 # Variant per a l'article: IVA i especials amb l'indicador de consum del sistema de financament
-# (consum fet al territori, turistes inclosos), com la balança de la Generalitat. Nomes 2021-2022.
+# (consum fet al territori, turistes inclosos), com la balança de la Generalitat.
+# 2011-2014: ingressos de l'SCPT amb l'IVA, els especials i l'ITP repartits allà on es paguen
+# (territorial_2011_2014.py). 2021-2022: estimació pròpia amb la variant iva_territorial.
+import territorial_2011_2014 as TERR  # noqa: E402
 var = {}
+for y in TERR.ANYS:
+    z = _prev[(_prev.serie == "scpt") & (_prev["any"] == y) & _prev.territori.isin(IEF2122.RC)][_cols].copy()
+    nou, _ = TERR.ingressos_territorials(y, dict(zip(z.territori, z.ingressos_meur)), IEF2122.RC)
+    z["ingressos_meur"] = z.territori.map(nou)
+    z["saldo_meur"] = z["despeses_meur"] - z["ingressos_meur"]
+    df = completa(z, IEF2122.RC).set_index("territori")
+    var[y] = {t: dict({u: round(float(df.loc[t, f"n_pob_{u}"]), 4) for u in ("meur", "pct_pib", "eur_hab")},
+                      ingressos_meur=round(float(df.loc[t, "ingressos_meur"]), 4),
+                      despeses_meur=round(float(df.loc[t, "despeses_meur"]), 4))
+              for t in df.index}
 for y in (2021, 2022):
     res, _, _ = IEF2122.calcula(y, ("iva_territorial",))
     df = pd.DataFrame([dict(territori=c, any=y, **v) for c, v in res.items()])
@@ -539,8 +554,10 @@ for y in (2021, 2022):
                       ingressos_meur=round(float(df.loc[t, "ingressos_meur"]), 4),
                       despeses_meur=round(float(df.loc[t, "despeses_meur"]), 4))
               for t in df.index}
-json.dump({"descripcio": "Saldo neutralitzat per població amb l'IVA i els especials imputats amb l'indicador "
-                         "de consum del sistema de finançament (turistes inclosos), com la Generalitat",
+json.dump({"descripcio": "Saldo neutralitzat per població (règim comú) amb l'IVA, els impostos especials i l'ITP "
+                         "imputats allà on es paguen, turistes inclosos, com la Generalitat. 2011-2014: ingressos "
+                         "de l'SCPT amb aquests impostos repartits amb els indicadors de la liquidació del sistema "
+                         "de finançament i la recaptació real de l'ITP; 2021-2022: estimació pròpia",
            "anys": var}, open(ROOT / "docs" / "data" / "variant_iva_turistes.json", "w", encoding="utf-8"),
           ensure_ascii=False, separators=(",", ":"))
 print(f"{len(tot)} files, {tot.serie.nunique()} series -> {PROCESSED / 'saldos_fiscals.csv'}")
