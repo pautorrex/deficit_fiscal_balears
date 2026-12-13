@@ -9,7 +9,7 @@
   var UNITATS = [["pct_pib", "% del PIB"], ["eur_hab", "Euros per habitant"], ["meur", "Milions d'euros"]];
   var NS = "http://www.w3.org/2000/svg";
   var DB, NOM, TERR, ALT = {};
-  var E = { m: "pct_pib", h: "CT" }, R = { m: "pct_pib", y: 2022, c: "min" };
+  var E = { m: "pct_pib", h: "" }, R = { m: "pct_pib", y: 2022, c: "min" };
   var CRITERIS = [["min", "Consum dels residents"], ["flux", "Consum territorial"]];
 
   // ---------------------------------------------------------------- format
@@ -315,7 +315,7 @@
     TERR = Array.from(new Set(Array.from(DB.values()).map(function (o) { return o.territori; })));
     omple();
     chips("ctl-mesura-e", UNITATS, E.m, function (v) { E.m = v; evolucio(); taulaIva(); });
-    chips("ctl-ressalta", RESSALTA.map(function (t) { return [t, NOM[t], INK]; }).concat([["", "Cap"]]), E.h, function (v) { E.h = v; evolucio(); });
+    chips("ctl-ressalta", [["", "Cap"]].concat(RESSALTA.map(function (t) { return [t, NOM[t], INK]; })), E.h, function (v) { E.h = v; evolucio(); });
     chips("ctl-criteri", CRITERIS, R.c, function (v) { R.c = v; ranquing(); });
     chips("ctl-any", ANYS.slice().reverse().map(function (y) { return [y, String(y)]; }), R.y, function (v) { R.y = +v; ranquing(); });
     chips("ctl-mesura-r", UNITATS, R.m, function (v) { R.m = v; ranquing(); });
