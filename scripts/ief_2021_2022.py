@@ -6,9 +6,9 @@ build_dataset.py n'importa calcula(any) per afegir la serie "ief2122".
 
 Metodologia (detall a METODOLOGIA.md, seccio 5.6). Se segueixen els criteris de l'SCPT (de la Fuente,
 Barberan i Uriel, 2014, quadres 8 i 9):
-  * Tot el que l'IEF ja regionalitza (columnes de cada comunitat) es mante tal com ve, llevat dels
-    bens publics purs (programes que l'SCPT 2014 reparteix per poblacio: defensa, exteriors, alta
-    direccio, administracio general, recerca basica...), que es reparteixen sencers per poblacio.
+  * Tot el que l'IEF ja regionalitza (columnes de cada comunitat) es mante tal com ve. En els bens
+    publics purs (programes que l'SCPT 2014 reparteix per poblacio: defensa, exteriors, alta direccio,
+    administracio general, recerca basica...), la part no regionalitzada es reparteix per poblacio.
   * La part no regionalitzada (columnes "varias comunidades", "servicios centrales", "extranjero" i
     "no regionalizado", o la fila sencera si nomes te total) es reparteix amb un indicador:
       - ingressos: hipotesis d'incidencia de l'SCPT (IRPF per residencia, IVA i especials pel consum dels
@@ -276,7 +276,7 @@ def irpf_liquidacio(any_):
 
 def calcula(any_, variant=()):
     """variant: proves de sensibilitat ("theta0", "atur_scpt14", "programes_pob", "irpf_ief", "sense_homog",
-    "bens_publics_ief": per als bens publics es mante la part que l'IEF atribueix a cada comunitat)."""
+    "bens_publics_tot": els bens publics purs, sencers per poblacio, sense la part localitzada de l'IEF)."""
     global SCPT14
     if SCPT14 is None:
         SCPT14 = scpt2014()
@@ -422,13 +422,16 @@ def calcula(any_, variant=()):
                        "Despesa en prestacions del SEPE de l'any per comunitat")
         elif f["codi"] in ("211N", "211O", "219N"):
             v = imputa(f, SCPT14["211N"], ES, "Distribució de les classes passives a l'SCPT 2014")
-        elif ("bens_publics_ief" not in variant and es_bens_publics(f["codi"])
-              and not full.lower().startswith(("seguridad", "mutuas", "fondos", "inv"))):
-            # SCPT: els bens publics purs beneficien tots els residents per igual. Tot el programa
-            # (tambe la part que l'IEF localitza on hi ha bases, centres o seus) es reparteix per poblacio.
-            g = dict(f, reg={u: 0.0 for u in ES}, resta=sum(f["reg"].values()) + f["resta"])
-            v = imputa(g, POB, ES, "Bé públic pur: tot el programa per població (SCPT)")
-            f["criteri"] = g["criteri"]
+        elif es_bens_publics(f["codi"]) and not full.lower().startswith(("seguridad", "mutuas", "fondos", "inv")):
+            # Bens publics purs: la part que l'IEF localitza (on hi ha les bases, els centres o les seus)
+            # es mante; la resta es reparteix per la poblacio de l'any. Variant "bens_publics_tot": tot
+            # el programa per poblacio, com fa l'SCPT.
+            if "bens_publics_tot" in variant:
+                g = dict(f, reg={u: 0.0 for u in ES}, resta=sum(f["reg"].values()) + f["resta"])
+                v = imputa(g, POB, ES, "Bé públic pur: tot el programa per població (SCPT)")
+                f["criteri"] = g["criteri"]
+            else:
+                v = imputa(f, POB, ES, "Bé públic pur: part localitzada per l'IEF; la resta, per població")
         elif f["resta"] == 0:
             v = imputa(f, POB, ES, "Regionalitzat per l'IEF")
         elif "programes_pob" in variant and not full.lower().startswith(("seguridad", "mutuas", "fondos", "inv")):
