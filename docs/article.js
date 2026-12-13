@@ -95,6 +95,10 @@
       var s = e.getAttribute("data-v").split("|");
       e.textContent = fmt(val(s[0], +s[1], s[2]), s[2], s[3] === "abs");
     });
+    document.querySelectorAll("[data-alt]").forEach(function (e) {
+      var s = e.getAttribute("data-alt").split("|");
+      e.textContent = fmt(alt(s[0], +s[1], s[2]), s[2], s[3] === "abs");
+    });
     var v = [2011, 2012, 2013, 2014].map(function (y) { return val("IB", y, "pct_pib"); });
     document.querySelectorAll("[data-rang]").forEach(function (e) {
       e.textContent = fmt(e.getAttribute("data-rang") === "min" ? Math.min.apply(null, v) : Math.max.apply(null, v), "pct_pib");
