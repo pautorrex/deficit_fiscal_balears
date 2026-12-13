@@ -1,318 +1,118 @@
 <!DOCTYPE html>
 <html lang="ca">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>El saldo fiscal de les Illes Balears</title>
-<meta name="description" content="Balances fiscals de les Illes Balears i de les altres comunitats autònomes amb l'Administració central: fonts oficials i acadèmiques, dos enfocaments metodològics i estimació pròpia per a 2021-2022 amb dades oficials, i les sèries oficials i acadèmiques des del 1991.">
-<link rel="stylesheet" href="style.css">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Les Balears aporten a l'Estat més del que en reben · Pau Torres</title>
+<meta name="description" content="El saldo fiscal de les Illes Balears i de la resta de comunitats de règim comú, 2011-2014 (Hisenda) i 2021-2022 (estimació pròpia amb dades oficials de l'Institut d'Estudis Fiscals)."/>
+<link rel="canonical" href="https://pautorres.cat/deficit_fiscal_balears/"/>
+<meta property="og:type" content="article"/>
+<meta property="og:site_name" content="Pau Torres"/>
+<meta property="og:locale" content="ca_ES"/>
+<meta property="og:url" content="https://pautorres.cat/deficit_fiscal_balears/"/>
+<meta property="og:title" content="Les Balears aporten a l'Estat més del que en reben"/>
+<meta property="og:description" content="El 2022, 2.419 milions d'euros més, el 6,5% del PIB. Una estimació amb les dades oficials del Ministeri d'Hisenda i el seu mateix mètode."/>
+<meta name="twitter:card" content="summary"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="article.css"/>
 </head>
 <body>
-<main>
-<header>
-  <h1>El saldo fiscal de les Illes Balears</h1>
-  <p class="lead">Què aporten els residents de les Balears a l'Administració central (impostos i cotitzacions) i què en reben (pensions, serveis, inversions i transferències), comparat amb la resta de comunitats.</p>
-</header>
 
-<section class="tiles" id="tiles" aria-label="Xifres destacades"></section>
-<p class="small muted tiles-note">Saldo negatiu = dèficit fiscal: la comunitat aporta més del que rep, un cop descomptat el dèficit general de l'Estat de cada any. Les xifres de 2021 i 2022 són una estimació d'aquesta web: <a href="#com">com s'ha fet</a>.</p>
-
-<h2>Evolució</h2>
-<div class="card">
-  <div class="card-head">
-    <div>
-      <h3>Saldo fiscal de les Balears i d'altres comunitats</h3>
-      <p class="sub" id="pevol-sub"></p>
-    </div>
-    <div class="local">
-      <label class="small muted">Mesura<br><select id="p-mesura">
-        <option value="pct_pib">% del PIB de la comunitat</option>
-        <option value="eur_hab">Euros per habitant</option>
-        <option value="meur">Milions d'euros</option>
-      </select></label>
-      <label class="small muted">Comparar amb<br><select id="p-t1"></select></label>
-      <label class="small muted">i amb<br><select id="p-t2"></select></label>
-    </div>
-  </div>
-  <div class="card-body">
-  <div class="chart-col">
-    <div class="legend" id="pevol-legend"></div>
-    <div class="chart" id="pevol"></div>
-    <p class="caption">Zero és la mitjana del conjunt de comunitats. Del 2015 al 2020 no hi ha dades: les últimes xifres d'Hisenda són del 2014, i les dades de base de l'IEF comencen el 2021.</p>
-  </div>
-  <aside class="context">
-    <h4>Com s'ha fet</h4>
-    <dl>
-      <dt>Què es mesura</dt>
-      <dd><p>La despesa de l'Administració central que beneficia els residents, menys els impostos i cotitzacions que paguen.</p></dd>
-      <dt>Mètode</dt>
-      <dd><p>El d'Hisenda (SCPT): cada impost s'atribueix a qui el paga, i cada despesa, a qui se'n beneficia. El dèficit de l'Estat es reparteix per població; per això la mitjana és zero.</p></dd>
-      <dt>Dades</dt>
-      <dd><p><b>2011–2014:</b> Hisenda. <b>2021–2022:</b> dades oficials de l'Institut d'Estudis Fiscals. El saldo el calcula aquesta web, perquè l'IEF no el publica.</p></dd>
-      <dt>Per què és fiable</dt>
-      <dd><p>Les dades són oficials i les regles, les d'Hisenda. Cada euro es reparteix sense perdre'n cap, i el resultat per comunitats s'assembla molt al del 2014.</p></dd>
-      <dt>Atenció</dt>
-      <dd><p>El 2021 va ser un any de COVID. Navarra i el País Basc no hi són, perquè l'IEF no en publica els ingressos.</p></dd>
-    </dl>
-    <p class="more"><a href="#com">Explicació completa</a></p>
-  </aside>
-  </div>
-</div>
-
-<h2>Totes les comunitats</h2>
-<div class="card">
-  <div class="card-head">
-    <div>
-      <h3 id="prank-title">Rànquing</h3>
-      <p class="sub" id="prank-sub"></p>
-    </div>
-    <div class="local">
-      <label class="small muted">Any<br><select id="p-any"></select></label>
-    </div>
-  </div>
-  <div class="card-body">
-  <div class="chart-col">
-    <div class="chart" id="prank"></div>
-    <p class="caption" id="prank-mit"></p>
-    <details>
-      <summary>Taula de dades d'aquest any</summary>
-      <div id="prank-table"></div>
-    </details>
-  </div>
-  <aside class="context">
-    <h4>Com llegir-ho</h4>
-    <dl>
-      <dt>Signe</dt>
-      <dd><p>A l'esquerra del zero, la comunitat aporta més del que rep (dèficit fiscal). A la dreta, en rep més.</p></dd>
-      <dt>Origen de la xifra</dt>
-      <dd><p id="prank-origen"></p></dd>
-      <dt>Mida</dt>
-      <dd><p>En % del PIB i per habitant, es poden comparar comunitats grans i petites. En milions d'euros, Madrid i Catalunya pesen molt més pel seu tamany.</p></dd>
-      <dt>Ceuta i Melilla</dt>
-      <dd><p>Sempre surten amb un saldo molt positiu. El 2021–2022 la seva xifra és poc precisa, perquè depèn de com l'IEF hi compta la sanitat.</p></dd>
-    </dl>
-  </aside>
-  </div>
-</div>
-
-<h2 id="com">Com s'ha calculat</h2>
-<p>La balança fiscal reparteix per comunitats el que l'Administració central ingressa i gasta, i en calcula la diferència. No hi ha cap xifra oficial posterior al 2014: Hisenda va deixar de publicar el seu Sistema de Cuentas Públicas Territorializadas (SCPT). El 2024 i el 2025, però, l'Institut d'Estudis Fiscals (IEF, Ministeri d'Hisenda) va publicar les dades de base de 2021 i 2022 perquè qualsevol investigador pogués fer el càlcul. Aquesta web l'ha fet seguint, pas a pas, la metodologia de l'SCPT.</p>
-<div class="steps">
-  <div class="step"><b>1. Dades de partida</b><p>Els fitxers de l'IEF: què va recaptar i gastar l'Estat, els seus organismes i la Seguretat Social. Una part ja ve atribuïda a cada comunitat; la resta, no.</p></div>
-  <div class="step"><b>2. Repartir el que falta</b><p>Amb els criteris d'Hisenda. L'IRPF, segons on viu el contribuent. L'IVA, segons el consum dels residents, no el dels turistes estrangers. L'atur, segons la despesa real del SEPE a cada comunitat. La resta de programes, tal com els repartia Hisenda.</p></div>
-  <div class="step"><b>3. Restar</b><p>El saldo és la despesa atribuïda a la comunitat menys els ingressos que se li atribueixen.</p></div>
-  <div class="step"><b>4. Fer comparables els anys</b><p>El dèficit general de l'Estat de cada any es reparteix per població, com fa Hisenda. Així el saldo no depèn de si aquell any l'Estat va tenir més o menys dèficit.</p></div>
-</div>
-
-<h3>Comprovacions</h3>
-<ul>
-  <li><strong>No es perd ni s'afegeix cap euro:</strong> la suma repartida de cada partida és exactament la dels fitxers oficials.</li>
-  <li><strong>Semblant a l'últim any oficial:</strong> els saldos de cada comunitat el 2022 s'assemblen molt als de l'SCPT 2014 (correlació de 0,99).</li>
-  <li><strong>Hipòtesis alternatives:</strong> el 2022, canviar les opcions de càlcul discutibles mou el resultat de les Balears entre −6,5 % i −7,0 % del PIB. El 2021 és més sensible al repartiment de l'atur: −2,2 % amb la despesa real del SEPE d'aquell any, que és la que es fa servir, i −4,3 % si es repartís com el 2014.</li>
-  <li><strong>Contrast amb FEDEA:</strong> l'IRPF que s'atribueix a cada comunitat és el de la liquidació oficial del finançament autonòmic que publica FEDEA. El 2022 coincideix exactament amb el de l'IEF.</li>
-</ul>
-<h3>Limitacions</h3>
-<ul>
-  <li><strong>És una estimació, no una xifra oficial.</strong> El 2011–2014 el repartiment el va fer Hisenda; el 2021–2022, aquesta web, amb les mateixes regles.</li>
-  <li><strong>Sense Navarra ni el País Basc.</strong> Per comparar amb el mateix perímetre, els anys 2011–2014 també s'han recalculat sense aquestes dues comunitats. És el motiu que el 2014 surti −5,4 % en lloc del −5,8 % oficial.</li>
-  <li><strong>El 2021 és excepcional</strong> (COVID, ERTO, fons extraordinaris). A més, a les dades de la Seguretat Social d'aquell any hi faltaven partides, que s'han completat amb l'estructura del 2022.</li>
-</ul>
-<details class="mes">
-  <summary>Detall tècnic</summary>
-  <p>Mètode i fonts: de la Fuente, Barberán i Uriel (2014), <em>Un sistema de cuentas públicas territorializadas para España</em> (FEDEA, EEE 2014/03), quadres 8 i 9.</p>
-  <p>Dades:</p>
-  <ul>
-    <li>IEF, dades de base de 2021 i 2022;</li>
-    <li>SEPE, despesa en prestacions d'atur per províncies;</li>
-    <li>INE, EGATUR (despesa dels turistes estrangers);</li>
-    <li>SCPT 2014, per al repartiment de cada programa de despesa;</li>
-    <li>FEDEA (de la Fuente), liquidacions del finançament autonòmic de 2021 i 2022, per a l'IRPF.</li>
-  </ul>
-  <p>Proves de sensibilitat per a les Balears, en % del PIB (2021 / 2022):</p>
-  <ul>
-    <li>càlcul base: −2,2 / −6,5;</li>
-    <li>sense separar el consum dels turistes estrangers: −2,2 / −6,7;</li>
-    <li>atur repartit com el 2014: −4,3 / −7,0;</li>
-    <li>programes no atribuïts repartits per població: −2,3 / −6,5;</li>
-    <li>IRPF amb la xifra pressupostària de l'IEF, en lloc de la liquidació definitiva: −3,0 / −6,5.</li>
-  </ul>
-  <p>Totes les regles, les validacions automàtiques i les limitacions són a <a href="https://github.com/pautorrex/deficit_fiscal_balears/blob/main/METODOLOGIA.md#56-estimació-pròpia-20212022-amb-les-dades-de-base-de-lief">METODOLOGIA.md, apartat 5.6</a>, i el codi, a <code>scripts/ief_2021_2022.py</code>.</p>
-</details>
-
-<details class="avancat" id="avancat">
-<summary><span class="h2">Per aprofundir</span><span class="small muted">Altres estimacions des del 1991, els dos enfocaments (càrrega-benefici i flux monetari), altres criteris de càlcul i la fitxa de cada font</span></summary>
-<div class="avancat-body">
-<div class="note-box small">
-  <strong>Abans de llegir els gràfics.</strong> No hi ha una única balança fiscal «correcta». El resultat depèn sobretot de tres decisions: l'<em>enfocament</em> (càrrega-benefici o flux monetari), la <em>neutralització</em> del dèficit o superàvit de l'Administració central i l'<em>àmbit</em> institucional que es compta. Les sèries de fonts diferents no s'han d'empalmar. Les explicacions són a la secció <a href="#metodologia">Metodologia</a>, i la fitxa de cada font és a <a href="#fonts">Fonts</a>.
-</div>
-
-<nav class="filters" aria-label="Opcions de visualització">
-  <label>Mesura
-    <select id="f-mesura">
-      <option value="pct_pib">% del PIB regional</option>
-      <option value="eur_hab">Euros per habitant</option>
-      <option value="meur">Milions d'euros corrents</option>
-      <option value="iaf">Índex d'autofinançament (IAF)</option>
-    </select>
-  </label>
-  <label>Tractament del dèficit de l'Administració central
-    <select id="f-neutr">
-      <option value="pob">Neutralitzat per població (criteri de l'SCPT)</option>
-      <option value="obs">Sense neutralitzar (saldo observat)</option>
-      <option value="ingr">Neutralitzat per ingressos</option>
-      <option value="desp">Neutralitzat per despeses</option>
-      <option value="pib">Neutralitzat per PIB</option>
-    </select>
-  </label>
+<nav class="top">
+  <a class="logo" href="/#blog">Pau Torres · <span>Blog</span></a>
+  <a class="back" href="/#blog">← Tots els articles</a>
 </nav>
 
-<h2 class="sec">1. Evolució del saldo de les Balears</h2>
-<div class="card">
-  <div class="card-head">
-    <div>
-      <h3 id="evol-title">Illes Balears</h3>
-      <p class="sub" id="evol-sub"></p>
-    </div>
-  </div>
-  <div class="card-body">
-  <div class="chart-col">
-  <div class="legend" id="evol-legend"></div>
-    <div class="chart" id="evol"></div>
-    <p class="caption" id="evol-caption"></p>
-  </div>
-  <aside class="context" id="evol-ctx" aria-label="Supòsits i nota metodològica"></aside>
-  </div>
-</div>
+<article>
+  <header class="article cap">
+    <p class="kicker">Balança fiscal</p>
+    <h1>Les Balears aporten a l'Estat més del que en reben</h1>
+    <p class="deck">El 2022, els residents de les Illes van aportar a l'Administració central <span data-v="IB|2022|meur|abs">…</span> milions d'euros més dels que en van rebre, el <span data-v="IB|2022|pct_pib|abs">…</span> del PIB. Només Madrid hi surt més deficitària. Hisenda no publica aquestes xifres des del 2014; aquesta és una estimació amb les dades oficials del Ministeri i el seu mateix mètode.</p>
+    <p class="byline"><b>Pau Torres</b> · 13 de desembre de 2026</p>
 
-<h2 class="sec">2. Les Balears i altres comunitats</h2>
-<div class="card">
-  <div class="card-head">
-    <div>
-      <h3>Comparació al llarg del temps, amb la mateixa font</h3>
-      <p class="sub" id="comp-sub"></p>
-    </div>
-    <div class="local">
-      <label class="small muted">Font<br><select id="c-serie"></select></label>
-      <label class="small muted">Comparar amb<br><select id="c-t1"></select></label>
-      <label class="small muted">i amb<br><select id="c-t2"></select></label>
-    </div>
-  </div>
-  <div class="card-body">
-  <div class="chart-col">
-  <div class="legend" id="comp-legend"></div>
-    <div class="chart" id="comp"></div>
-  </div>
-  <aside class="context" id="comp-ctx" aria-label="Supòsits i nota metodològica"></aside>
-  </div>
-</div>
+    <p class="claus-titol">Les claus</p>
+    <ul class="claus">
+      <li style="--c:#b3261e"><span class="qui">El 2022</span> les Balears van aportar <span data-v="IB|2022|meur|abs">…</span> milions més dels que van rebre: <span data-v="IB|2022|eur_hab|abs">…</span> euros per habitant.</li>
+      <li style="--c:#b3261e"><span class="qui">Segones</span> amb el saldo més negatiu en proporció al PIB, després de Madrid (<span data-v="MD|2022|pct_pib">…</span>). Catalunya és tercera (<span data-v="CT|2022|pct_pib">…</span>).</li>
+      <li style="--c:#111"><span class="qui">No és nou.</span> Entre el 2011 i el 2014, els darrers anys amb xifres d'Hisenda, el saldo es movia entre el <span data-rang="max">…</span> i el <span data-rang="min">…</span> del PIB.</li>
+      <li style="--c:#111"><span class="qui">El 2021, l'excepció.</span> Amb la COVID, el saldo es va reduir al <span data-v="IB|2021|pct_pib">…</span>: a diferència dels altres anys, les Illes van rebre més despesa per habitant que la mitjana, per les prestacions dels ERTO i els ajuts a empreses.</li>
+    </ul>
+  </header>
 
-<h2 class="sec">3. Totes les comunitats en un any</h2>
-<div class="card">
-  <div class="card-head">
-    <div>
-      <h3 id="rank-title">Rànquing</h3>
-      <p class="sub" id="rank-sub"></p>
-    </div>
-    <div class="local">
-      <label class="small muted">Font<br><select id="r-serie"></select></label>
-      <label class="small muted">Any<br><select id="r-any"></select></label>
-    </div>
-  </div>
-  <div class="card-body">
-  <div class="chart-col">
-  <div class="chart" id="rank"></div>
-    <p class="caption" id="rank-mit"></p>
-    <p class="caption">* Comunitats de règim foral (concert econòmic basc i conveni navarrès): bona part dels seus fluxos fiscals passen pel cupo i l'aportació, i no pel sistema comú.</p>
-    <details>
+  <section class="cap">
+    <h2>Una dècada de dèficit fiscal</h2>
+    <p class="text">La balança fiscal compara el que els residents d'un territori paguen a l'Administració central amb el que en reben. Per una banda hi ha els impostos i les cotitzacions. Per l'altra, les pensions, la prestació d'atur i el finançament amb què el Govern balear paga la sanitat o l'educació. També hi compten les inversions de l'Estat i la part que els toca de serveis comuns com la defensa o la diplomàcia.</p>
+    <p class="text">Les Balears hi surten sempre en negatiu. No és perquè hi hagi impostos més alts: les regles són les mateixes per a tothom. Hi ha dos motius. La renda per habitant és superior a la mitjana, i per tant s'hi paga més. I la despesa de l'Estat per habitant que hi arriba és inferior a la mitjana. Les comunitats amb rendes més baixes, com Extremadura o Andalusia, fan el camí invers.</p>
+  </section>
+
+  <figure class="ample" aria-labelledby="titol-evol">
+    <p class="fig-titol" id="titol-evol">Saldo fiscal de les comunitats, 2011-2022</p>
+    <p class="fig-sub">Les Balears, en vermell; la resta de comunitats de règim comú, en gris. Zero és la mitjana. Toca una línia o tria una comunitat per ressaltar-la.</p>
+    <div class="controls" id="ctl-mesura-e" role="group" aria-label="Unitat"><span class="lbl">Unitat</span></div>
+    <div class="controls" id="ctl-ressalta" role="group" aria-label="Ressalta una comunitat"><span class="lbl">Compara</span></div>
+    <div class="grafic" id="evol"><div class="tip" role="status"></div></div>
+    <p class="chart-foot">Punts plens: xifres d'Hisenda. Punts buits, sobre fons gris: estimació pròpia. Del 2015 al 2020 no hi ha dades. Ceuta i Melilla no es dibuixen perquè el seu saldo, entre el 22% i el 34% del PIB, aixafaria l'escala.</p>
+    <p class="fig-font">Font: 2011-2014, Ministeri d'Hisenda (Sistema de Cuentas Públicas Territorializadas), recalculat sense Navarra ni el País Basc. 2021-2022, estimació pròpia amb dades de l'Institut d'Estudis Fiscals, el SEPE, l'INE i FEDEA.</p>
+  </figure>
+
+  <section class="cap">
+    <p class="nota">Cada any, l'Estat gasta més del que ingressa, o al revés. Per poder comparar anys, aquest dèficit es reparteix entre les comunitats segons la població, com feia Hisenda. Per això la mitjana és zero: una comunitat amb saldo zero rep exactament la part que li toca.</p>
+
+    <h2>Totes les comunitats</h2>
+    <p class="text">Madrid és, amb diferència, la comunitat que més aporta en proporció a la seva economia: el <span data-v="MD|2022|pct_pib|abs">…</span> del PIB el 2022. Darrere hi ha les Balears i Catalunya. A l'altre extrem, i deixant de banda Ceuta i Melilla, Extremadura, Canàries i Astúries són les que més reben en relació amb el que aporten.</p>
+  </section>
+
+  <figure class="ample" aria-labelledby="titol-rank">
+    <p class="fig-titol" id="titol-rank">Saldo fiscal per comunitats, <span id="rank-any">2022</span></p>
+    <p class="fig-sub" id="rank-sub"></p>
+    <div class="controls" id="ctl-any" role="group" aria-label="Any"><span class="lbl">Any</span></div>
+    <div class="controls" id="ctl-mesura-r" role="group" aria-label="Unitat"><span class="lbl">Unitat</span></div>
+    <div class="grafic" id="rank"><div class="tip" role="status"></div></div>
+    <p class="fig-font" id="rank-font"></p>
+    <details class="taula">
       <summary>Taula de dades d'aquest any</summary>
-      <div id="rank-table"></div>
+      <div class="taula-wrap"><table id="taula"><thead></thead><tbody></tbody></table></div>
     </details>
-  </div>
-  <aside class="context" id="rank-ctx" aria-label="Supòsits i nota metodològica"></aside>
-  </div>
-</div>
+  </figure>
 
-<h2 class="sec">4. Els dos enfocaments, cara a cara (2005)</h2>
-<div class="card">
-  <div class="card-head">
-    <div>
-      <h3>Càrrega-benefici i flux monetari amb les mateixes dades oficials</h3>
-      <p class="sub" id="dumb-sub"></p>
+  <section class="cap">
+    <h2>D'on surten les xifres de 2021 i 2022</h2>
+    <p class="text">El Ministeri d'Hisenda va publicar les balances fiscals de totes les comunitats fins a l'exercici 2014, amb el seu Sistema de Cuentas Públicas Territorializadas. Des d'aleshores, res. El 2024 i el 2025, l'Institut d'Estudis Fiscals (IEF), que depèn del mateix Ministeri, va publicar les dades de base de 2021 i 2022 perquè els investigadors poguessin fer el càlcul. Aquestes dades diuen què va gastar i ingressar l'Estat, i quina part se'n pot atribuir a cada comunitat. El resultat, però, no el va publicar.</p>
+    <p class="text">Aquesta estimació aplica a aquelles dades el mateix mètode que feia servir Hisenda, dissenyat pels economistes Ángel de la Fuente, Ramón Barberán i Ezequiel Uriel. Cada impost s'atribueix a qui el paga de fet, i cada despesa, a qui se'n beneficia. L'IRPF, per exemple, va on viu el contribuent. L'IVA, segons el consum dels residents, i no el dels turistes estrangers. L'atur, segons el que va pagar el SEPE a cada comunitat.</p>
+    <p class="text">Hi ha tres comprovacions que donen confiança al resultat. Primera: es reparteix cada euro de les dades oficials, sense perdre'n ni afegir-ne cap. Segona: els resultats per comunitats s'assemblen molt als de l'últim any amb xifres d'Hisenda. Tercera: si es canvien les opcions de càlcul més discutibles, el saldo de les Balears de 2022 es mou entre el −6,5% i el −7,0% del PIB.</p>
+    <p class="nota">Navarra i el País Basc no hi són, perquè l'IEF no en publica els ingressos. Per comparar amb el mateix perímetre, els anys 2011-2014 també s'han recalculat sense aquestes dues comunitats. Per això el 2014 surt <span data-v="IB|2014|pct_pib">…</span> i no el −5,8% que va publicar Hisenda. El 2021 és un any excepcional, i a les dades de la Seguretat Social d'aquell any hi faltaven partides. S'han completat amb l'estructura del 2022.</p>
+
+    <div class="metodologia" id="metode">
+      <h2>Metodologia</h2>
+      <p><b>Què es mesura.</b> És una balança fiscal amb l'enfocament de càrrega-benefici. Els ingressos i les despeses s'atribueixen al territori on resideixen qui els paga i qui se'n beneficia. L'àmbit és l'«Administració central augmentada» del Sistema de Cuentas Públicas Territorializadas (SCPT): l'Estat, els seus organismes i la Seguretat Social. El finançament autonòmic i local compta com a despesa a cada territori, i els tributs cedits, com a ingrés. El saldo es neutralitza repartint per població el dèficit o superàvit de l'Administració central de cada any, com fa el saldo relatiu de l'SCPT.</p>
+      <p><b>2021-2022.</b> Es parteix de les <a href="https://www.ief.es/investigacion/saldosFiscales.vbhtml">dades de base de l'IEF</a>: es manté la part que l'IEF ja atribueix a cada comunitat i la resta es reparteix amb els criteris de <a href="https://documentos.fedea.net/pubs/eee/eee2014-03.pdf">de la Fuente, Barberán i Uriel (2014)</a>.</p>
+      <ul>
+        <li><b>IRPF:</b> segons la liquidació definitiva del finançament autonòmic de cada any (de la Fuente, FEDEA, <a href="https://documentos.fedea.net/pubs/eee/2023/eee2023-25.pdf">2023</a> i <a href="https://documentos.fedea.net/pubs/eee/2024/eee2024-26.pdf">2024</a>).</li>
+        <li><b>IVA i impostos especials:</b> segons el consum dels residents. El dels turistes estrangers (EGATUR, INE) es reparteix per població.</li>
+        <li><b>Impost de societats:</b> un terç segons el consum, un terç segons el capital i un terç segons el treball.</li>
+        <li><b>Cotitzacions:</b> segons la Seguretat Social.</li>
+        <li><b>Atur:</b> segons la <a href="https://datos.gob.es/en/catalogo/ea0041513-gasto-en-prestaciones-por-desempleo">despesa del SEPE</a>.</li>
+        <li><b>Interessos del deute:</b> en proporció a la despesa.</li>
+        <li><b>Resta de programes:</b> com els va repartir l'SCPT 2014.</li>
+      </ul>
+      <p>Es consolida amb la Unió Europea: no es compta ni l'aportació al pressupost comunitari ni els fons que se'n reben. Les xifres del finançament autonòmic són en termes de caixa, com a l'SCPT.</p>
+      <p><b>2011-2014.</b> Són els ingressos i les despeses de cada comunitat que va publicar Hisenda a l'SCPT. Només s'ha recalculat la neutralització sense Navarra ni el País Basc, per tenir el mateix perímetre que el 2021-2022.</p>
+      <p><b>Sensibilitat</b> (Balears, % del PIB, 2021 / 2022):</p>
+      <ul>
+        <li>càlcul base: −2,2 / −6,5;</li>
+        <li>sense separar el consum dels turistes estrangers: −2,2 / −6,7;</li>
+        <li>atur repartit com el 2014: −4,3 / −7,0;</li>
+        <li>programes no atribuïts, per població: −2,3 / −6,5.</li>
+      </ul>
+      <p>El 2021 és més sensible a l'atur perquè aquell any les Balears van rebre el 4,9% de la despesa en atur de l'Estat, quasi el doble que el 2014 (2,6%).</p>
+      <p>Les dades, el codi, les validacions automàtiques i el document metodològic complet són al <a href="https://github.com/pautorrex/deficit_fiscal_balears">repositori</a>. Les altres estimacions publicades des del 1991, l'enfocament de flux monetari i els altres criteris de neutralització són a <a href="avancat.html">aquesta pàgina complementària</a>.</p>
     </div>
-    <div class="local">
-      <label class="small muted">Variant de càrrega-benefici<br><select id="d-cb">
-        <option value="CB-1A">CB-1A</option><option value="CB-1B">CB-1B</option>
-        <option value="CB-2A">CB-2A</option><option value="CB-2B">CB-2B</option></select></label>
-      <label class="small muted">Variant de flux monetari<br><select id="d-fm">
-        <option value="FM-1">FM-1</option><option value="FM-2">FM-2</option></select></label>
-    </div>
-  </div>
-  <div class="card-body">
-  <div class="chart-col">
-  <div class="legend" id="dumb-legend"></div>
-    <div class="chart" id="dumb"></div>
-    <p class="caption">L'any 2005 és l'únic per al qual una institució oficial (l'Institut d'Estudis Fiscals, IEF) ha calculat els dos enfocaments per a totes les comunitats amb un marc comú. Aquest gràfic és, per tant, la comparació més neta entre tots dos.</p>
-  </div>
-  <aside class="context" id="dumb-ctx" aria-label="Supòsits i nota metodològica"></aside>
-  </div>
-</div>
+  </section>
+</article>
 
-<h2 class="sec" id="metodologia">Metodologia</h2>
-<h3>Què és una balança fiscal</h3>
-<p>És un instrument estadístic que reparteix per territoris els ingressos i les despeses del sector públic central i en calcula la diferència: <em>saldo = despesa imputada − ingressos imputats</em>. Un saldo negatiu (dèficit fiscal) vol dir que els residents del territori suporten més ingressos dels que reben en despesa. Si el saldo és positiu, és a l'inrevés.</p>
-
-<h3>Els dos enfocaments</h3>
-<p><strong>Càrrega-benefici.</strong> Els impostos s'imputen al territori on resideix qui en suporta la càrrega (incidència econòmica, no legal). La despesa s'imputa al territori on resideixen els beneficiaris, independentment d'on es produeixi el servei. La defensa o l'acció exterior, per exemple, beneficien tothom i es reparteixen per població. Mesura la <em>redistribució entre residents</em>. Fan servir aquest enfocament:</p>
-<ul>
-  <li>el Ministeri d'Hisenda, al Sistema de Comptes Públics Territorialitzats (SCPT);</li>
-  <li>Uriel i Barberán (Universitat de València i Universitat de Saragossa);</li>
-  <li>de la Fuente (FEDEA / IAE-CSIC);</li>
-  <li>l'IEF (2008), com a un dels seus dos enfocaments.</li>
-</ul>
-<p><strong>Flux monetari.</strong> Els impostos s'imputen on es localitza la base gravada (renda, riquesa, consum). La despesa s'imputa on es materialitza físicament (on es paga el sou, on es fa la inversió). Mesura l'<em>impacte de l'activitat del sector públic central sobre l'economia del territori</em>. És l'enfocament principal de la Generalitat de Catalunya en les seves balances (de Catalunya). L'IEF (2008) el va calcular com a alternativa, i la comissió d'experts de 2006 hi recomana analitzar cada partida per separat, més que no pas el saldo total.</p>
-<p>L'IEF (2008) associa la càrrega-benefici a l'anàlisi redistributiva i el flux monetari a l'impacte sobre l'activitat econòmica. L'SCPT d'Hisenda i de la Fuente (2024) consideren la càrrega-benefici l'únic enfocament adequat per a les preguntes d'equitat territorial. També qüestionen que el flux monetari mesuri bé l'impacte econòmic, perquè el que compta és on es produeixen els béns i serveis que compra l'Estat, i això sovint no se sap. Aquesta web mostra tots dos enfocaments, etiquetats, sense barrejar-los.</p>
-
-<h3>Per què el flux monetari dona un dèficit molt més gran a les Balears</h3>
-<p>Amb les regles de l'IEF i de l'SCPT, en càrrega-benefici els impostos suportats per no residents no s'imputen a les Balears: els que paguen els turistes, per exemple. L'IEF els assigna a la «resta del món» i l'SCPT els reparteix entre totes les comunitats per població. En flux monetari, en canvi, els impostos sobre el consum es localitzen on es fa el consum. Per a una economia turística, això fa créixer els ingressos imputats a les Illes. A més, segons l'SCPT, la despesa per habitant que reben les Balears és inferior a la mitjana, i l'informe de 2011 assenyala que aquest component pesa més en el dèficit balear que el dels ingressos. El 2005, amb les mateixes dades oficials, el saldo observat de les Balears era del −7,5 % del PIB en càrrega-benefici (CB-1A) i del −14,2 % en flux monetari (FM-1).</p>
-
-<h3>La neutralització</h3>
-<p>L'Administració central gairebé mai no té el pressupost equilibrat. Quan té dèficit, la suma dels saldos regionals és positiva i totes les comunitats en «guanyen» en aparença. Quan té superàvit, passa el contrari. Per comparar anys i comunitats, el dèficit o superàvit central es pot repartir entre territoris («neutralitzar») amb diversos criteris: població, PIB, participació en els ingressos o participació en la despesa. L'SCPT treballa amb saldos <em>relatius</em>, que equivalen a una neutralització per població. Barberán i Uriel (2018) calculen els quatre criteris i observen que a Espanya els més habituals són les quotes d'ingressos o de despesa. També adverteixen que l'elecció del criteri és arbitrària i recomanen, en lloc de neutralitzar, l'<em>índex d'autofinançament</em> (IAF): la quota d'ingressos d'un territori dividida per la seva quota de despesa (×100). Si l'IAF supera 100, el territori és contribuent net. Aquí es poden consultar totes les opcions. Només l'SCPT publica directament el saldo neutralitzat per població. L'IEF (2008) declara que no introdueix «ajuste alguno» per aquest motiu, i Uriel i Barberán publiquen el saldo observat. Per tant, la resta de neutralitzacions i l'IAF són càlcul propi, amb les fórmules detallades a METODOLOGIA.md.</p>
-
-<h3>Àmbit institucional</h3>
-<p>Cada font compta un perímetre diferent:</p>
-<ul>
-  <li><strong>Uriel i Barberán:</strong> l'Administració Pública Central (Estat, organismes i Seguretat Social), segons la comptabilitat nacional de la IGAE.</li>
-  <li><strong>IEF 2005:</strong> hi afegeix les empreses públiques inversores i els fluxos amb la UE.</li>
-  <li><strong>SCPT:</strong> construeix una «administració central augmentada» que inclou el finançament autonòmic i local com a despesa i els tributs cedits com a ingrés.</li>
-</ul>
-<p>Per això les xifres de nivell no són idèntiques entre fonts per a un mateix any.</p>
-
-<h3>Limitacions que convé tenir presents</h3>
-<ul>
-  <li><strong>No hi ha cap balança oficial ni acadèmica després de 2014.</strong> Hisenda va deixar de publicar l'SCPT després de l'exercici 2014. L'IEF ha publicat les dades de base de 2021 (2024) i de 2022 (2025), però sense calcular-ne saldos. Del 2015 al 2020 no hi ha res.</li>
-  <li><strong>L'estimació de 2021-2022 és càlcul propi.</strong> Aplica a les dades de base de l'IEF els criteris d'imputació de l'SCPT (de la Fuente, Barberán i Uriel, 2014). Hi ha tres limitacions principals: només cobreix el règim comú, perquè l'IEF no publica els ingressos de Navarra i el País Basc; el 2021 és un any de COVID; i a les dades de la Seguretat Social del 2021 hi falten partides, que s'han completat amb l'estructura del 2022. Com a prova, el mètode aplicat al 2014 dona per a les Balears un saldo de −5,4 % del PIB, quan l'oficial és −5,8 %. L'estimació, doncs, tendeix a quedar-se lleugerament curta. Els detalls i les proves de sensibilitat són a METODOLOGIA.md (apartat 5.6).</li>
-  <li><strong>Mitjana estatal.</strong> Als gràfics 2 i 3 és l'agregat de tots els territoris de la font: la suma dels saldos dividida per la suma del PIB o de la població. No és la mitjana simple de les comunitats. Amb saldos neutralitzats val zero per construcció, i amb l'IAF val 100. A l'estimació de 2021-2022 és la mitjana del règim comú.</li>
-  <li><strong>2009-2011 a Barberán i Uriel (2018).</strong> El dèficit de l'Administració central va ser enorme aquests anys. El saldo observat de les Balears hi passa a ser positiu, i el neutralitzat és molt més petit que el de l'SCPT del 2011. Els àmbits i les dades de base són diferents, i les fonts no expliquen la discrepància. No s'han d'empalmar les dues sèries.</li>
-  <li><strong>Revisions oficials.</strong> Cada informe de l'SCPT revisa el saldo relatiu de l'any anterior, per «mejoras metodológicas menores y corrección de algunos errores». Per a les Balears, el 2012 va passar de −1.327 M€ (−5,07 % del PIB) a −1.658 M€ (−6,34 %). Les revisions només publiquen el saldo relatiu, no els ingressos ni les despeses. Per això, perquè totes les xifres d'un any surtin d'una mateixa edició, els gràfics mostren l'informe original de cada any, i el valor revisat apareix al quadre emergent i a la taula.</li>
-  <li><strong>Errada detectada en una font oficial.</strong> Al quadre 5 de l'informe de l'SCPT de 2012, la columna de saldo per habitant no és coherent amb el saldo total ni amb el llibre de resultats en Excel del mateix Ministeri. Per exemple, per a Navarra l'informe diu 573 €/hab i l'Excel 417 €/hab. Fem servir el valor coherent amb l'Excel.</li>
-</ul>
-<p>La metodologia detallada de cada càlcul, les fórmules i les validacions automàtiques són al document <a id="link-metod" href="https://github.com/pautorrex/deficit_fiscal_balears/blob/main/METODOLOGIA.md">METODOLOGIA.md</a> del repositori.</p>
-
-<h2 class="sec" id="fonts">Fonts: qui ha fet cada càlcul i amb quines dades</h2>
-<p class="muted small">Cada sèrie indica qui l'elabora, si la xifra és oficial o una estimació acadèmica, quines dades de base fa servir i què és càlcul propi d'aquesta web.</p>
-<div class="sources" id="sources"></div>
-
-<h3>Descàrregues</h3>
-<p><a href="data/saldos_fiscals.csv" download>saldos_fiscals.csv</a> (totes les sèries, format llarg) · <a href="data/series.json" download>series.json</a> (fitxes de les fonts). Els fitxers originals, els scripts que els processen i les validacions són al <a href="https://github.com/pautorrex/deficit_fiscal_balears">repositori</a>.</p>
-
-</div>
-</details>
-
-<footer>
-  Dades descarregades el 12 de desembre de 2026. Fonts: Ministeri d'Hisenda (SCPT 2011-2014), Instituto de Estudios Fiscales (dades de base de 2021 i 2022), SEPE, INE i FEDEA. A la secció «Per aprofundir», també l'IEF (2008), Uriel i Barberán (2007) i Barberán i Uriel (2018). Les dades, els scripts i la metodologia completa són al <a href="https://github.com/pautorrex/deficit_fiscal_balears">repositori</a> (METODOLOGIA.md).
-</footer>
-</main>
-<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
+<footer>© 2026 Pau Torres · <a href="/#blog">Blog</a></footer>
+<script src="article.js"></script>
 </body>
 </html>

@@ -27,7 +27,12 @@ Després del 2014 cap institució no ha publicat balances per a totes les comuni
 
 ## La web
 
-La portada mostra la sèrie principal: el saldo neutralitzat per població (criteri d'Hisenda) de les comunitats de règim comú. Inclou 2011–2014, a partir de l'SCPT oficial, i 2021–2022, a partir de l'estimació pròpia, amb el mateix perímetre. Al costat de cada gràfic hi ha una explicació breu de com s'ha fet. La resta de sèries (1991–2014), els dos enfocaments i els altres criteris de neutralització són a la secció plegada «Per aprofundir».
+La web té dues pàgines, amb el format dels articles del blog:
+
+- `docs/index.html` és un article. Mostra la sèrie principal: el saldo neutralitzat per població (criteri d'Hisenda) de les comunitats de règim comú. Inclou 2011–2014, a partir de l'SCPT oficial, i 2021–2022, a partir de l'estimació pròpia, amb el mateix perímetre. Els gràfics són a `article.js` i l'estil a `article.css`.
+- `docs/avancat.html` és la pàgina per aprofundir: totes les sèries (1991–2022), els dos enfocaments, els quatre criteris de neutralització, la metodologia de cada font i les descàrregues. El codi és a `app.js` i l'estil a `style.css`.
+
+Totes dues llegeixen `docs/data/saldos.json`.
 
 ## Estructura
 
