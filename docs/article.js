@@ -301,8 +301,8 @@
 
   // ---------------------------------------------------------------- càrrega
   var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  Promise.all([fetch("data/saldos.json?v=8").then(function (r) { return r.json(); }), fonts,
-    fetch("data/variant_iva_turistes.json?v=8").then(function (r) { return r.json(); }).catch(function () { return { anys: {} }; })
+  Promise.all([fetch("data/saldos.json?v=10").then(function (r) { return r.json(); }), fonts,
+    fetch("data/variant_iva_turistes.json?v=10").then(function (r) { return r.json(); }).catch(function () { return { anys: {} }; })
   ]).then(function (res) {
     var raw = res[0];
     ALT = res[2].anys || {};

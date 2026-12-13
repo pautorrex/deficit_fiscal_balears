@@ -396,8 +396,9 @@ afegeix("ief2122", dict(
     url="https://www.ief.es/investigacion/saldosFiscales.vbhtml",
     publicat=[],
     calculat={"ingressos_meur/despeses_meur": "Càlcul propi: la part que l'IEF regionalitza es manté; la resta "
-              "es reparteix amb els criteris de l'SCPT (vegeu METODOLOGIA.md, 5.6). En els béns públics purs (defensa, "
-              "relacions exteriors, administració general...), la part no regionalitzada es reparteix per població. L'IRPF, amb la liquidació definitiva "
+              "es reparteix amb els criteris de l'SCPT (vegeu METODOLOGIA.md, 5.6). Els béns públics purs (defensa, "
+              "relacions exteriors, administració general...), sencers per població, com a l'SCPT. L'ITP de les Balears pagat per "
+              "compradors no residents (25 %), per població. L'IRPF, amb la liquidació definitiva "
               "del finançament autonòmic de cada any (FEDEA, quadre A.6). El 2021 s'hi afegeixen, "
               "estimades, les partides de la Seguretat Social que aquell fitxer no inclou",
               "pib_meur/poblacio": "Indicadors del mateix fitxer de criteris de l'IEF (INE)",
@@ -407,7 +408,7 @@ afegeix("ief2122", dict(
          "no és idèntic al de l'SCPT (amb les dades de 2014, el de les Balears hi surt 0,3 punts de PIB menys "
          "negatiu). El 2021 és un any de COVID (ERTO, fons extraordinaris). Aquí l'IVA i els impostos especials "
          "es reparteixen segons el consum dels residents; a l'article també hi ha el resultat amb el consum "
-         "territorial, allà on es paguen, turistes inclosos (Balears 2022: −7,8% del PIB).",
+         "territorial, allà on es paguen, turistes inclosos (Balears 2022: −7,5% del PIB).",
 ), pd.concat(recs, ignore_index=True))
 
 # --------------------------------------------------------------------------------------------

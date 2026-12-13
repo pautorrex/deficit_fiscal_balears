@@ -162,16 +162,19 @@ for y in (2021, 2022):
     # 1) cada partida es reparteix sencera: el que s'imputa a les 18 unitats = regionalitzat + resta
     dif = max(abs(c["total"] - sum(c[u] for u in IEF2122.ES)) for c in comp)
     check(f"IEF {y}: cada partida conserva el seu import en repartir-la", dif < 1e-6, f"max {dif:.2e}")
-    # 1b) bens publics purs (defensa, exteriors...): la part no localitzada per l'IEF, per poblacio
+    # 1b) bens publics purs (defensa, exteriors...): tot el programa per poblacio, com a l'SCPT
     bp = [c for c in comp if c["criteri"] and c["criteri"].startswith("Bé públic pur")]
-    files = {(f["full"], f["etiqueta"]): f for f in IEF2122.llegeix(IEF2122.DIR / f"{y}_bd_gastos.xlsx")}
     pob_es = sum(IEF2122.crit(IEF2122.criteris(IEF2122.DIR / f"{y}_bd_criterios.xlsx"),
                               "Población ambos sexos", "Población")[u] for u in IEF2122.ES)
-    resta = sum(files[(c["full"], c["etiqueta"])]["resta"] for c in bp)
-    ib_resta = sum(c["IB"] - files[(c["full"], c["etiqueta"])]["reg"]["IB"] for c in bp)
-    check(f"IEF {y}: béns públics purs, la part no localitzada repartida per població ({len(bp)} programes)",
-          len(bp) > 50 and abs(ib_resta / resta - res["IB"]["poblacio"] / pob_es) < 1e-9,
-          f"Balears {ib_resta / resta:.4%} de la part no localitzada; població {res['IB']['poblacio'] / pob_es:.4%}")
+    tot_bp = sum(c["total"] for c in bp)
+    ib_bp = sum(c["IB"] for c in bp)
+    check(f"IEF {y}: béns públics purs repartits sencers per població ({len(bp)} programes)",
+          len(bp) > 50 and abs(ib_bp / tot_bp - res["IB"]["poblacio"] / pob_es) < 1e-9,
+          f"Balears {ib_bp / tot_bp:.4%}; població {res['IB']['poblacio'] / pob_es:.4%}")
+    # 1c) ITP: la part dels no residents a les Balears es reparteix per poblacio
+    itp = [c for c in comp if c["tipus"] == "ingres" and c["etiqueta"].startswith("ITP")]
+    print(f"     {y}: ITP i AJD imputat a les Balears {sum(c['IB'] for c in itp):,.0f} M€ "
+          f"(recaptat {sum(c['total'] for c in itp) and IEF2122.ITP_REAL_2022['IB'] if y == 2022 else 803:,.0f} M€)")
     # 2) indicadors: l'IRPF i l'atur sumen el que diuen les fonts
     sepe = IEF2122.sepe(y)
     atur = sum(c["total"] for c in comp if c["criteri"] and c["criteri"].startswith("Despesa en prestacions del SEPE"))

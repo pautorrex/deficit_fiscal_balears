@@ -6,9 +6,13 @@ build_dataset.py n'importa calcula(any) per afegir la serie "ief2122".
 
 Metodologia (detall a METODOLOGIA.md, seccio 5.6). Se segueixen els criteris de l'SCPT (de la Fuente,
 Barberan i Uriel, 2014, quadres 8 i 9):
-  * Tot el que l'IEF ja regionalitza (columnes de cada comunitat) es mante tal com ve. En els bens
-    publics purs (programes que l'SCPT 2014 reparteix per poblacio: defensa, exteriors, alta direccio,
-    administracio general, recerca basica...), la part no regionalitzada es reparteix per poblacio.
+  * Tot el que l'IEF ja regionalitza (columnes de cada comunitat) es mante tal com ve, excepte en els
+    bens publics purs (programes que l'SCPT 2014 reparteix per poblacio: defensa, exteriors, alta
+    direccio, administracio general, recerca basica...), que es reparteixen sencers per poblacio, com
+    a l'SCPT.
+  * ITP i AJD: la part de les Balears que paguen compradors no residents a les Illes es reparteix per
+    poblacio, com l'SCPT fa amb les compres dels estrangers. El 2022 es fa servir la recaptacio real de
+    cada comunitat (FEDEA, quadre A.4), perque la fila de l'IEF porta la normativa en algunes.
   * La part no regionalitzada (columnes "varias comunidades", "servicios centrales", "extranjero" i
     "no regionalizado", o la fila sencera si nomes te total) es reparteix amb un indicador:
       - ingressos: hipotesis d'incidencia de l'SCPT (IRPF per residencia, IVA i especials pel consum dels
@@ -278,8 +282,16 @@ def irpf_liquidacio(any_, col=0):
 
 # Part de l'ITP i AJD recaptat a les Balears que paguen no residents a les Illes (prova de sensibilitat).
 # Els estrangers fan prop del 34 % de les compres d'habitatge a les Balears el 2022 (Registradores) i els
-# no residents, un 28 % (MITMA, 2n trimestre); en valor la proporcio es mes alta. Supòsit central: 30 %.
-ITP_NORES_IB = 0.30
+# no residents, un 28 % (MITMA, 2n trimestre); en valor la proporcio es mes alta (pagaven 3.894 EUR/m2 el
+# 1S22, Notariat). L'ITP i AJD tambe inclou hipoteques i altres transmissions, sobretot de residents.
+# Supòsit central: 25 % (proves: 15 % i 35 %).
+ITP_NORES_IB = 0.25
+
+# ITP i AJD de 2022, recaptacio real per comunitat (M EUR): de la Fuente, FEDEA EEE 2024/26, quadre A.4.b.
+# La fila "Valor real" de l'IEF de 2022 porta, en algunes comunitats (Balears, Catalunya, Valencia,
+# Andalusia, Canaries, Asturies), la recaptacio normativa; el 2021 coincideix amb la real (10.502 M EUR).
+ITP_REAL_2022 = {"CT": 2871, "GA": 354, "AN": 1977, "AS": 168, "CB": 175, "RI": 51, "MC": 280, "VC": 1770,
+                 "AR": 246, "CM": 380, "CN": 424, "EX": 132, "IB": 990, "MD": 1841, "CL": 373}
 
 
 def es_mrr(etiqueta):
@@ -291,9 +303,10 @@ def es_mrr(etiqueta):
 def calcula(any_, variant=()):
     """variant: proves de sensibilitat ("theta0", "atur_scpt14", "programes_pob", "irpf_ief", "sense_homog",
     "iva_territorial": IVA per l'indice de consum del sistema de financament, turistes inclosos, com la Generalitat;
-    "bens_publics_tot": els bens publics purs, sencers per poblacio, sense la part localitzada de l'IEF;
+    "bens_publics_ief": en els bens publics purs es mante la part que l'IEF localitza;
     "sense_mrr": sense la despesa del Mecanisme de Recuperacio i Resiliencia ni de REACT-UE;
-    "itp_nores": la part de l'ITP de les Balears que paguen no residents, per poblacio)."""
+    "itp_recaptacio": l'ITP es compta on es recapta, sense corregir el dels no residents;
+    "itp_ief": el 2022, l'ITP de la fila de l'IEF en lloc de la recaptacio real)."""
     global SCPT14
     if SCPT14 is None:
         SCPT14 = scpt2014()
@@ -303,6 +316,12 @@ def calcula(any_, variant=()):
     C = criteris(DIR / f"{pre}bd_criterios.xlsx")
     if any_ == 2021 and "sense_homog" not in variant:
         ING, GAS = homogeneitza_ss(ING, GAS)
+    if any_ == 2022 and "itp_ief" not in variant:
+        for f in ING + GAS:
+            if f["etiqueta"].startswith("ITP") and "real" in f["etiqueta"].lower():
+                f["reg"] = {u: float(ITP_REAL_2022.get(u, 0.0)) for u in f["reg"]}
+                f["resta"] = 0.0
+                f["total"] = sum(f["reg"].values())
     C22 = criteris(DIR / "2022_bd_criterios.xlsx")  # indicadors que el fitxer de 2021 no porta
 
     POB = crit(C, "Población ambos sexos", "Población")
@@ -386,10 +405,11 @@ def calcula(any_, variant=()):
                 v = imputa(f, IIEE, RC, "Impostos especials: consum dels residents")
             else:
                 v = imputa(f, qpob, RC, "Regionalitzat per l'IEF (tributs cedits)")
-                if "itp_nores" in variant and e.startswith("itp"):
+                if e.startswith("itp") and not ({"itp_recaptacio", "iva_territorial"} & set(variant)):
                     # Prova: la part de l'ITP i AJD de les Balears que paguen compradors no residents a les
                     # Illes es reparteix per poblacio, com l'SCPT fa amb les compres dels estrangers
-                    # (supòsit: ITP_NORES_IB; a la resta de comunitats no es corregeix).
+                    # (supòsit: ITP_NORES_IB; a la resta de comunitats no es corregeix). Amb el consum territorial
+                    # no s'aplica: aquell criteri compta els impostos allà on es paguen.
                     x = v["IB"] * ITP_NORES_IB
                     v = {u: v[u] - (x if u == "IB" else 0.0) + x * qpob.get(u, 0.0) for u in ES}
         elif f["full"].startswith("Otros ingresos"):
@@ -455,10 +475,9 @@ def calcula(any_, variant=()):
         elif f["codi"] in ("211N", "211O", "219N"):
             v = imputa(f, SCPT14["211N"], ES, "Distribució de les classes passives a l'SCPT 2014")
         elif es_bens_publics(f["codi"]) and not full.lower().startswith(("seguridad", "mutuas", "fondos", "inv")):
-            # Bens publics purs: la part que l'IEF localitza (on hi ha les bases, els centres o les seus)
-            # es mante; la resta es reparteix per la poblacio de l'any. Variant "bens_publics_tot": tot
-            # el programa per poblacio, com fa l'SCPT.
-            if "bens_publics_tot" in variant:
+            # Bens publics purs: tot el programa per la poblacio de l'any, com fa l'SCPT. Variant
+            # "bens_publics_ief": es mante la part que l'IEF localitza (bases, centres, seus).
+            if "bens_publics_ief" not in variant:
                 g = dict(f, reg={u: 0.0 for u in ES}, resta=sum(f["reg"].values()) + f["resta"])
                 v = imputa(g, POB, ES, "Bé públic pur: tot el programa per població (SCPT)")
                 f["criteri"] = g["criteri"]

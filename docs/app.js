@@ -725,7 +725,7 @@ function renderAdv() {
 }
 
 async function init() {
-  const res = await fetch("data/saldos.json?v=2");
+  const res = await fetch("data/saldos.json?v=4");
   const raw = await res.json();
   DB = { series: raw.series, territoris: raw.territoris, files: raw.files.map((r) => Object.fromEntries(raw.columnes.map((c, i) => [c, r[i]]))) };
   IDX = new Map(DB.files.map((r) => [`${r.serie}|${r.any}|${r.territori}`, r]));
