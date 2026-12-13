@@ -255,27 +255,30 @@ NOM_FEDEA = {"Cataluña": "CT", "Galicia": "GA", "Andalucía": "AN", "Asturias":
              "Canarias": "CN", "Extremadura": "EX", "Baleares": "IB", "Madrid": "MD", "Cast. y León": "CL"}
 
 
-def irpf_liquidacio(any_):
+def irpf_liquidacio(any_, col=0):
     """Quadre A.6 de de la Fuente (FEDEA, EEE 2023/25 i 2024/26), font: liquidacio del sistema de
-    financament de l'any (Ministeri d'Hisenda): IRPF sense capacitat normativa, M€."""
+    financament de l'any (Ministeri d'Hisenda), M€ sense capacitat normativa.
+    col: 0 IRPF, 1 IVA, 2 impostos especials (sense electricitat)."""
     from common import pdf_text
     L = pdf_text(RAW / "fedea" / IRPF_FEDEA[any_])
     i = next(n for n, l in enumerate(L) if "Cuadro A.6:" in l and str(any_) in l)
     out = {}
+    num = r"([\d.]+)\s+" * (col + 1)
     for l in L[i:i + 30]:
         for nom, codi in NOM_FEDEA.items():
-            m = re.match(r"\s*" + re.escape(nom) + r"\s+([\d.]+)\s", l)
+            m = re.match(r"\s*" + re.escape(nom) + r"\s+" + num, l)
             if m:
-                out[codi] = float(m.group(1).replace(".", ""))
-        m = re.match(rf"\s*Total {any_}\s+([\d.]+)\s", l)
+                out[codi] = float(m.group(col + 1).replace(".", ""))
+        m = re.match(rf"\s*Total {any_}\s+" + num, l)
         if m:
-            tot = float(m.group(1).replace(".", ""))
-    assert len(out) == 15 and abs(sum(out.values()) - tot) <= 8, (any_, out)
+            tot = float(m.group(col + 1).replace(".", ""))
+    assert len(out) == 15 and abs(sum(out.values()) - tot) <= 8, (any_, col, out)
     return out
 
 
 def calcula(any_, variant=()):
     """variant: proves de sensibilitat ("theta0", "atur_scpt14", "programes_pob", "irpf_ief", "sense_homog",
+    "iva_territorial": IVA per l'indice de consum del sistema de financament, turistes inclosos, com la Generalitat;
     "bens_publics_tot": els bens publics purs, sencers per poblacio, sense la part localitzada de l'IEF)."""
     global SCPT14
     if SCPT14 is None:
@@ -330,6 +333,13 @@ def calcula(any_, variant=()):
         resta = [x for x in RC if x not in ("CN", "CEML")]
         k_ie[u] = (e14[u] / POB[u]) / (sum(e14[x] for x in resta) / sum(POB[x] for x in resta))
     IIEE = consum(k_ie)
+    if "iva_territorial" in variant:
+        # Com la Generalitat: els indicadors de l'INE per a la cessio de l'IVA i dels especials del
+        # sistema de financament (consum fet al territori, turistes inclosos), via la liquidacio de l'any.
+        IVA = quotes(irpf_liquidacio(any_, 1), RC)
+        ie = quotes(irpf_liquidacio(any_, 2), RC)
+        IIEE = {u: ie.get(u, 0.0) * (1 - IIEE["CEML"]) for u in RC}
+        IIEE["CEML"] = consum(k_ie)["CEML"]
     CONSRC = consum({})
     SOC = {u: (CONSRC[u] + quotes(EEB, RC)[u] + quotes(RA, RC)[u]) / 3 for u in RC}
     # Cotitzacions socials regionalitzades (Seguretat Social): indicador per a les quotes del SEPE i FOGASA

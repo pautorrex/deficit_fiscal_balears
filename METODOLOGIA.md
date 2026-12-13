@@ -399,8 +399,11 @@ Comprovat en una revisió posterior: per repartir l'IRPF segons la residència d
 | IRPF amb la fila pressupostària de l'IEF, en lloc de la liquidació | −2,90 | −6,43 |
 | 2021 sense homogeneïtzar la Seguretat Social | −1,31 | — |
 | Béns públics purs sencers per població, també la part que l'IEF localitza (SCPT estricte) | −1,97 | −6,18 |
+| IVA i especials amb l'indicador de consum del sistema de finançament (turistes inclosos), com la Generalitat | −4,07 | −7,76 |
 
-L'única hipòtesi que pesa és la de l'atur. Per això es fa servir la despesa real de l'any. La quota de les Balears en la despesa d'atur va ser del 4,94 % el 2021 (ERTO en un any de turisme molt baix), del 3,56 % el 2022 i del 2,64 % el 2014.
+**IVA dels turistes.** L'SCPT atribueix l'IVA i els especials al consum dels residents i reparteix per població el que paguen els turistes estrangers. La Generalitat fa servir, en els dos enfocaments, l'indicador de consum de l'INE amb què el sistema de finançament cedeix l'IVA, que és el consum fet al territori, turistes inclosos. Amb aquest criteri (quadre A.6 de FEDEA, liquidació de l'any), les Balears hi aporten el 3,7 % de l'IVA del 2022 en lloc del 3,1 %. El 2021 l'indicador dona el 4,0 %, més que el 2022 malgrat la caiguda del turisme, perquè no és del tot contemporani. No és el criteri de càrrega-benefici, però és la diferència de mètode que més pesa per a les Balears.
+
+L'única hipòtesi de càrrega-benefici que pesa és la de l'atur. Per això es fa servir la despesa real de l'any. La quota de les Balears en la despesa d'atur va ser del 4,94 % el 2021 (ERTO en un any de turisme molt baix), del 3,56 % el 2022 i del 2,64 % el 2014.
 
 **Validacions** (`scripts/validate.py`):
 1. Cada partida conserva el seu import en repartir-la.
