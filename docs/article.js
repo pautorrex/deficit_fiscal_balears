@@ -9,7 +9,8 @@
   var UNITATS = [["pct_pib", "% del PIB"], ["eur_hab", "Euros per habitant"], ["meur", "Milions d'euros"]];
   var NS = "http://www.w3.org/2000/svg";
   var DB, NOM, TERR, ALT = {};
-  var E = { m: "pct_pib", h: "CT" }, R = { m: "pct_pib", y: 2022 };
+  var E = { m: "pct_pib", h: "CT" }, R = { m: "pct_pib", y: 2022, c: "min" };
+  var CRITERIS = [["min", "Ministeri d'Hisenda"], ["flux", "Flux monetari per a l'IVA (Generalitat de Catalunya)"]];
 
   // ---------------------------------------------------------------- format
   var dec = function (x, d) {
@@ -36,8 +37,9 @@
   var val = function (t, y, m) { var r = fila(t, y); return r ? r["n_pob_" + m] : null; };
   // variant amb l'IVA dels turistes imputat on es gasta (criteri de la Generalitat), nomes 2021-2022
   var alt = function (t, y, m) { return ALT[y] && ALT[y][t] ? ALT[y][t][m] : null; };
-  function ordenats(y, m) {
-    return TERR.map(function (t) { return { t: t, v: val(t, y, m) }; })
+  function ordenats(y, m, fn) {
+    fn = fn || val;
+    return TERR.map(function (t) { return { t: t, v: fn(t, y, m) }; })
       .filter(function (d) { return d.v != null; }).sort(function (a, b) { return a.v - b.v; });
   }
   var oficial = function (y) { return y <= 2014; };
@@ -181,7 +183,7 @@
         el("rect", { x: x(p.x) - 2.5, y: Y(p.y) - 2.5, width: 5, height: 5, fill: "#fff", stroke: IB_COL, "stroke-width": 1.25 }, gH);
       });
       var ua = ptsAlt[1];
-      ets.push({ y: Y(ua.y), x: x(ua.x), t: ["Criteri Generalitat", "de Catalunya " + fmt(ua.y, m)], col: IB_COL, ib: false, alt: true });
+      ets.push({ y: Y(ua.y), x: x(ua.x), t: ["IVA amb criteri de", "flux monetari " + fmt(ua.y, m)], col: IB_COL, ib: false, alt: true });
     }
     // etiquetes finals (separades si es toquen)
     if (!estret) {
@@ -204,7 +206,7 @@
       var o = ordenats(y, "pct_pib"), p = o.findIndex(function (d) { return d.t === "IB"; }) + 1;
       tip(cont, ev, "<b>" + y + "</b> · " + (oficial(y) ? "xifres d'Hisenda" : "estimació pròpia") +
         "<br><span style='color:" + IB_COL + "'>Illes Balears: " + fmt(val("IB", y, m), m) + "</span>" +
-        (alt("IB", y, m) != null ? "<br><span style='color:" + IB_COL + "'>Criteri de la Generalitat de Catalunya: " + fmt(alt("IB", y, m), m) + "</span>" : "") +
+        (alt("IB", y, m) != null ? "<br><span style='color:" + IB_COL + "'>IVA amb criteri de flux monetari: " + fmt(alt("IB", y, m), m) + "</span>" : "") +
         (E.h ? "<br>" + NOM[E.h] + ": " + fmt(val(E.h, y, m), m) : "") +
         "<br><span style='color:#6b6b6b'>Les Balears, " + (ORD[p - 1] || p + "a") + " més deficitària de " + o.length + "</span>");
     });
@@ -218,14 +220,22 @@
       return "<tr" + (cls ? " class='" + cls + "'" : "") + "><td>" + nom + "</td>" +
         [2021, 2022].map(function (y) { return "<td class='num'>" + fmt(fn("IB", y, m), m) + "</td>"; }).join("") + "</tr>";
     };
-    tb.innerHTML = f("Criteri d'Hisenda", val) + f("Criteri de la Generalitat de Catalunya", alt, "alt");
+    tb.innerHTML = f("Ministeri d'Hisenda", val) + f("Flux monetari (Generalitat de Catalunya)", alt, "alt");
   }
 
   // ---------------------------------------------------------------- 2. rànquing
   function ranquing() {
     var cont = document.getElementById("rank");
     cont.querySelectorAll(".rank-row,.rank-eix").forEach(function (n) { n.remove(); });
-    var y = R.y, m = R.m, d = ordenats(y, m);
+    var flux = R.c === "flux";
+    if (flux && !ALT[R.y]) R.y = 2022;
+    document.querySelectorAll("#ctl-any .chip").forEach(function (b) {
+      var off = flux && !ALT[b.dataset.id];
+      b.disabled = off; b.title = off ? "Amb aquest criteri només hi ha dades del 2021 i el 2022" : "";
+      b.setAttribute("aria-pressed", b.dataset.id === String(R.y));
+    });
+    var fv = flux ? alt : val, fr = flux ? function (t, y) { return ALT[y][t]; } : fila;
+    var y = R.y, m = R.m, d = ordenats(y, m, fv);
     var lo = Math.min(0, d[0].v), hi = Math.max(0, d[d.length - 1].v);
     var tk = ticks(lo, hi, 4); lo = Math.min(lo, tk[0]); hi = Math.max(hi, tk[tk.length - 1]);
     var estret = cont.clientWidth < 560, padE = estret ? 46 : 64, padD = estret ? 46 : 64;
@@ -245,7 +255,8 @@
       pista.append(z, ple, vl); row.append(nom, pista);
       row.addEventListener("mousemove", function (ev) {
         tip(cont, ev, "<b>" + NOM[r.t] + "</b>, " + y + " · " + (i + 1) + "a de " + d.length + "<br>" +
-          fmt(val(r.t, y, "pct_pib"), "pct_pib") + " del PIB · " + fmt(val(r.t, y, "eur_hab"), "eur_hab") + " per habitant · " + fmt(val(r.t, y, "meur"), "meur"));
+          fmt(fv(r.t, y, "pct_pib"), "pct_pib") + " del PIB · " + fmt(fv(r.t, y, "eur_hab"), "eur_hab") + " per habitant · " + fmt(fv(r.t, y, "meur"), "meur") +
+          (flux ? "<br><span style='color:#6b6b6b'>Criteri del Ministeri: " + fmt(val(r.t, y, m), m) + "</span>" : ""));
       });
       row.addEventListener("mouseleave", function () { amaga(cont); });
       cont.appendChild(row);
@@ -255,22 +266,27 @@
     cont.appendChild(eix);
     var p = d.findIndex(function (r) { return r.t === "IB"; }) + 1;
     document.getElementById("rank-any").textContent = y;
-    document.getElementById("rank-sub").textContent = "De més deficitària a més excedentària. Les Balears són la " + (ORD[p - 1] || p + "a") +
-      " de " + d.length + ". Zero és la mitjana.";
+    document.getElementById("rank-sub").textContent = (flux
+      ? "Amb l'IVA i els impostos especials comptats allà on es paguen, turistes inclosos (criteri del flux monetari, com la Generalitat de Catalunya). La resta, amb el criteri del Ministeri. "
+      : "Criteri del Ministeri d'Hisenda: cada impost, per a qui en suporta el cost. ") +
+      "De més deficitària a més excedentària. Les Balears són la " + (ORD[p - 1] || p + "a") + " de " + d.length + ". Zero és la mitjana.";
     document.getElementById("rank-font").textContent = oficial(y)
       ? "Font: Ministeri d'Hisenda (Sistema de Cuentas Públicas Territorializadas), recalculat sense Navarra ni el País Basc."
-      : "Font: estimació pròpia amb dades de l'Institut d'Estudis Fiscals, el SEPE, l'INE i FEDEA.";
-    taula(y);
+      : "Font: estimació pròpia amb dades de l'Institut d'Estudis Fiscals, el SEPE, l'INE i FEDEA" +
+        (flux ? " (IVA i especials: liquidació del sistema de finançament, quadre A.6)." : ".");
+    taula(y, fr);
   }
-  function taula(y) {
+  function taula(y, fr) {
+    fr = fr || fila;
     var t = document.getElementById("taula");
     t.querySelector("thead").innerHTML = "<tr><th>Comunitat</th><th class='num'>Ingressos (M€)</th><th class='num'>Despeses (M€)</th>" +
       "<th class='num'>Saldo (M€)</th><th class='num'>% del PIB</th><th class='num'>€ per habitant</th></tr>";
     var tb = t.querySelector("tbody"); tb.innerHTML = "";
-    ordenats(y, "pct_pib").forEach(function (r) {
-      var f = fila(r.t, y), tr = document.createElement("tr");
-      [NOM[r.t], miles(f.ingressos_meur), miles(f.despeses_meur), fmt(f.n_pob_meur, "meur", false).replace(" M€", ""),
-        fmt(f.n_pob_pct_pib, "pct_pib"), fmt(f.n_pob_eur_hab, "eur_hab").replace(" €", "")].forEach(function (v, i) {
+    ordenats(y, "pct_pib", function (t, yy) { var g = fr(t, yy); return g ? (g.n_pob_pct_pib != null ? g.n_pob_pct_pib : g.pct_pib) : null; }).forEach(function (r) {
+      var g = fr(r.t, y), tr = document.createElement("tr");
+      var sal = g.n_pob_meur != null ? [g.n_pob_meur, g.n_pob_pct_pib, g.n_pob_eur_hab] : [g.meur, g.pct_pib, g.eur_hab];
+      [NOM[r.t], miles(g.ingressos_meur), miles(g.despeses_meur), fmt(sal[0], "meur", false).replace(" M€", ""),
+        fmt(sal[1], "pct_pib"), fmt(sal[2], "eur_hab").replace(" €", "")].forEach(function (v, i) {
         var td = document.createElement("td"); td.textContent = v; if (i) td.className = "num";
         if (r.t === "IB") td.style.fontWeight = "600";
         tr.appendChild(td);
@@ -296,6 +312,7 @@
     omple();
     chips("ctl-mesura-e", UNITATS, E.m, function (v) { E.m = v; evolucio(); taulaIva(); });
     chips("ctl-ressalta", RESSALTA.map(function (t) { return [t, NOM[t], INK]; }).concat([["", "Cap"]]), E.h, function (v) { E.h = v; evolucio(); });
+    chips("ctl-criteri", CRITERIS, R.c, function (v) { R.c = v; ranquing(); });
     chips("ctl-any", ANYS.slice().reverse().map(function (y) { return [y, String(y)]; }), R.y, function (v) { R.y = +v; ranquing(); });
     chips("ctl-mesura-r", UNITATS, R.m, function (v) { R.m = v; ranquing(); });
     evolucio(); ranquing(); taulaIva();

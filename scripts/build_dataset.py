@@ -532,7 +532,9 @@ for y in (2021, 2022):
     df = pd.DataFrame([dict(territori=c, any=y, **v) for c, v in res.items()])
     df["saldo_meur"] = df["despeses_meur"] - df["ingressos_meur"]
     df = completa(df, IEF2122.RC).set_index("territori")
-    var[y] = {t: {u: round(float(df.loc[t, f"n_pob_{u}"]), 4) for u in ("meur", "pct_pib", "eur_hab")}
+    var[y] = {t: dict({u: round(float(df.loc[t, f"n_pob_{u}"]), 4) for u in ("meur", "pct_pib", "eur_hab")},
+                      ingressos_meur=round(float(df.loc[t, "ingressos_meur"]), 4),
+                      despeses_meur=round(float(df.loc[t, "despeses_meur"]), 4))
               for t in df.index}
 json.dump({"descripcio": "Saldo neutralitzat per població amb l'IVA i els especials imputats amb l'indicador "
                          "de consum del sistema de finançament (turistes inclosos), com la Generalitat",

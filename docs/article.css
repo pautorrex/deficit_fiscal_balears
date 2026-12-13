@@ -139,3 +139,4 @@
   .llegenda-evol span{display:inline-flex;align-items:center;gap:.4rem;}
   .costat-taula td{white-space:normal;}
   .costat-taula td.num,.costat-taula th.num{white-space:nowrap;padding-left:.5rem;}
+  .chip:disabled{opacity:.3;cursor:not-allowed;}
