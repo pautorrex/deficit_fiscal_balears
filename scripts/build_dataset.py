@@ -523,4 +523,19 @@ json.dump(out, open(ROOT / "docs" / "data" / "saldos.json", "w", encoding="utf-8
 import shutil  # noqa: E402
 shutil.copy(PROCESSED / "saldos_fiscals.csv", ROOT / "docs" / "data" / "saldos_fiscals.csv")
 shutil.copy(PROCESSED / "series.json", ROOT / "docs" / "data" / "series.json")
+
+# Variant per a l'article: IVA i especials amb l'indicador de consum del sistema de financament
+# (consum fet al territori, turistes inclosos), com la balança de la Generalitat. Nomes 2021-2022.
+var = {}
+for y in (2021, 2022):
+    res, _, _ = IEF2122.calcula(y, ("iva_territorial",))
+    df = pd.DataFrame([dict(territori=c, any=y, **v) for c, v in res.items()])
+    df["saldo_meur"] = df["despeses_meur"] - df["ingressos_meur"]
+    df = completa(df, IEF2122.RC).set_index("territori")
+    var[y] = {t: {u: round(float(df.loc[t, f"n_pob_{u}"]), 4) for u in ("meur", "pct_pib", "eur_hab")}
+              for t in df.index}
+json.dump({"descripcio": "Saldo neutralitzat per població amb l'IVA i els especials imputats amb l'indicador "
+                         "de consum del sistema de finançament (turistes inclosos), com la Generalitat",
+           "anys": var}, open(ROOT / "docs" / "data" / "variant_iva_turistes.json", "w", encoding="utf-8"),
+          ensure_ascii=False, separators=(",", ":"))
 print(f"{len(tot)} files, {tot.serie.nunique()} series -> {PROCESSED / 'saldos_fiscals.csv'}")

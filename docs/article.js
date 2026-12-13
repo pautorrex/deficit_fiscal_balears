@@ -8,7 +8,7 @@
   var RESSALTA = ["MD", "CT", "VC", "AN", "CN"];
   var UNITATS = [["pct_pib", "% del PIB"], ["eur_hab", "Euros per habitant"], ["meur", "Milions d'euros"]];
   var NS = "http://www.w3.org/2000/svg";
-  var DB, NOM, TERR;
+  var DB, NOM, TERR, ALT = {};
   var E = { m: "pct_pib", h: "CT" }, R = { m: "pct_pib", y: 2022 };
 
   // ---------------------------------------------------------------- format
@@ -34,6 +34,8 @@
   // ---------------------------------------------------------------- dades
   var fila = function (t, y) { return DB.get(t + "|" + y); };
   var val = function (t, y, m) { var r = fila(t, y); return r ? r["n_pob_" + m] : null; };
+  // variant amb l'IVA dels turistes imputat on es gasta (criteri de la Generalitat), nomes 2021-2022
+  var alt = function (t, y, m) { return ALT[y] && ALT[y][t] ? ALT[y][t][m] : null; };
   function ordenats(y, m) {
     return TERR.map(function (t) { return { t: t, v: val(t, y, m) }; })
       .filter(function (d) { return d.v != null; }).sort(function (a, b) { return a.v - b.v; });
@@ -109,6 +111,8 @@
     });
     var tots = [0];
     series.forEach(function (s) { s.pts.forEach(function (p) { tots.push(p.y); }); });
+    var ptsAlt = [2021, 2022].map(function (y) { return { x: y, y: alt("IB", y, m) }; }).filter(function (p) { return p.y != null; });
+    ptsAlt.forEach(function (p) { tots.push(p.y); });
     var lo = Math.min.apply(null, tots), hi = Math.max.apply(null, tots);
     var tk = ticks(lo, hi, estret ? 4 : 6); lo = Math.min(lo, tk[0]); hi = Math.max(hi, tk[tk.length - 1]);
     // eix trencat: 2011-2014 | 2015-2020 | 2021-2022
@@ -170,12 +174,22 @@
         h.addEventListener("click", function () { if (s.t !== "IB") { E.h = s.t; marca("ctl-ressalta", s.t); evolucio(); } });
       });
     });
+    // variant de l'IVA dels turistes: les Balears, linia discontinua
+    if (ptsAlt.length === 2) {
+      el("path", { d: path(ptsAlt), fill: "none", stroke: IB_COL, "stroke-width": 2, "stroke-dasharray": "5 4" }, gH);
+      ptsAlt.forEach(function (p) {
+        el("circle", { cx: x(p.x), cy: Y(p.y), r: 3, fill: "#fff", stroke: IB_COL, "stroke-width": 1.5 }, gH);
+      });
+      var ua = ptsAlt[1];
+      ets.push({ y: Y(ua.y), x: x(ua.x), t: "amb l'IVA dels turistes " + fmt(ua.y, m), col: IB_COL, ib: false, alt: true });
+    }
     // etiquetes finals (separades si es toquen)
     if (!estret) {
       ets.sort(function (a, b) { return a.y - b.y; });
       for (var i = 1; i < ets.length; i++) if (ets[i].y - ets[i - 1].y < 15) ets[i].y = ets[i - 1].y + 15;
       ets.forEach(function (e) {
-        el("text", { x: e.x + 10, y: e.y + 4, "font-size": 12, "font-weight": e.ib ? 700 : 600, fill: e.ib ? IB_COL : INK }, svg).textContent = e.t;
+        el("text", { x: e.x + 10, y: e.y + 4, "font-size": e.alt ? 11 : 12, "font-weight": e.ib ? 700 : e.alt ? 400 : 600,
+          fill: e.ib || e.alt ? IB_COL : INK }, svg).textContent = e.t;
       });
     }
     // tooltip per any (fons)
@@ -187,10 +201,21 @@
       var o = ordenats(y, "pct_pib"), p = o.findIndex(function (d) { return d.t === "IB"; }) + 1;
       tip(cont, ev, "<b>" + y + "</b> · " + (oficial(y) ? "xifres d'Hisenda" : "estimació pròpia") +
         "<br><span style='color:" + IB_COL + "'>Illes Balears: " + fmt(val("IB", y, m), m) + "</span>" +
+        (alt("IB", y, m) != null ? "<br><span style='color:" + IB_COL + "'>Amb l'IVA dels turistes: " + fmt(alt("IB", y, m), m) + "</span>" : "") +
         (E.h ? "<br>" + NOM[E.h] + ": " + fmt(val(E.h, y, m), m) : "") +
         "<br><span style='color:#6b6b6b'>Les Balears, " + (ORD[p - 1] || p + "a") + " més deficitària de " + o.length + "</span>");
     });
     fons.addEventListener("mouseleave", function () { amaga(cont); });
+  }
+
+  function taulaIva() {
+    var m = E.m, tb = document.querySelector("#taula-iva tbody");
+    if (!tb) return;
+    var f = function (nom, fn, cls) {
+      return "<tr" + (cls ? " class='" + cls + "'" : "") + "><td>" + nom + "</td>" +
+        [2021, 2022].map(function (y) { return "<td class='num'>" + fmt(fn("IB", y, m), m) + "</td>"; }).join("") + "</tr>";
+    };
+    tb.innerHTML = f("Criteri d'Hisenda", val) + f("Criteri de la Generalitat", alt, "alt");
   }
 
   // ---------------------------------------------------------------- 2. rànquing
@@ -253,8 +278,11 @@
 
   // ---------------------------------------------------------------- càrrega
   var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  Promise.all([fetch("data/saldos.json").then(function (r) { return r.json(); }), fonts]).then(function (res) {
+  Promise.all([fetch("data/saldos.json").then(function (r) { return r.json(); }), fonts,
+    fetch("data/variant_iva_turistes.json").then(function (r) { return r.json(); }).catch(function () { return { anys: {} }; })
+  ]).then(function (res) {
     var raw = res[0];
+    ALT = res[2].anys || {};
     NOM = raw.territoris;
     DB = new Map();
     raw.files.forEach(function (a) {
@@ -263,11 +291,11 @@
     });
     TERR = Array.from(new Set(Array.from(DB.values()).map(function (o) { return o.territori; })));
     omple();
-    chips("ctl-mesura-e", UNITATS, E.m, function (v) { E.m = v; evolucio(); });
+    chips("ctl-mesura-e", UNITATS, E.m, function (v) { E.m = v; evolucio(); taulaIva(); });
     chips("ctl-ressalta", RESSALTA.map(function (t) { return [t, NOM[t], INK]; }).concat([["", "Cap"]]), E.h, function (v) { E.h = v; evolucio(); });
     chips("ctl-any", ANYS.slice().reverse().map(function (y) { return [y, String(y)]; }), R.y, function (v) { R.y = +v; ranquing(); });
     chips("ctl-mesura-r", UNITATS, R.m, function (v) { R.m = v; ranquing(); });
-    evolucio(); ranquing();
+    evolucio(); ranquing(); taulaIva();
     var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(function () { evolucio(); ranquing(); }, 120); });
   }).catch(function (e) {
     document.getElementById("evol").textContent = "No s'han pogut carregar les dades.";

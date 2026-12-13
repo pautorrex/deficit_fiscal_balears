@@ -121,3 +121,17 @@
   #rank{position:relative;}
   .rank-row .zero{position:absolute;top:0;bottom:0;width:1px;background:#888;}
   @media(max-width:640px){.rank-row,.rank-eix{grid-template-columns:104px 1fr;} .rank-eix{margin-left:calc(104px + .6rem);}}
+
+  /* Figura amb panell lateral */
+  figure.amb-costat{max-width:calc(1060px + 2.5rem);display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:2.25rem;align-items:start;}
+  .costat{font-family:var(--sans);font-size:.86rem;line-height:1.5;color:#333;border-top:3px solid var(--ink);padding-top:.7rem;margin-top:.2rem;}
+  .costat-kicker{font-weight:700;color:#b3261e;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;margin:0 0 .25rem;}
+  .costat h3{font-family:var(--serif);font-weight:600;font-size:1.22rem;line-height:1.2;color:var(--ink);margin:0 0 .6rem;}
+  .costat p{margin:0 0 .7rem;}
+  .costat-taula{width:100%;border-collapse:collapse;margin:.2rem 0 .5rem;font-size:.82rem;font-variant-numeric:tabular-nums;}
+  .costat-taula th,.costat-taula td{padding:.3rem .2rem;border-bottom:1px solid #e2e2e2;text-align:left;font-weight:400;}
+  .costat-taula th{color:var(--muted);font-size:.74rem;}
+  .costat-taula .num{text-align:right;}
+  .costat-taula tr.alt td{color:#b3261e;font-weight:600;}
+  .costat-llegenda{color:var(--muted);font-size:.78rem;display:flex;align-items:center;gap:.4rem;}
+  @media(max-width:980px){figure.amb-costat{grid-template-columns:1fr;max-width:calc(740px + 2.5rem);gap:1.25rem;} .costat{max-width:560px;}}
