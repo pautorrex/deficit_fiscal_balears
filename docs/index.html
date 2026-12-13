@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="article.css?v=12"/>
+<link rel="stylesheet" href="article.css?v=13"/>
 </head>
 <body>
 
@@ -49,14 +49,13 @@
 
   <figure class="ample amb-costat" aria-labelledby="titol-evol">
    <div class="fig-cos">
-    <p class="fig-titol" id="titol-evol">Saldo fiscal de les comunitats, 2011-2022</p>
-    <p class="fig-sub">Les Balears, en vermell; la resta de comunitats de règim comú, en gris. Zero és la mitjana. Toca una línia o tria una comunitat per ressaltar-la.</p>
+    <p class="fig-titol" id="titol-evol">El saldo fiscal de les Balears amb els dos criteris, 2011-2022</p>
+    <p class="fig-sub">El que els residents de les Illes aporten a l'Administració central menys el que en reben, un cop repartit per població el dèficit de l'Estat. Zero és la mitjana. L'ombra és la diferència entre els dos criteris: on es compten l'IVA, els impostos especials i l'ITP.</p>
     <div class="controls" id="ctl-mesura-e" role="group" aria-label="Unitat"><span class="lbl">Unitat</span></div>
-    <div class="controls" id="ctl-ressalta" role="group" aria-label="Ressalta una comunitat"><span class="lbl">Compara</span></div>
-    <p class="llegenda-evol"><span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#b3261e" stroke-width="2.75"/></svg> Consum dels residents</span><span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#b3261e" stroke-width="1.5" stroke-dasharray="3 3"/></svg> Consum territorial</span></p>
-    <div class="grafic" id="evol"><div class="tip" role="status"></div></div>
-    <p class="chart-foot">Punts plens: xifres d'Hisenda. Punts buits, sobre fons gris: estimació pròpia. Quadrats: consum territorial (estimació pròpia tots els anys). Del 2015 al 2020 no hi ha dades. Ceuta i Melilla no es dibuixen perquè el seu saldo, entre el 22% i el 34% del PIB, aixafaria l'escala.</p>
-    <p class="fig-font">Font: 2011-2014, Ministeri d'Hisenda (Sistema de Cuentas Públicas Territorializadas), recalculat sense Navarra ni el País Basc. 2021-2022, estimació pròpia amb dades de l'Institut d'Estudis Fiscals, el SEPE, l'INE i FEDEA.</p>
+    <p class="llegenda-evol"><span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#b3261e" stroke-width="2.75"/></svg> Consum dels residents</span><span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#b3261e" stroke-width="2" stroke-dasharray="5 4"/></svg> Consum territorial</span></p>
+    <div class="grafic" id="evol-ib"><div class="tip" role="status"></div></div>
+    <p class="chart-foot">Punts plens: xifres d'Hisenda. Punts buits, sobre fons gris, i quadrats: estimació pròpia. Hisenda només va calcular el consum dels residents; el consum territorial és una estimació pròpia tots els anys. Del 2015 al 2020 no hi ha dades.</p>
+    <p class="fig-font">Font: 2011-2014, Ministeri d'Hisenda (Sistema de Cuentas Públicas Territorializadas), recalculat sense Navarra ni el País Basc; consum territorial amb la liquidació del sistema de finançament i la recaptació real de l'ITP. 2021-2022, estimació pròpia amb dades de l'Institut d'Estudis Fiscals, el SEPE, l'INE i FEDEA.</p>
    </div>
    <aside class="costat" aria-labelledby="titol-iva">
     <p class="costat-kicker">Dos criteris</p>
@@ -68,8 +67,7 @@
       <thead><tr><th></th><th class="num">2011</th><th class="num">2014</th><th class="num">2021</th><th class="num">2022</th></tr></thead>
       <tbody></tbody>
     </table>
-    <p class="costat-llegenda"><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#b3261e" stroke-width="1.5" stroke-dasharray="3 3"/></svg> Línia discontínua del gràfic.</p>
-    <p>Els dos responen preguntes diferents. El del consum dels residents mesura quant aporten a l'Estat les persones que viuen a les Illes. El del consum territorial mesura quants impostos es paguen a les Illes, els pagui qui els pagui. El rànquing de més avall es pot veure amb tots dos.</p>
+    <p>Els dos responen preguntes diferents. El del consum dels residents mesura quant aporten a l'Estat les persones que viuen a les Illes. El del consum territorial mesura quants impostos es paguen a les Illes, els pagui qui els pagui. Els gràfics i el rànquing de més avall es poden veure amb tots dos.</p>
    </aside>
   </figure>
 
@@ -81,6 +79,25 @@
     <p class="text">Per què Madrid surt tan deficitària? Sobretot per la renda. El seu PIB per habitant és un 39% superior a la mitjana, i els seus residents paguen un 37% més d'impostos i cotitzacions per habitant (un 39% amb el consum territorial): l'IRPF és progressiu i a Madrid hi ha més sous alts. En canvi, la despesa de l'Estat per habitant que hi arriba és la mitjana: pensions, atur, finançament de la sanitat i l'educació… Ser la capital no la beneficia en aquest càlcul. La despesa dels ministeris s'atribueix a tots els que se'n beneficien, no a la ciutat on hi ha les oficines. I l'impost de societats de les empreses amb seu a Madrid s'atribueix segons on consumeixen els seus clients i on treballen els seus empleats, no segons on tenen la seu.</p>
     <p class="text">Les Balears es troben en una situació semblant, però més moderada pel costat de la renda: un PIB per habitant un 11% superior a la mitjana. La diferència és que reben un 6% menys de despesa per habitant que la mitjana, quan Madrid rep la mitjana i Catalunya un 2% més.</p>
   </section>
+
+  <figure class="ample doble" aria-labelledby="titol-panells">
+    <p class="fig-titol" id="titol-panells">Saldo fiscal de les comunitats amb cada criteri, 2011-2022</p>
+    <p class="fig-sub">Les Balears, en vermell; la resta de comunitats de règim comú, en gris. Els dos gràfics tenen la mateixa escala. Zero és la mitjana. Toca una línia o tria una comunitat per comparar-la.</p>
+    <div class="controls" id="ctl-mesura-p" role="group" aria-label="Unitat"><span class="lbl">Unitat</span></div>
+    <div class="controls" id="ctl-ressalta" role="group" aria-label="Compara amb una comunitat"><span class="lbl">Compara</span></div>
+    <div class="panells">
+      <div class="panell">
+        <p class="sub-grafic">Consum dels residents <span class="crit">criteri d'Hisenda</span></p>
+        <div class="grafic" id="evol-res"><div class="tip" role="status"></div></div>
+      </div>
+      <div class="panell">
+        <p class="sub-grafic">Consum territorial <span class="crit">estimació pròpia tots els anys</span></p>
+        <div class="grafic" id="evol-ter"><div class="tip" role="status"></div></div>
+      </div>
+    </div>
+    <p class="chart-foot">Punts plens: xifres d'Hisenda. Punts buits: estimació pròpia. Del 2015 al 2020 no hi ha dades. Ceuta i Melilla no es dibuixen perquè el seu saldo, entre el 22% i el 34% del PIB, aixafaria l'escala.</p>
+    <p class="fig-font">Font: la mateixa del gràfic anterior.</p>
+  </figure>
 
   <figure class="ample" aria-labelledby="titol-rank">
     <p class="fig-titol" id="titol-rank">Saldo fiscal per comunitats, <span id="rank-any">2022</span></p>
@@ -162,6 +179,6 @@
 </article>
 
 <footer>© 2026 Pau Torres · <a href="/#blog">Blog</a></footer>
-<script src="article.js?v=12"></script>
+<script src="article.js?v=13"></script>
 </body>
 </html>
