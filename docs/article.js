@@ -10,7 +10,7 @@
   var NS = "http://www.w3.org/2000/svg";
   var DB, NOM, TERR, ALT = {};
   var E = { m: "pct_pib", h: "CT" }, R = { m: "pct_pib", y: 2022, c: "min" };
-  var CRITERIS = [["min", "Ministeri d'Hisenda"], ["flux", "Flux monetari per a l'IVA (Generalitat de Catalunya)"]];
+  var CRITERIS = [["min", "Ministeri d'Hisenda"], ["flux", "Flux monetari per a l'IVA"]];
 
   // ---------------------------------------------------------------- format
   var dec = function (x, d) {
@@ -35,7 +35,7 @@
   // ---------------------------------------------------------------- dades
   var fila = function (t, y) { return DB.get(t + "|" + y); };
   var val = function (t, y, m) { var r = fila(t, y); return r ? r["n_pob_" + m] : null; };
-  // variant amb l'IVA dels turistes imputat on es gasta (criteri de la Generalitat), nomes 2021-2022
+  // variant amb l'IVA dels turistes imputat on es gasta (criteri del flux monetari per a l'IVA), nomes 2021-2022
   var alt = function (t, y, m) { return ALT[y] && ALT[y][t] ? ALT[y][t][m] : null; };
   function ordenats(y, m, fn) {
     fn = fn || val;
@@ -224,7 +224,7 @@
       return "<tr" + (cls ? " class='" + cls + "'" : "") + "><td>" + nom + "</td>" +
         [2021, 2022].map(function (y) { return "<td class='num'>" + fmt(fn("IB", y, m), m) + "</td>"; }).join("") + "</tr>";
     };
-    tb.innerHTML = f("Ministeri d'Hisenda", val) + f("Flux monetari (Generalitat de Catalunya)", alt, "alt");
+    tb.innerHTML = f("Ministeri d'Hisenda", val) + f("Flux monetari", alt, "alt");
   }
 
   // ---------------------------------------------------------------- 2. rànquing
@@ -271,7 +271,7 @@
     var p = d.findIndex(function (r) { return r.t === "IB"; }) + 1;
     document.getElementById("rank-any").textContent = y;
     document.getElementById("rank-sub").textContent = (flux
-      ? "Amb l'IVA i els impostos especials comptats allà on es paguen, turistes inclosos (criteri del flux monetari, com la Generalitat de Catalunya). La resta, amb el criteri del Ministeri. "
+      ? "Amb l'IVA i els impostos especials comptats allà on es paguen, turistes inclosos (criteri del flux monetari). La resta, amb el criteri del Ministeri. "
       : "Criteri del Ministeri d'Hisenda: cada impost, per a qui en suporta el cost. ") +
       "De més deficitària a més excedentària. Les Balears són la " + (ORD[p - 1] || p + "a") + " de " + d.length + ". Zero és la mitjana.";
     document.getElementById("rank-font").textContent = oficial(y)
