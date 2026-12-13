@@ -162,6 +162,14 @@ for y in (2021, 2022):
     # 1) cada partida es reparteix sencera: el que s'imputa a les 18 unitats = regionalitzat + resta
     dif = max(abs(c["total"] - sum(c[u] for u in IEF2122.ES)) for c in comp)
     check(f"IEF {y}: cada partida conserva el seu import en repartir-la", dif < 1e-6, f"max {dif:.2e}")
+    # 1b) bens publics purs (defensa, exteriors...): sencers per poblacio, com a l'SCPT
+    bp = [c for c in comp if c["criteri"] and c["criteri"].startswith("Bé públic pur")]
+    q_ib = sum(c["IB"] for c in bp) / sum(c["total"] for c in bp)
+    pob_es = sum(IEF2122.crit(IEF2122.criteris(IEF2122.DIR / f"{y}_bd_criterios.xlsx"),
+                              "Población ambos sexos", "Población")[u] for u in IEF2122.ES)
+    check(f"IEF {y}: béns públics purs (defensa, exteriors...) repartits per població ({len(bp)} programes)",
+          len(bp) > 50 and abs(q_ib - res["IB"]["poblacio"] / pob_es) < 1e-9,
+          f"Balears {q_ib:.4%} de la despesa; població {res['IB']['poblacio'] / pob_es:.4%}")
     # 2) indicadors: l'IRPF i l'atur sumen el que diuen les fonts
     sepe = IEF2122.sepe(y)
     atur = sum(c["total"] for c in comp if c["criteri"] and c["criteri"].startswith("Despesa en prestacions del SEPE"))
