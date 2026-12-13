@@ -104,7 +104,7 @@
     var cont = document.getElementById("evol");
     var vell = cont.querySelector("svg"); if (vell) vell.remove();
     var W = cont.clientWidth, estret = W < 560, H = estret ? 300 : 380, m = E.m;
-    var mL = estret ? 46 : 56, mR = estret ? 10 : 150, mT = 26, mB = 26;
+    var mL = estret ? 46 : 56, mR = estret ? 10 : 165, mT = 26, mB = 26;
     var terrs = TERR.filter(function (t) { return t !== "CEML"; });
     var series = terrs.map(function (t) {
       return { t: t, pts: ANYS.map(function (y) { return { x: y, y: val(t, y, m) }; }).filter(function (p) { return p.y != null; }) };
@@ -176,20 +176,23 @@
     });
     // variant de l'IVA dels turistes: les Balears, linia discontinua
     if (ptsAlt.length === 2) {
-      el("path", { d: path(ptsAlt), fill: "none", stroke: IB_COL, "stroke-width": 2, "stroke-dasharray": "5 4" }, gH);
+      el("path", { d: path(ptsAlt), fill: "none", stroke: IB_COL, "stroke-width": 1.5, "stroke-dasharray": "3 3", opacity: 0.9 }, gH);
       ptsAlt.forEach(function (p) {
-        el("circle", { cx: x(p.x), cy: Y(p.y), r: 3, fill: "#fff", stroke: IB_COL, "stroke-width": 1.5 }, gH);
+        el("rect", { x: x(p.x) - 2.5, y: Y(p.y) - 2.5, width: 5, height: 5, fill: "#fff", stroke: IB_COL, "stroke-width": 1.25 }, gH);
       });
       var ua = ptsAlt[1];
-      ets.push({ y: Y(ua.y), x: x(ua.x), t: "amb l'IVA dels turistes " + fmt(ua.y, m), col: IB_COL, ib: false, alt: true });
+      ets.push({ y: Y(ua.y), x: x(ua.x), t: ["Criteri Generalitat", "de Catalunya " + fmt(ua.y, m)], col: IB_COL, ib: false, alt: true });
     }
     // etiquetes finals (separades si es toquen)
     if (!estret) {
       ets.sort(function (a, b) { return a.y - b.y; });
       for (var i = 1; i < ets.length; i++) if (ets[i].y - ets[i - 1].y < 15) ets[i].y = ets[i - 1].y + 15;
       ets.forEach(function (e) {
-        el("text", { x: e.x + 10, y: e.y + 4, "font-size": e.alt ? 11 : 12, "font-weight": e.ib ? 700 : e.alt ? 400 : 600,
-          fill: e.ib || e.alt ? IB_COL : INK }, svg).textContent = e.t;
+        var t = el("text", { x: e.x + 10, y: e.y + 4, "font-size": e.alt ? 10.5 : 12, "font-weight": e.ib ? 700 : e.alt ? 400 : 600,
+          "font-style": e.alt ? "italic" : "normal", fill: e.ib || e.alt ? IB_COL : INK }, svg);
+        if (Array.isArray(e.t)) {
+          e.t.forEach(function (l, k) { el("tspan", { x: e.x + 10, dy: k ? 12 : 0 }, t).textContent = l; });
+        } else t.textContent = e.t;
       });
     }
     // tooltip per any (fons)
@@ -201,7 +204,7 @@
       var o = ordenats(y, "pct_pib"), p = o.findIndex(function (d) { return d.t === "IB"; }) + 1;
       tip(cont, ev, "<b>" + y + "</b> · " + (oficial(y) ? "xifres d'Hisenda" : "estimació pròpia") +
         "<br><span style='color:" + IB_COL + "'>Illes Balears: " + fmt(val("IB", y, m), m) + "</span>" +
-        (alt("IB", y, m) != null ? "<br><span style='color:" + IB_COL + "'>Amb l'IVA dels turistes: " + fmt(alt("IB", y, m), m) + "</span>" : "") +
+        (alt("IB", y, m) != null ? "<br><span style='color:" + IB_COL + "'>Criteri de la Generalitat de Catalunya: " + fmt(alt("IB", y, m), m) + "</span>" : "") +
         (E.h ? "<br>" + NOM[E.h] + ": " + fmt(val(E.h, y, m), m) : "") +
         "<br><span style='color:#6b6b6b'>Les Balears, " + (ORD[p - 1] || p + "a") + " més deficitària de " + o.length + "</span>");
     });
@@ -215,7 +218,7 @@
       return "<tr" + (cls ? " class='" + cls + "'" : "") + "><td>" + nom + "</td>" +
         [2021, 2022].map(function (y) { return "<td class='num'>" + fmt(fn("IB", y, m), m) + "</td>"; }).join("") + "</tr>";
     };
-    tb.innerHTML = f("Criteri d'Hisenda", val) + f("Criteri de la Generalitat", alt, "alt");
+    tb.innerHTML = f("Criteri d'Hisenda", val) + f("Criteri de la Generalitat de Catalunya", alt, "alt");
   }
 
   // ---------------------------------------------------------------- 2. rànquing

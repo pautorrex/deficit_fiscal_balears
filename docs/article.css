@@ -135,3 +135,7 @@
   .costat-taula tr.alt td{color:#b3261e;font-weight:600;}
   .costat-llegenda{color:var(--muted);font-size:.78rem;display:flex;align-items:center;gap:.4rem;}
   @media(max-width:980px){figure.amb-costat{grid-template-columns:1fr;max-width:calc(740px + 2.5rem);gap:1.25rem;} .costat{max-width:560px;}}
+  .llegenda-evol{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;font-family:var(--sans);font-size:.78rem;color:#333;margin:.2rem 0 .6rem;}
+  .llegenda-evol span{display:inline-flex;align-items:center;gap:.4rem;}
+  .costat-taula td{white-space:normal;}
+  .costat-taula td.num,.costat-taula th.num{white-space:nowrap;padding-left:.5rem;}
