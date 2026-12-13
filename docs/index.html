@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="article.css"/>
+<link rel="stylesheet" href="article.css?v=8"/>
 </head>
 <body>
 
@@ -29,15 +29,15 @@
   <header class="article cap">
     <p class="kicker">Balança fiscal</p>
     <h1>Les Balears aporten a l'Estat més del que en reben</h1>
-    <p class="deck">El 2022, els residents de les Illes van aportar a l'Administració central <span data-v="IB|2022|meur|abs">…</span> milions d'euros més dels que en van rebre, el <span data-v="IB|2022|pct_pib|abs">…</span> del PIB, amb el criteri del Ministeri d'Hisenda, que atribueix els impostos sobre el consum segons el que consumeixen els residents. Si aquests impostos es compten allà on es paguen, turistes inclosos (consum territorial, el criteri que aplica la Generalitat de Catalunya en la seva balança), la xifra puja al <span data-alt="IB|2022|pct_pib|abs">…</span>. Amb tots dos criteris, només Madrid hi surt més deficitària. Hisenda no publica aquestes xifres des del 2014; aquesta és una estimació amb les seves dades oficials.</p>
+    <p class="deck">El 2022, els residents de les Illes van aportar a l'Administració central <span data-v="IB|2022|meur|abs">…</span> milions d'euros més dels que en van rebre, el <span data-v="IB|2022|pct_pib|abs">…</span> del PIB, si l'IVA i els altres impostos sobre el consum es compten segons el que consumeixen els residents (criteri del consum dels residents, el del Ministeri d'Hisenda). Si es compten allà on es paguen, turistes inclosos (criteri del consum territorial, el que aplica la Generalitat de Catalunya en la seva balança), van ser <span data-alt="IB|2022|meur|abs">…</span> milions, el <span data-alt="IB|2022|pct_pib|abs">…</span> del PIB. Amb tots dos criteris, només Madrid hi surt més deficitària. Hisenda no publica aquestes xifres des del 2014; aquesta és una estimació amb les seves dades oficials.</p>
     <p class="byline"><b>Pau Torres</b> · 13 de desembre de 2026</p>
 
     <p class="claus-titol">Les claus</p>
     <ul class="claus">
-      <li style="--c:#b3261e"><span class="qui">El 2022</span> les Balears van aportar <span data-v="IB|2022|meur|abs">…</span> milions més dels que van rebre (<span data-v="IB|2022|eur_hab|abs">…</span> euros per habitant) amb el criteri del Ministeri, i <span data-alt="IB|2022|meur|abs">…</span> milions (<span data-alt="IB|2022|eur_hab|abs">…</span> euros per habitant) amb el consum territorial.</li>
-      <li style="--c:#b3261e"><span class="qui">Segones</span> amb el saldo més negatiu en proporció al PIB, amb tots dos criteris, després de Madrid. Catalunya és tercera.</li>
+      <li style="--c:#b3261e"><span class="qui">El 2022</span> les Balears van aportar <span data-v="IB|2022|meur|abs">…</span> milions més dels que van rebre (<span data-v="IB|2022|eur_hab|abs">…</span> euros per habitant) amb el consum dels residents, i <span data-alt="IB|2022|meur|abs">…</span> milions (<span data-alt="IB|2022|eur_hab|abs">…</span> euros per habitant) amb el consum territorial.</li>
+      <li style="--c:#b3261e"><span class="qui">Segones</span> amb el saldo més negatiu en proporció al PIB, amb tots dos criteris: <span data-v="IB|2022|pct_pib">…</span> amb el consum dels residents i <span data-alt="IB|2022|pct_pib">…</span> amb el territorial. Davant hi ha Madrid (<span data-v="MD|2022|pct_pib">…</span> i <span data-alt="MD|2022|pct_pib">…</span>); darrere, Catalunya (<span data-v="CT|2022|pct_pib">…</span> i <span data-alt="CT|2022|pct_pib">…</span>).</li>
       <li style="--c:#111"><span class="qui">No és nou.</span> Entre el 2011 i el 2014, els darrers anys amb xifres d'Hisenda, el saldo es movia entre el <span data-rang="max">…</span> i el <span data-rang="min">…</span> del PIB.</li>
-      <li style="--c:#111"><span class="qui">El 2021, l'excepció.</span> Amb la COVID, el saldo es va reduir al <span data-v="IB|2021|pct_pib">…</span>: a diferència dels altres anys, les Illes van rebre més despesa per habitant que la mitjana, per les prestacions dels ERTO i els ajuts a empreses.</li>
+      <li style="--c:#111"><span class="qui">El 2021, l'excepció.</span> Amb la COVID, el saldo es va reduir al <span data-v="IB|2021|pct_pib">…</span> amb el consum dels residents i al <span data-alt="IB|2021|pct_pib">…</span> amb el territorial: a diferència dels altres anys, les Illes van rebre més despesa per habitant que la mitjana, per les prestacions dels ERTO i els ajuts a empreses.</li>
     </ul>
   </header>
 
@@ -53,17 +53,17 @@
     <p class="fig-sub">Les Balears, en vermell; la resta de comunitats de règim comú, en gris. Zero és la mitjana. Toca una línia o tria una comunitat per ressaltar-la.</p>
     <div class="controls" id="ctl-mesura-e" role="group" aria-label="Unitat"><span class="lbl">Unitat</span></div>
     <div class="controls" id="ctl-ressalta" role="group" aria-label="Ressalta una comunitat"><span class="lbl">Compara</span></div>
-    <p class="llegenda-evol"><span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#b3261e" stroke-width="2.75"/></svg> Criteri del Ministeri d'Hisenda: consum dels residents</span><span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#b3261e" stroke-width="1.5" stroke-dasharray="3 3"/></svg> Impostos sobre el consum segons el consum territorial (2021-2022)</span></p>
+    <p class="llegenda-evol"><span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#b3261e" stroke-width="2.75"/></svg> Consum dels residents</span><span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#b3261e" stroke-width="1.5" stroke-dasharray="3 3"/></svg> Consum territorial (2021-2022)</span></p>
     <div class="grafic" id="evol"><div class="tip" role="status"></div></div>
-    <p class="chart-foot">Punts plens: xifres d'Hisenda. Punts buits, sobre fons gris: estimació pròpia. Del 2015 al 2020 no hi ha dades. Ceuta i Melilla no es dibuixen perquè el seu saldo, entre el 22% i el 34% del PIB, aixafaria l'escala.</p>
+    <p class="chart-foot">Punts plens: xifres d'Hisenda. Punts buits, sobre fons gris: estimació pròpia. Quadrats: consum territorial. Del 2015 al 2020 no hi ha dades. Ceuta i Melilla no es dibuixen perquè el seu saldo, entre el 22% i el 34% del PIB, aixafaria l'escala.</p>
     <p class="fig-font">Font: 2011-2014, Ministeri d'Hisenda (Sistema de Cuentas Públicas Territorializadas), recalculat sense Navarra ni el País Basc. 2021-2022, estimació pròpia amb dades de l'Institut d'Estudis Fiscals, el SEPE, l'INE i FEDEA.</p>
    </div>
    <aside class="costat" aria-labelledby="titol-iva">
     <p class="costat-kicker">Dos criteris</p>
     <h3 id="titol-iva">I l'IVA que paguen els turistes?</h3>
     <p>Els dos criteris només difereixen en els impostos sobre el consum: l'IVA i els especials (alcohol, tabac, carburants). La resta del càlcul és igual.</p>
-    <p><b>Consum dels residents</b> (criteri del Ministeri d'Hisenda; línia contínua). Cada impost compta per a qui en suporta el cost. Els impostos sobre el consum s'atribueixen segons el que consumeixen els residents de cada comunitat. El que paguen els turistes estrangers no surt de la butxaca de cap resident: es reparteix entre totes les comunitats segons la població.</p>
-    <p><b>Consum territorial</b> (línia discontínua). Els impostos sobre el consum compten allà on es paguen, turistes inclosos. És el criteri que aplica la Generalitat de Catalunya en la balança que publica cada any, i el mateix indicador amb què el sistema de finançament reparteix aquests impostos entre comunitats. Per a aquests impostos, coincideix amb el criteri del flux monetari.</p>
+    <p><b>Consum dels residents</b> (línia contínua). És el criteri del Ministeri d'Hisenda. Cada impost compta per a qui en suporta el cost. Els impostos sobre el consum s'atribueixen segons el que consumeixen els residents de cada comunitat. El que paguen els turistes estrangers no surt de la butxaca de cap resident: es reparteix entre totes les comunitats segons la població.</p>
+    <p><b>Consum territorial</b> (línia discontínua). És el criteri que aplica la Generalitat de Catalunya en la balança que publica cada any. Els impostos sobre el consum compten allà on es paguen, turistes inclosos. Es calcula amb els indicadors amb què el sistema de finançament reparteix aquests impostos entre comunitats.</p>
     <table class="costat-taula" id="taula-iva">
       <thead><tr><th></th><th class="num">2021</th><th class="num">2022</th></tr></thead>
       <tbody></tbody>
@@ -77,8 +77,8 @@
     <p class="nota">Cada any, l'Estat gasta més del que ingressa, o al revés. Per poder comparar anys, aquest dèficit es reparteix entre les comunitats segons la població, com feia Hisenda. Per això la mitjana és zero: una comunitat amb saldo zero rep exactament la part que li toca.</p>
 
     <h2>Totes les comunitats</h2>
-    <p class="text">Madrid és, amb diferència, la comunitat que més aporta en proporció a la seva economia: el <span data-v="MD|2022|pct_pib|abs">…</span> del PIB el 2022. Darrere hi ha les Balears i Catalunya. A l'altre extrem, i deixant de banda Ceuta i Melilla, Extremadura, Canàries i Astúries són les que més reben en relació amb el que aporten.</p>
-    <p class="text">Per què Madrid surt tan deficitària? Sobretot per la renda. El seu PIB per habitant és un 39% superior a la mitjana, i els seus residents paguen un 37% més d'impostos i cotitzacions per habitant: l'IRPF és progressiu i a Madrid hi ha més sous alts. En canvi, la despesa de l'Estat per habitant que hi arriba és la mitjana: pensions, atur, finançament de la sanitat i l'educació… Ser la capital no la beneficia en aquest càlcul. La despesa dels ministeris s'atribueix a tots els que se'n beneficien, no a la ciutat on hi ha les oficines. I l'impost de societats de les empreses amb seu a Madrid s'atribueix segons on consumeixen els seus clients i on treballen els seus empleats, no segons on tenen la seu.</p>
+    <p class="text">Madrid és, amb diferència, la comunitat que més aporta en proporció a la seva economia: el <span data-v="MD|2022|pct_pib|abs">…</span> del PIB el 2022 amb el consum dels residents, i el <span data-alt="MD|2022|pct_pib|abs">…</span> amb el territorial. Darrere hi ha les Balears i Catalunya. A l'altre extrem, i deixant de banda Ceuta i Melilla, Extremadura, Canàries i Astúries són les que més reben en relació amb el que aporten.</p>
+    <p class="text">Per què Madrid surt tan deficitària? Sobretot per la renda. El seu PIB per habitant és un 39% superior a la mitjana, i els seus residents paguen un 37% més d'impostos i cotitzacions per habitant (un 40% amb el consum territorial): l'IRPF és progressiu i a Madrid hi ha més sous alts. En canvi, la despesa de l'Estat per habitant que hi arriba és la mitjana: pensions, atur, finançament de la sanitat i l'educació… Ser la capital no la beneficia en aquest càlcul. La despesa dels ministeris s'atribueix a tots els que se'n beneficien, no a la ciutat on hi ha les oficines. I l'impost de societats de les empreses amb seu a Madrid s'atribueix segons on consumeixen els seus clients i on treballen els seus empleats, no segons on tenen la seu.</p>
     <p class="text">Les Balears es troben en una situació semblant, però més moderada pel costat de la renda: un PIB per habitant un 11% superior a la mitjana. La diferència és que reben un 6% menys de despesa per habitant que la mitjana, quan Madrid rep la mitjana i Catalunya un 2% més.</p>
   </section>
 
@@ -104,8 +104,8 @@
 
     <h2>D'on surten les xifres de 2021 i 2022</h2>
     <p class="text">Les dades de base de l'IEF permeten fer el càlcul que Hisenda no ha fet.</p>
-    <p class="text">Aquesta estimació aplica a aquelles dades el mateix mètode que feia servir Hisenda, dissenyat pels economistes Ángel de la Fuente, Ramón Barberán i Ezequiel Uriel. Cada impost s'atribueix a qui el paga de fet, i cada despesa, a qui se'n beneficia. L'IRPF, per exemple, va on viu el contribuent, i l'atur, segons el que va pagar el SEPE a cada comunitat. L'IVA i els impostos especials es calculen de dues maneres: segons el consum dels residents, que és el criteri del Ministeri, i segons el consum territorial, allà on es paguen, turistes inclosos.</p>
-    <p class="text">Hi ha tres comprovacions que donen confiança al resultat. Primera: es reparteix cada euro de les dades oficials, sense perdre'n ni afegir-ne cap. Segona: els resultats per comunitats s'assemblen molt als de l'últim any amb xifres d'Hisenda. Tercera: si es canvien les opcions de càlcul més discutibles, el saldo de les Balears de 2022 es mou entre el −6,2% i el −6,9% del PIB.</p>
+    <p class="text">Aquesta estimació aplica a aquelles dades el mateix mètode que feia servir Hisenda, dissenyat pels economistes Ángel de la Fuente, Ramón Barberán i Ezequiel Uriel. Cada impost s'atribueix a qui el paga de fet, i cada despesa, a qui se'n beneficia. L'IRPF, per exemple, va on viu el contribuent, i l'atur, segons el que va pagar el SEPE a cada comunitat. L'IVA i els impostos especials es calculen amb els dos criteris: el del consum dels residents i el del consum territorial.</p>
+    <p class="text">Hi ha tres comprovacions que donen confiança al resultat. Primera: es reparteix cada euro de les dades oficials, sense perdre'n ni afegir-ne cap. Segona: els resultats per comunitats s'assemblen molt als de l'últim any amb xifres d'Hisenda. Tercera: si es canvien les opcions de càlcul més discutibles, el saldo de les Balears de 2022 es mou entre el −6,2% i el −6,9% del PIB amb el consum dels residents, i entre el −7,5% i el −8,2% amb el consum territorial.</p>
     <p class="nota">Navarra i el País Basc no hi són, perquè l'IEF no en publica els ingressos. Per comparar amb el mateix perímetre, els anys 2011-2014 també s'han recalculat sense aquestes dues comunitats. Per això el 2014 surt <span data-v="IB|2014|pct_pib">…</span> i no el −5,8% que va publicar Hisenda. El 2021 és un any excepcional, i a les dades de la Seguretat Social d'aquell any hi faltaven partides. S'han completat amb l'estructura del 2022.</p>
 
     <div class="metodologia" id="metode">
@@ -114,7 +114,7 @@
       <p><b>2021-2022.</b> Es parteix de les <a href="https://www.ief.es/investigacion/saldosFiscales.vbhtml">dades de base de l'IEF</a>, que són obligacions reconegudes: despesa executada, no pressupostada. Es manté la part que l'IEF ja atribueix a cada comunitat i la resta es reparteix amb els criteris de <a href="https://documentos.fedea.net/pubs/eee/eee2014-03.pdf">de la Fuente, Barberán i Uriel (2014)</a>.</p>
       <ul>
         <li><b>IRPF:</b> segons la liquidació definitiva del finançament autonòmic de cada any (de la Fuente, FEDEA, <a href="https://documentos.fedea.net/pubs/eee/2023/eee2023-25.pdf">2023</a> i <a href="https://documentos.fedea.net/pubs/eee/2024/eee2024-26.pdf">2024</a>).</li>
-        <li><b>IVA i impostos especials, dos criteris.</b> Consum dels residents (Ministeri d'Hisenda): el consum dels turistes estrangers (EGATUR, INE) es reparteix per població. Consum territorial (el que aplica la Generalitat de Catalunya en la seva balança): allà on es paguen, amb els indicadors del sistema de finançament (liquidació de l'any, quadre A.6 de FEDEA).</li>
+        <li><b>IVA i impostos especials, dos criteris.</b> Consum dels residents (criteri del Ministeri d'Hisenda): segons el consum dels residents de cada comunitat; el dels turistes estrangers (EGATUR, INE) es reparteix per població. Consum territorial (criteri de la Generalitat de Catalunya): allà on es paguen, amb els indicadors del sistema de finançament (liquidació de l'any, quadre A.6 de FEDEA).</li>
         <li><b>Impost de societats:</b> un terç segons el consum, un terç segons el capital i un terç segons el treball.</li>
         <li><b>Cotitzacions:</b> segons la Seguretat Social.</li>
         <li><b>Atur:</b> segons la <a href="https://datos.gob.es/en/catalogo/ea0041513-gasto-en-prestaciones-por-desempleo">despesa del SEPE</a>.</li>
@@ -124,13 +124,13 @@
       </ul>
       <p>Es consolida amb la Unió Europea: no es compta ni l'aportació al pressupost comunitari ni els fons que se'n reben. Les xifres del finançament autonòmic són en termes de caixa, com a l'SCPT.</p>
       <p><b>2011-2014.</b> Són els ingressos i les despeses de cada comunitat que va publicar Hisenda a l'SCPT. Només s'ha recalculat la neutralització sense Navarra ni el País Basc, per tenir el mateix perímetre que el 2021-2022.</p>
-      <p><b>Sensibilitat</b> (Balears, % del PIB, 2021 / 2022):</p>
+      <p><b>Sensibilitat</b> (Balears, % del PIB, 2021 / 2022, amb el consum dels residents; entre parèntesis, amb el consum territorial):</p>
       <ul>
-        <li>càlcul base, criteri del Ministeri: −2,1 / −6,4;</li>
+        <li>càlcul base: −2,1 / −6,4 (−4,1 / −7,8);</li>
         <li>sense separar el consum dels turistes estrangers: −2,1 / −6,6;</li>
-        <li>atur repartit com el 2014: −4,2 / −6,9;</li>
-        <li>programes no atribuïts, per població: −2,3 / −6,5;</li>
-        <li>defensa i serveis comuns sencers per població, com l'SCPT: −2,0 / −6,2.</li>
+        <li>atur repartit com el 2014: −4,2 / −6,9 (−6,2 / −8,2);</li>
+        <li>programes no atribuïts, per població: −2,3 / −6,5 (−4,3 / −7,8);</li>
+        <li>defensa i serveis comuns sencers per població, com l'SCPT: −2,0 / −6,2 (−4,0 / −7,5).</li>
       </ul>
       <p>El 2021 és més sensible a l'atur perquè aquell any les Balears van rebre el 4,9% de la despesa en atur de l'Estat, quasi el doble que el 2014 (2,6%).</p>
       <p>Les dades, el codi, les validacions automàtiques i el document metodològic complet són al <a href="https://github.com/pautorrex/deficit_fiscal_balears">repositori</a>. Les altres estimacions publicades des del 1991, l'enfocament de flux monetari i els altres criteris de neutralització són a <a href="avancat.html">aquesta pàgina complementària</a>.</p>
@@ -139,6 +139,6 @@
 </article>
 
 <footer>© 2026 Pau Torres · <a href="/#blog">Blog</a></footer>
-<script src="article.js"></script>
+<script src="article.js?v=8"></script>
 </body>
 </html>

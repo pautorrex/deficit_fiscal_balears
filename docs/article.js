@@ -10,7 +10,7 @@
   var NS = "http://www.w3.org/2000/svg";
   var DB, NOM, TERR, ALT = {};
   var E = { m: "pct_pib", h: "CT" }, R = { m: "pct_pib", y: 2022, c: "min" };
-  var CRITERIS = [["min", "Consum dels residents (Ministeri d'Hisenda)"], ["flux", "Consum territorial"]];
+  var CRITERIS = [["min", "Consum dels residents"], ["flux", "Consum territorial"]];
 
   // ---------------------------------------------------------------- format
   var dec = function (x, d) {
@@ -209,8 +209,8 @@
       var y = ANYS.reduce(function (b, a) { return Math.abs(x(a) - px) < Math.abs(x(b) - px) ? a : b; });
       var o = ordenats(y, "pct_pib"), p = o.findIndex(function (d) { return d.t === "IB"; }) + 1;
       tip(cont, ev, "<b>" + y + "</b> · " + (oficial(y) ? "xifres d'Hisenda" : "estimació pròpia") +
-        "<br><span style='color:" + IB_COL + "'>Illes Balears: " + fmt(val("IB", y, m), m) + "</span>" +
-        (alt("IB", y, m) != null ? "<br><span style='color:" + IB_COL + "'>Amb el consum territorial: " + fmt(alt("IB", y, m), m) + "</span>" : "") +
+        "<br><span style='color:" + IB_COL + "'>Illes Balears, consum dels residents: " + fmt(val("IB", y, m), m) + "</span>" +
+        (alt("IB", y, m) != null ? "<br><span style='color:" + IB_COL + "'>Illes Balears, consum territorial: " + fmt(alt("IB", y, m), m) + "</span>" : "") +
         (E.h ? "<br>" + NOM[E.h] + ": " + fmt(val(E.h, y, m), m) : "") +
         "<br><span style='color:#6b6b6b'>Les Balears, " + (ORD[p - 1] || p + "a") + " més deficitària de " + o.length + "</span>");
     });
@@ -271,8 +271,8 @@
     var p = d.findIndex(function (r) { return r.t === "IB"; }) + 1;
     document.getElementById("rank-any").textContent = y;
     document.getElementById("rank-sub").textContent = (flux
-      ? "Consum territorial: l'IVA i els impostos especials compten allà on es paguen, turistes inclosos. La resta, igual que l'altre criteri. "
-      : "Consum dels residents (criteri del Ministeri d'Hisenda): cada impost, per a qui en suporta el cost. ") +
+      ? "Consum territorial: l'IVA i els impostos especials, allà on es paguen, turistes inclosos. "
+      : "Consum dels residents: l'IVA i els impostos especials, segons el que consumeixen els residents. ") +
       "De més deficitària a més excedentària. Les Balears són la " + (ORD[p - 1] || p + "a") + " de " + d.length + ". Zero és la mitjana.";
     document.getElementById("rank-font").textContent = oficial(y)
       ? "Font: Ministeri d'Hisenda (Sistema de Cuentas Públicas Territorializadas), recalculat sense Navarra ni el País Basc."
@@ -301,8 +301,8 @@
 
   // ---------------------------------------------------------------- càrrega
   var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  Promise.all([fetch("data/saldos.json").then(function (r) { return r.json(); }), fonts,
-    fetch("data/variant_iva_turistes.json").then(function (r) { return r.json(); }).catch(function () { return { anys: {} }; })
+  Promise.all([fetch("data/saldos.json?v=8").then(function (r) { return r.json(); }), fonts,
+    fetch("data/variant_iva_turistes.json?v=8").then(function (r) { return r.json(); }).catch(function () { return { anys: {} }; })
   ]).then(function (res) {
     var raw = res[0];
     ALT = res[2].anys || {};
