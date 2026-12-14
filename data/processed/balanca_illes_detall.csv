@@ -2687,34 +2687,38 @@ any,balanca,enfocament,illa,tipus,concepte,criteri,valor_meur
 2021,govern_eell,FM,Menorca,ingrés,Transferències de l'Estat i de la UE als consells i ajuntaments,Recursos externs: per població,32.953
 2021,govern_eell,FM,Eivissa,ingrés,Transferències de l'Estat i de la UE als consells i ajuntaments,Recursos externs: per població,52.5852
 2021,govern_eell,FM,Formentera,ingrés,Transferències de l'Estat i de la UE als consells i ajuntaments,Recursos externs: per població,3.9608
+2021,estat,CB,Mallorca,despesa,"Despeses repartides per: altres prestacions socials (ingrés mínim vital, complements a mínims, protecció familiar)",altres_prestacions,243.8717
+2021,estat,CB,Menorca,despesa,"Despeses repartides per: altres prestacions socials (ingrés mínim vital, complements a mínims, protecció familiar)",altres_prestacions,23.9215
+2021,estat,CB,Eivissa,despesa,"Despeses repartides per: altres prestacions socials (ingrés mínim vital, complements a mínims, protecció familiar)",altres_prestacions,31.0925
+2021,estat,CB,Formentera,despesa,"Despeses repartides per: altres prestacions socials (ingrés mínim vital, complements a mínims, protecció familiar)",altres_prestacions,1.9405
 2021,estat,CB,Mallorca,despesa,Despeses repartides per: prestacions d'atur,atur,1077.6749
 2021,estat,CB,Menorca,despesa,Despeses repartides per: prestacions d'atur,atur,106.0112
 2021,estat,CB,Eivissa,despesa,Despeses repartides per: prestacions d'atur,atur,215.749
 2021,estat,CB,Formentera,despesa,Despeses repartides per: prestacions d'atur,atur,15.5942
-2021,estat,CB,Mallorca,despesa,Despeses repartides per: com la resta de la despesa,deute,489.8657
-2021,estat,CB,Menorca,despesa,Despeses repartides per: com la resta de la despesa,deute,52.8377
-2021,estat,CB,Eivissa,despesa,Despeses repartides per: com la resta de la despesa,deute,76.894
-2021,estat,CB,Formentera,despesa,Despeses repartides per: com la resta de la despesa,deute,5.5041
+2021,estat,CB,Mallorca,despesa,Despeses repartides per: com la resta de la despesa,deute,490.538
+2021,estat,CB,Menorca,despesa,Despeses repartides per: com la resta de la despesa,deute,52.7185
+2021,estat,CB,Eivissa,despesa,Despeses repartides per: com la resta de la despesa,deute,76.4498
+2021,estat,CB,Formentera,despesa,Despeses repartides per: com la resta de la despesa,deute,5.3952
 2021,estat,CB,Mallorca,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,350.7159
 2021,estat,CB,Menorca,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,47.2267
 2021,estat,CB,Eivissa,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,63.6436
 2021,estat,CB,Formentera,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,5.3572
+2021,estat,CB,Mallorca,despesa,Despeses repartides per: consum d'electricitat,electricitat,104.8923
+2021,estat,CB,Menorca,despesa,Despeses repartides per: consum d'electricitat,electricitat,11.4529
+2021,estat,CB,Eivissa,despesa,Despeses repartides per: consum d'electricitat,electricitat,21.9343
+2021,estat,CB,Formentera,despesa,Despeses repartides per: consum d'electricitat,electricitat,1.5767
 2021,estat,CB,Mallorca,despesa,Despeses repartides per: com la despesa del Govern a cada illa,govern,4002.605
 2021,estat,CB,Menorca,despesa,Despeses repartides per: com la despesa del Govern a cada illa,govern,436.9517
 2021,estat,CB,Eivissa,despesa,Despeses repartides per: com la despesa del Govern a cada illa,govern,660.8859
 2021,estat,CB,Formentera,despesa,Despeses repartides per: com la despesa del Govern a cada illa,govern,58.8168
-2021,estat,CB,Mallorca,despesa,Despeses repartides per: població present (IPH),iph,106.034
-2021,estat,CB,Menorca,despesa,Despeses repartides per: població present (IPH),iph,12.3021
-2021,estat,CB,Eivissa,despesa,Despeses repartides per: població present (IPH),iph,19.5373
-2021,estat,CB,Formentera,despesa,Despeses repartides per: població present (IPH),iph,1.9827
 2021,estat,CB,Mallorca,despesa,Despeses repartides per: pensions,pensions,2124.533
 2021,estat,CB,Menorca,despesa,Despeses repartides per: pensions,pensions,233.1075
 2021,estat,CB,Eivissa,despesa,Despeses repartides per: pensions,pensions,251.0514
 2021,estat,CB,Formentera,despesa,Despeses repartides per: pensions,pensions,14.7751
-2021,estat,CB,Mallorca,despesa,Despeses repartides per: població,pob,2123.9474
-2021,estat,CB,Menorca,despesa,Despeses repartides per: població,pob,223.6616
-2021,estat,CB,Eivissa,despesa,Despeses repartides per: població,pob,356.9113
-2021,estat,CB,Formentera,despesa,Despeses repartides per: població,pob,26.8831
+2021,estat,CB,Mallorca,despesa,Despeses repartides per: població,pob,1890.0241
+2021,estat,CB,Menorca,despesa,Despeses repartides per: població,pob,199.0284
+2021,estat,CB,Eivissa,despesa,Despeses repartides per: població,pob,317.6025
+2021,estat,CB,Formentera,despesa,Despeses repartides per: població,pob,23.9223
 2021,estat,CB,Mallorca,despesa,Despeses repartides per: població de 65 anys o més,pob65,203.5951
 2021,estat,CB,Menorca,despesa,Despeses repartides per: població de 65 anys o més,pob65,22.6001
 2021,estat,CB,Eivissa,despesa,Despeses repartides per: població de 65 anys o més,pob65,27.1613
@@ -2727,14 +2731,26 @@ any,balanca,enfocament,illa,tipus,concepte,criteri,valor_meur
 2021,estat,CB,Menorca,ingrés,Ingressos repartits per: rendes d'activitats,activitats,22.7904
 2021,estat,CB,Eivissa,ingrés,Ingressos repartits per: rendes d'activitats,activitats,47.3654
 2021,estat,CB,Formentera,ingrés,Ingressos repartits per: rendes d'activitats,activitats,4.1828
-2021,estat,CB,Mallorca,ingrés,Ingressos repartits per: població,pob,3008.2608
-2021,estat,CB,Menorca,ingrés,Ingressos repartits per: població,pob,316.7839
-2021,estat,CB,Eivissa,ingrés,Ingressos repartits per: població,pob,505.5127
-2021,estat,CB,Formentera,ingrés,Ingressos repartits per: població,pob,38.076
-2021,estat,CB,Mallorca,ingrés,Ingressos repartits per: renda neta de les llars,renda_neta,2309.5973
-2021,estat,CB,Menorca,ingrés,Ingressos repartits per: renda neta de les llars,renda_neta,253.3209
-2021,estat,CB,Eivissa,ingrés,Ingressos repartits per: renda neta de les llars,renda_neta,399.399
-2021,estat,CB,Formentera,ingrés,Ingressos repartits per: renda neta de les llars,renda_neta,30.9627
+2021,estat,CB,Mallorca,ingrés,Ingressos repartits per: rendes del capital,capital,157.7053
+2021,estat,CB,Menorca,ingrés,Ingressos repartits per: rendes del capital,capital,12.6686
+2021,estat,CB,Eivissa,ingrés,Ingressos repartits per: rendes del capital,capital,33.5076
+2021,estat,CB,Formentera,ingrés,Ingressos repartits per: rendes del capital,capital,2.577
+2021,estat,CB,Mallorca,ingrés,Ingressos repartits per: quota de l'IRPF,irpf,2065.7361
+2021,estat,CB,Menorca,ingrés,Ingressos repartits per: quota de l'IRPF,irpf,171.5944
+2021,estat,CB,Eivissa,ingrés,Ingressos repartits per: quota de l'IRPF,irpf,320.3557
+2021,estat,CB,Formentera,ingrés,Ingressos repartits per: quota de l'IRPF,irpf,22.0622
+2021,estat,CB,Mallorca,ingrés,Ingressos repartits per: població,pob,343.6934
+2021,estat,CB,Menorca,ingrés,Ingressos repartits per: població,pob,36.1925
+2021,estat,CB,Eivissa,ingrés,Ingressos repartits per: població,pob,57.7548
+2021,estat,CB,Formentera,ingrés,Ingressos repartits per: població,pob,4.3502
+2021,estat,CB,Mallorca,ingrés,Ingressos repartits per: renda bruta declarada,renda_bruta,483.1821
+2021,estat,CB,Menorca,ingrés,Ingressos repartits per: renda bruta declarada,renda_bruta,44.3859
+2021,estat,CB,Eivissa,ingrés,Ingressos repartits per: renda bruta declarada,renda_bruta,75.38
+2021,estat,CB,Formentera,ingrés,Ingressos repartits per: renda bruta declarada,renda_bruta,4.8736
+2021,estat,CB,Mallorca,ingrés,Ingressos repartits per: renda neta de les llars,renda_neta,2334.7622
+2021,estat,CB,Menorca,ingrés,Ingressos repartits per: renda neta de les llars,renda_neta,256.0811
+2021,estat,CB,Eivissa,ingrés,Ingressos repartits per: renda neta de les llars,renda_neta,403.7508
+2021,estat,CB,Formentera,ingrés,Ingressos repartits per: renda neta de les llars,renda_neta,31.3001
 2021,estat,CB,Mallorca,ingrés,Ingressos repartits per: salaris,salaris,2743.1734
 2021,estat,CB,Menorca,ingrés,Ingressos repartits per: salaris,salaris,301.0006
 2021,estat,CB,Eivissa,ingrés,Ingressos repartits per: salaris,salaris,466.5232
@@ -3079,34 +3095,38 @@ any,balanca,enfocament,illa,tipus,concepte,criteri,valor_meur
 2022,govern_eell,FM,Menorca,ingrés,Transferències de l'Estat i de la UE als consells i ajuntaments,Recursos externs: per població,42.1547
 2022,govern_eell,FM,Eivissa,ingrés,Transferències de l'Estat i de la UE als consells i ajuntaments,Recursos externs: per població,67.5194
 2022,govern_eell,FM,Formentera,ingrés,Transferències de l'Estat i de la UE als consells i ajuntaments,Recursos externs: per població,4.8882
+2022,estat,CB,Mallorca,despesa,"Despeses repartides per: altres prestacions socials (ingrés mínim vital, complements a mínims, protecció familiar)",altres_prestacions,253.8976
+2022,estat,CB,Menorca,despesa,"Despeses repartides per: altres prestacions socials (ingrés mínim vital, complements a mínims, protecció familiar)",altres_prestacions,24.9233
+2022,estat,CB,Eivissa,despesa,"Despeses repartides per: altres prestacions socials (ingrés mínim vital, complements a mínims, protecció familiar)",altres_prestacions,33.1006
+2022,estat,CB,Formentera,despesa,"Despeses repartides per: altres prestacions socials (ingrés mínim vital, complements a mínims, protecció familiar)",altres_prestacions,2.1795
 2022,estat,CB,Mallorca,despesa,Despeses repartides per: prestacions d'atur,atur,583.8448
 2022,estat,CB,Menorca,despesa,Despeses repartides per: prestacions d'atur,atur,73.5875
 2022,estat,CB,Eivissa,despesa,Despeses repartides per: prestacions d'atur,atur,135.1974
 2022,estat,CB,Formentera,despesa,Despeses repartides per: prestacions d'atur,atur,11.7503
-2022,estat,CB,Mallorca,despesa,Despeses repartides per: com la resta de la despesa,deute,470.0369
-2022,estat,CB,Menorca,despesa,Despeses repartides per: com la resta de la despesa,deute,52.1749
-2022,estat,CB,Eivissa,despesa,Despeses repartides per: com la resta de la despesa,deute,75.8492
-2022,estat,CB,Formentera,despesa,Despeses repartides per: com la resta de la despesa,deute,5.4084
+2022,estat,CB,Mallorca,despesa,Despeses repartides per: com la resta de la despesa,deute,470.4871
+2022,estat,CB,Menorca,despesa,Despeses repartides per: com la resta de la despesa,deute,51.818
+2022,estat,CB,Eivissa,despesa,Despeses repartides per: com la resta de la despesa,deute,75.9412
+2022,estat,CB,Formentera,despesa,Despeses repartides per: com la resta de la despesa,deute,5.2231
 2022,estat,CB,Mallorca,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,372.634
 2022,estat,CB,Menorca,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,45.4938
 2022,estat,CB,Eivissa,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,83.9974
 2022,estat,CB,Formentera,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,5.0673
+2022,estat,CB,Mallorca,despesa,Despeses repartides per: consum d'electricitat,electricitat,533.4253
+2022,estat,CB,Menorca,despesa,Despeses repartides per: consum d'electricitat,electricitat,58.8983
+2022,estat,CB,Eivissa,despesa,Despeses repartides per: consum d'electricitat,electricitat,111.0824
+2022,estat,CB,Formentera,despesa,Despeses repartides per: consum d'electricitat,electricitat,7.4589
 2022,estat,CB,Mallorca,despesa,Despeses repartides per: com la despesa del Govern a cada illa,govern,3242.0092
 2022,estat,CB,Menorca,despesa,Despeses repartides per: com la despesa del Govern a cada illa,govern,362.2157
 2022,estat,CB,Eivissa,despesa,Despeses repartides per: com la despesa del Govern a cada illa,govern,539.4762
 2022,estat,CB,Formentera,despesa,Despeses repartides per: com la despesa del Govern a cada illa,govern,50.5326
-2022,estat,CB,Mallorca,despesa,Despeses repartides per: població present (IPH),iph,536.9145
-2022,estat,CB,Menorca,despesa,Despeses repartides per: població present (IPH),iph,63.0845
-2022,estat,CB,Eivissa,despesa,Despeses repartides per: població present (IPH),iph,101.6001
-2022,estat,CB,Formentera,despesa,Despeses repartides per: població present (IPH),iph,9.2657
 2022,estat,CB,Mallorca,despesa,Despeses repartides per: pensions,pensions,2230.9665
 2022,estat,CB,Menorca,despesa,Despeses repartides per: pensions,pensions,244.6678
 2022,estat,CB,Eivissa,despesa,Despeses repartides per: pensions,pensions,262.3484
 2022,estat,CB,Formentera,despesa,Despeses repartides per: pensions,pensions,15.1926
-2022,estat,CB,Mallorca,despesa,Despeses repartides per: població,pob,2223.7108
-2022,estat,CB,Menorca,despesa,Despeses repartides per: població,pob,234.8496
-2022,estat,CB,Eivissa,despesa,Despeses repartides per: població,pob,376.1593
-2022,estat,CB,Formentera,despesa,Despeses repartides per: població,pob,27.2329
+2022,estat,CB,Mallorca,despesa,Despeses repartides per: població,pob,1979.6573
+2022,estat,CB,Menorca,despesa,Despeses repartides per: població,pob,209.0747
+2022,estat,CB,Eivissa,despesa,Despeses repartides per: població,pob,334.8756
+2022,estat,CB,Formentera,despesa,Despeses repartides per: població,pob,24.244
 2022,estat,CB,Mallorca,despesa,Despeses repartides per: població de 65 anys o més,pob65,222.7318
 2022,estat,CB,Menorca,despesa,Despeses repartides per: població de 65 anys o més,pob65,24.7859
 2022,estat,CB,Eivissa,despesa,Despeses repartides per: població de 65 anys o més,pob65,29.9761
