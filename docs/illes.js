@@ -1,20 +1,29 @@
 // Balança fiscal de cada illa (data/balanca_illes.json, de scripts/balanca_illes.py).
+// Es pot incloure en una altra pàgina (l'Observatori del finançament) amb els atributs data-prefix (prefix dels
+// identificadors dels elements), data-dades (adreça del JSON) i data-balances (les balances que es poden triar,
+// separades per comes: govern_eell, govern, estat) a l'etiqueta <script>. Si només n'hi ha una, no surt el selector.
 (function () {
   "use strict";
+  var CFG = (document.currentScript && document.currentScript.dataset) || {};
+  var P = CFG.prefix || "", DADES = CFG.dades || "data/balanca_illes.json";
+  var $ = function (id) { return document.getElementById(P + id); };
   var COL = { "Mallorca": "#257de0", "Menorca": "#f47230", "Eivissa": "#00b894", "Formentera": "#f2a600" };
   var INK = "#111", MUTED = "#6b6b6b", GRID = "#e8e8e8", ZERO = "#888";
   var NS = "http://www.w3.org/2000/svg";
   var ANYS = [];
-  for (var a = 2014; a <= 2025; a++) ANYS.push(a);
   var BAL = [
     ["govern_eell", "Govern, consells i ajuntaments"],
     ["govern", "Govern"],
     ["estat", "Estat"]
   ];
+  if (CFG.balances) {
+    var tria = CFG.balances.split(",");
+    BAL = BAL.filter(function (b) { return tria.indexOf(b[0]) >= 0; });
+  }
   var ENF = [["CB", "Càrrega-benefici"], ["FM", "Flux monetari"]];
   var UNI = [["per_habitant", "Euros per habitant"], ["per_habitant_iph", "Euros per persona present (IPH)"],
              ["saldo_neutralitzat", "Milions d'euros"]];
-  var S = { b: "govern_eell", e: "CB", u: "per_habitant", y: null };
+  var S = { b: BAL[0][0], e: "CB", u: "per_habitant", y: null };
   var DB, ILLES;
 
   // ---------------------------------------------------------------- format
@@ -46,7 +55,8 @@
 
   // ---------------------------------------------------------------- controls
   function chips(id, opts, clau, fn) {
-    var c = document.getElementById(id);
+    var c = $(id);
+    if (!c) return;
     opts.forEach(function (o) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip"; b.dataset.id = o[0]; b.textContent = o[1];
@@ -57,11 +67,12 @@
   }
   function marca() {
     [["ctl-bal", "b"], ["ctl-enf", "e"], ["ctl-uni", "u"]].forEach(function (p) {
-      document.querySelectorAll("#" + p[0] + " .chip").forEach(function (x) {
+      if ($(p[0])) $(p[0]).querySelectorAll(".chip").forEach(function (x) {
         x.setAttribute("aria-pressed", x.dataset.id === S[p[1]]);
       });
     });
-    document.querySelector('#ctl-enf .chip[data-id="FM"]').disabled = S.b === "estat";
+    var fm = $("ctl-enf") && $("ctl-enf").querySelector('.chip[data-id="FM"]');
+    if (fm) fm.disabled = S.b === "estat";
   }
   var serie = function () { return DB.saldos[S.b + "|" + S.e] || {}; };
   var anysDisp = function () { return Object.keys(serie()).map(Number).sort(); };
@@ -70,7 +81,7 @@
   function dibuixa() {
     if (S.b === "estat") S.e = "CB";
     marca();
-    var cont = document.getElementById("evol");
+    var cont = $("evol");
     var vell = cont.querySelector("svg"); if (vell) vell.remove();
     var W = Math.max(320, Math.min(740, cont.clientWidth || 740)), H = W < 500 ? 320 : 380, mL = W < 500 ? 44 : 56,
         mR = W < 500 ? 78 : 92, mT = 14, mB = 30;
@@ -161,15 +172,15 @@
   function textos() {
     var amb = { govern: "el Govern", govern_eell: "el Govern, els consells i els ajuntaments", estat: "l'Estat" }[S.b];
     var e = ENF.filter(function (x) { return x[0] === S.e; })[0][1].toLowerCase();
-    document.getElementById("evol-titol").textContent = "Saldo fiscal de cada illa amb " + amb + " (" + e + ")";
+    $("evol-titol").textContent = "Saldo fiscal de cada illa amb " + amb + " (" + e + ")";
     var sub = {
       govern: "El que cada illa rep del Govern de les Illes Balears menys el que hi aporta. El superàvit o el dèficit del Govern es reparteix per població, de manera que les quatre illes sumen zero: positiu, l'illa rep més del que aporta.",
       govern_eell: "El mateix amb els consells insulars i els ajuntaments: el que cada illa rep del conjunt de les administracions de les Illes menys el que hi aporta. Les transferències del Govern als consells i als ajuntaments no es compten dues vegades. Les quatre illes sumen zero.",
-      estat: "El que cada illa rep de l'Administració central (Estat, Seguretat Social i finançament autonòmic i local) menys el que hi aporta, un cop repartit per població el dèficit de l'Estat. Zero és la mitjana espanyola: totes les illes hi aporten més del que en reben."
+      estat: "El que cada illa rep de l'Administració central (Estat, Seguretat Social i finançament autonòmic i local) menys el que hi aporta, un cop repartit per població el dèficit de l'Estat. Zero és la mitjana de les comunitats de règim comú: totes les illes hi aporten més del que en reben."
     };
-    document.getElementById("evol-sub").textContent = sub[S.b];
+    $("evol-sub").textContent = sub[S.b];
     var imp = anysDisp().filter(function (y) { return ILLES.some(function (i) { return imputada(i, y); }); });
-    document.getElementById("evol-nota").textContent = imp.length ? "Punts buits: anys en què el Consell de Formentera no " +
+    $("evol-nota").textContent = imp.length ? "Punts buits: anys en què el Consell de Formentera no " +
       "va enviar la liquidació a Hisenda (" + imp.join(", ") + "). S'imputa amb la de l'any més proper, escalada amb el " +
       "creixement de la despesa de la resta d'entitats locals." : "";
   }
@@ -180,14 +191,14 @@
     anys.forEach(function (y) {
       h += "<tr><td>" + y + "</td>" + ILLES.map(function (i) { return "<td class='num'>" + fmt(d[y][i][u], u) + "</td>"; }).join("") + "</tr>";
     });
-    document.getElementById("taula-evol").innerHTML = h + "</tbody>";
+    $("taula-evol").innerHTML = h + "</tbody>";
   }
 
   // ---------------------------------------------------------------- detall d'un any
   function detall() {
     var anys = anysDisp();
     if (S.y == null || anys.indexOf(S.y) < 0) S.y = anys[anys.length - 1];
-    var c = document.getElementById("ctl-any");
+    var c = $("ctl-any");
     c.querySelectorAll(".chip").forEach(function (b) { b.remove(); });
     anys.forEach(function (y) {
       var b = document.createElement("button");
@@ -213,28 +224,33 @@
     h += "<tr><td>Neutralització " + (S.b === "estat" ? "(dèficit de l'Estat, per població)" : "(superàvit o dèficit, per població)") + "</td>" +
       ILLES.map(function (i, k) { return cel(s[i].neutralitzacio, k); }).join("") + "</tr>";
     h += "<tr class='cap-bloc'><td><b>Saldo neutralitzat</b></td>" + ILLES.map(function (i, k) { return cel(s[i].saldo_neutralitzat, k, true); }).join("") + "</tr>";
-    document.getElementById("taula-detall").innerHTML = h + "</tbody>";
-    document.getElementById("detall-titol").textContent = "D'on surt el saldo, " + S.y;
-    document.getElementById("detall-sub").textContent = (perHab ? (S.u === "per_habitant_iph" ? "Euros per persona present (IPH)" : "Euros per habitant") : "Milions d'euros") +
+    $("taula-detall").innerHTML = h + "</tbody>";
+    $("detall-titol").textContent = "D'on surt el saldo, " + S.y;
+    $("detall-sub").textContent = (perHab ? (S.u === "per_habitant_iph" ? "Euros per persona present (IPH)" : "Euros per habitant") : "Milions d'euros") +
       ". " + BAL.filter(function (b) { return b[0] === S.b; })[0][1] + ", " + ENF.filter(function (x) { return x[0] === S.e; })[0][1].toLowerCase() +
       ". Passa el ratolí per damunt d'un concepte per veure com es reparteix entre illes.";
   }
 
-  fetch("data/balanca_illes.json").then(function (r) { return r.json(); }).then(function (d) {
+  fetch(DADES).then(function (r) { return r.json(); }).then(function (d) {
     DB = d; ILLES = d.illes;
-    chips("ctl-bal", BAL, "b", dibuixa);
-    chips("ctl-enf", ENF, "e", dibuixa);
+    // eix d'anys: del primer al darrer any amb dades de les balances que es poden triar
+    var tots = [];
+    BAL.forEach(function (b) { ENF.forEach(function (e) { tots = tots.concat(Object.keys(d.saldos[b[0] + "|" + e[0]] || {}).map(Number)); }); });
+    for (var a = Math.min.apply(null, tots); a <= Math.max.apply(null, tots); a++) ANYS.push(a);
+    if (BAL.length > 1) chips("ctl-bal", BAL, "b", dibuixa); else if ($("ctl-bal")) $("ctl-bal").style.display = "none";
+    if (BAL.length === 1 && BAL[0][0] === "estat") { if ($("ctl-enf")) $("ctl-enf").style.display = "none"; }
+    else chips("ctl-enf", ENF, "e", dibuixa);
     chips("ctl-uni", UNI, "u", dibuixa);
-    document.getElementById("llegenda").innerHTML = ILLES.map(function (i) {
+    $("llegenda").innerHTML = ILLES.map(function (i) {
       return "<span><svg width='26' height='10' aria-hidden='true'><line x1='1' y1='5' x2='25' y2='5' stroke='" + COL[i] +
         "' stroke-width='2'/><circle cx='13' cy='5' r='4' fill='" + COL[i] + "' stroke='#fff' stroke-width='2'/></svg> " + i + "</span>";
     }).join("");
     dibuixa();
-    var amplada = document.getElementById("evol").clientWidth, espera;
+    var amplada = $("evol").clientWidth, espera;
     window.addEventListener("resize", function () {
       clearTimeout(espera);
       espera = setTimeout(function () {
-        var w = document.getElementById("evol").clientWidth;
+        var w = $("evol").clientWidth;
         if (w !== amplada) { amplada = w; dibuixa(); }
       }, 150);
     });

@@ -3,7 +3,7 @@
 Execucio:  python3 scripts/balanca_illes.py
 Escriu la base de dades data/processed/balanca_illes.sqlite (taules saldos, detall, indicadors, qualitat i
 sensibilitat), les mateixes taules en CSV (data/processed/balanca_illes_<taula>.csv) i docs/data/balanca_illes.json
-per a la web. Metodologia i limitacions: BALANCA_ENTRE_ILLES.md, seccio 9.
+per a la web (amb copies de la base de dades i dels CSV de saldos i detall per descarregar). Metodologia i limitacions: BALANCA_ENTRE_ILLES.md, seccio 9.
 
 Tres balances (no es poden sumar entre elles: vegeu la nota):
 
@@ -24,6 +24,7 @@ Signe: saldo = despesa que rep l'illa - ingressos que hi paga (positiu: l'illa r
 import csv
 import itertools
 import json
+import shutil
 import sqlite3
 import sys
 from collections import defaultdict
@@ -795,17 +796,22 @@ def main():
            "qualitat": defaultdict(dict)}
     for r in T["saldos"]:
         web["saldos"][f"{r['balanca']}|{r['enfocament']}"].setdefault(r["any"], {})[r["illa"]] = {
-            k: round(r[k], 1) for k in ("poblacio", "poblacio_iph", "ingressos", "despeses", "saldo", "neutralitzacio",
-                                        "saldo_neutralitzat", "per_habitant", "per_habitant_iph")}
+            # milions d'euros amb tres decimals (milers d'euros): amb un sol decimal, el saldo per habitant de
+            # Formentera calculat a la taula de detall es desviaria uns euros del de la serie
+            **{k: round(r[k], 3) for k in ("ingressos", "despeses", "saldo", "neutralitzacio", "saldo_neutralitzat")},
+            **{k: round(r[k], 1) for k in ("poblacio", "poblacio_iph", "per_habitant", "per_habitant_iph")}}
     det = defaultdict(dict)
     for r in T["detall"]:
         det[(r["balanca"], r["enfocament"], r["any"], r["tipus"], r["concepte"], r["criteri"])][r["illa"]] = r["valor_meur"]
     for (b, e, a, t, c, k), v in det.items():
-        web["detall"][f"{b}|{e}|{a}"].append([t, c, k, [round(v[NOM[i]], 2) for i in ILLES]])
+        web["detall"][f"{b}|{e}|{a}"].append([t, c, k, [round(v[NOM[i]], 3) for i in ILLES]])
     for r in T["qualitat"]:
         web["qualitat"][f"{r['balanca']}|{r['any']}"][r["mesura"]] = r["valor"]
     (ROOT / "docs" / "data" / "balanca_illes.json").write_text(json.dumps(web, ensure_ascii=False, separators=(",", ":")),
                                                                encoding="utf-8")
+    # Copies per descarregar des de la web i l'Observatori
+    for nom in ("balanca_illes.sqlite", "balanca_illes_saldos.csv", "balanca_illes_detall.csv"):
+        shutil.copyfile(PROCESSED / nom, ROOT / "docs" / "data" / nom)
     # Resum per pantalla
     for bal, enf in (("govern", "CB"), ("govern", "FM"), ("govern_eell", "CB"), ("govern_eell", "FM"), ("estat", "CB")):
         print(f"\n{bal} {enf}: saldo neutralitzat, €/habitant")
