@@ -5,19 +5,22 @@ Escriu la base de dades data/processed/balanca_illes.sqlite (taules saldos, deta
 sensibilitat), les mateixes taules en CSV (data/processed/balanca_illes_<taula>.csv) i docs/data/balanca_illes.json
 per a la web (amb copies de la base de dades i dels CSV de saldos i detall per descarregar). Metodologia i limitacions: BALANCA_ENTRE_ILLES.md, seccio 9.
 
-Tres balances (no es poden sumar entre elles: vegeu la nota):
+Dues balances (no es poden sumar entre elles: vegeu la nota):
 
   govern       Govern de les Illes Balears (sector public administratiu consolidat: Administracio general, ATIB i
                IB-Salut) amb cada illa. Liquidacio del pressupost, 2014-2025. Ingressos i despeses no financers.
                Carrega-benefici (CB) i flux monetari (FM).
-  govern_eell  El mateix mes els consells insulars, els ajuntaments i la resta d'entitats locals (liquidacions de
-               CONPREL), consolidant les transferencies entre el Govern i les entitats locals. 2014-2024.
   estat        Administracio central (Estat, Seguretat Social i sistema de financament) amb cada illa: es reparteix
                entre les illes, partida per partida, el saldo de les Balears de l'estimacio propia d'aquesta web
                (scripts/ief_2021_2022.py), de manera que la suma reprodueix la xifra de les Balears. 2021-2022, CB.
 
 Nota: la balanca amb l'Estat compta com a despesa de l'Estat a cada illa el financament que transfereix al Govern i
-a les entitats locals, i aquest financament es el que despenen les balances govern i govern_eell.
+a les entitats locals, i el financament del Govern es el que despen la balanca govern.
+
+Els consells i els ajuntaments compten a la balanca govern nomes per les transferencies que reben del Govern (a l'illa
+de l'entitat). Els seus tributs i la seva despesa propia no hi entren, ni les transferencies que reben directament de
+l'Estat: no son part de la relacio de cada illa amb el Govern. Les liquidacions de les entitats locals (CONPREL)
+nomes s'usen per repartir entre illes, a la balanca estat, el que l'Estat transfereix als consells i ajuntaments.
 
 Signe: saldo = despesa que rep l'illa - ingressos que hi paga (positiu: l'illa rep mes del que aporta).
 """
@@ -428,7 +431,7 @@ def govern(any_, I, theta, son_espases=SON_ESPASES_ALTRES_ILLES):
             rep(g("1", "2", "3", "5", "6") - g("10", "11", "20", "21", "22", "28"), "pob"))
     afegeix("Transferències de l'Estat, de la UE i altres (fons del sistema inclosos)", "ingrés",
             "Recursos externs: per població", rep(g("4", "7") - g("46", "76"), "pob"))
-    afegeix("Transferències dels consells i ajuntaments", "ingrés", "Població (es consoliden amb les entitats locals)",
+    afegeix("Transferències dels consells i ajuntaments", "ingrés", "Població",
             rep(g("46", "76"), "pob"), eell=True)
     assert abs(sum(sum(f["CB"].values()) for f in files) - tot) < 0.01
 
@@ -608,38 +611,6 @@ def saldos(files, I, enf):
     return out
 
 
-def govern_eell(files_g, E, I):
-    """Consolida el Govern amb els consells i els ajuntaments. Les transferencies del Govern a les entitats locals es
-    resten tal com les registren les entitats que les reben (articles 45 i 75 d'ingressos, a l'illa de l'entitat): aixo
-    inclou les que fan els organismes i les empreses del Govern, que al pressupost del Govern no surten com a
-    transferencies a entitats locals sino com a transferencies a aquests organismes. La despesa que fan les entitats
-    locals amb aquests doblers es compta a la seva illa."""
-    # Les transferencies de les entitats locals al Govern (ingressos 46 i 76) no son ingressos nous: les entitats ja
-    # les compten com a ingressos propis o externs, i no compten com a despesa seva el que paguen al Govern (45 i 75)
-    files = [dict(f) for f in files_g if not (f["eell"] and f["tipus"] == "ingrés")]
-    pob = q(I["pob"])
-    caib = E["transferencies_caib"]
-    files.append(dict(concepte="Menys: transferències del Govern rebudes pels consells i ajuntaments", tipus="despesa",
-                      criteri="Illa de l'entitat que les rep (CONPREL)", CB={i: -caib[i] for i in ILLES},
-                      FM={i: -caib[i] for i in ILLES}, eell=False))
-    ent = E["transferencies_eell_rebudes"]
-    files.append(dict(concepte="Menys: transferències entre consells, ajuntaments i mancomunitats", tipus="despesa",
-                      criteri="Illa de l'entitat que les rep (CONPREL)", CB={i: -ent[i] for i in ILLES},
-                      FM={i: -ent[i] for i in ILLES}, eell=False))
-    for concepte, clau, tipus, criteri in (
-            ("Tributs i ingressos propis dels consells insulars", "ingressos_propis_consells", "ingrés", "Illa del consell"),
-            ("Tributs i ingressos propis dels ajuntaments", "ingressos_propis_ajuntaments", "ingrés", "Illa del municipi"),
-            ("Despesa dels consells insulars", "despesa_consells", "despesa", "Illa del consell"),
-            ("Despesa dels ajuntaments i altres entitats locals", "despesa_ajuntaments", "despesa", "Illa del municipi")):
-        files.append(dict(concepte=concepte, tipus=tipus, criteri=criteri, CB=dict(E[clau]), FM=dict(E[clau]),
-                          eell=False))
-    ext = sum(E["transferencies_externes"].values())
-    files.append(dict(concepte="Transferències de l'Estat i de la UE als consells i ajuntaments", tipus="ingrés",
-                      criteri="Recursos externs: per població", CB={i: ext * pob[i] for i in ILLES},
-                      FM={i: ext * pob[i] for i in ILLES}, eell=False))
-    return files
-
-
 # Fulls de les dades de base de l'IEF (els noms canvien d'un any a l'altre: el 2021, "Tributos ced. o comp."; el 2022,
 # "Impuestos ced y comp"). Un full que no sigui aqui atura el calcul, perque no se'n reparteixi cap partida per poblacio
 # per error.
@@ -720,6 +691,24 @@ NOM_IND = {"govern": "com la despesa del Govern a cada illa", "eell_estat": "tra
            "complements a mínims, protecció familiar)", "electricitat": "consum d'electricitat",
            "ports": "inversió de l'Autoritat Portuària a cada port", "pob65": "població de 65 anys o més",
            "societats": "consum, rendes del capital i d'activitats i salaris"}
+
+
+@lru_cache(None)
+def deflactor():
+    """(base, {any: P_base / P_any}): factor per passar d'euros corrents a euros constants del darrer any amb dades,
+    amb el deflactor del PIB d'Espanya (INE, Comptabilitat Regional: PIB a preus corrents, taula 82284, i taxa de
+    variacio en volum, taula 82286). El mateix metode que l'article (scripts/build_dataset.py), amb una altra base."""
+    def serie(t, filtre):
+        d = json.load(open(RAW / "ine" / f"tabla_{t}.json", encoding="utf-8"))
+        s = next(s for s in d if s["Nombre"].startswith("Total Nacional") and filtre in s["Nombre"])
+        return {int(x["Anyo"]): x["Valor"] for x in s["Data"] if x["Valor"] is not None}
+    pib, vol = serie(82284, "Dato base. Producto interior bruto"), serie(82286, "Tasa de Variación Interanual")
+    real = {min(pib): 1.0}
+    for y in range(min(pib) + 1, max(pib) + 1):
+        real[y] = real[y - 1] * (1 + vol[y] / 100)
+    p = {y: pib[y] / real[y] for y in real}
+    base = max(p)
+    return base, {y: p[base] / p[y] for y in p}
 
 
 def ports(any_):
@@ -823,17 +812,11 @@ def main():
             for i in ILLES:
                 T["indicadors"].append(dict(any=a, illa=NOM[i], indicador=k, valor=round(I[k][i], 2)))
         if a in ANYS_EELL:
-            E, imp = eell(a)
-            GE = govern_eell(G, E, I)
-            desa(a, "govern_eell", GE, I=I)
+            # Control: el que el Govern transfereix a les entitats locals de cada illa i el que elles declaren rebut
+            E, _ = eell(a)
             trans_g = sum(sum(f["CB"].values()) for f in G if f["eell"] and f["tipus"] == "despesa")
-            qual(a, "govern_eell", dict(
-                transferencies_govern_a_eell=trans_g, transferencies_caib_rebudes_eell=sum(E["transferencies_caib"].values()),
-                transferencies_entre_eell_fetes=sum(E["transferencies_eell_fetes"].values()),
-                transferencies_entre_eell_rebudes=sum(E["transferencies_eell_rebudes"].values()),
-                despesa_eell_imputada=sum(E["despesa_imputada"].values()) / sum(E["despesa_total"].values()),
-                **{f"despesa_eell_imputada_{NOM[i]}": E["despesa_imputada"][i] / E["despesa_total"][i] for i in ILLES},
-                entitats_imputades="; ".join(imp)))
+            qual(a, "govern", dict(transferencies_govern_a_eell=trans_g,
+                                   transferencies_caib_rebudes_eell=sum(E["transferencies_caib"].values())))
         if a in ANYS_ESTAT:
             qg_cb = q({i: sum(f["CB"][i] for f in G if f["tipus"] == "despesa") for i in ILLES})
             Ee = q(eell(a)[0]["transferencies_estat"]) if a in ANYS_EELL else q(I["pob"])
@@ -873,13 +856,20 @@ def main():
         web["detall"][f"{b}|{e}|{a}"].append([t, c, k, [round(v[NOM[i]], 3) for i in ILLES]])
     for r in T["qualitat"]:
         web["qualitat"][f"{r['balanca']}|{r['any']}"][r["mesura"]] = r["valor"]
+    # Euros constants: la web multiplica els imports de cada any per aquest factor
+    base, fd = deflactor()
+    anys_web = sorted({r["any"] for r in T["saldos"]})
+    assert all(a in fd for a in anys_web), "falta el deflactor d'algun any"
+    web["preus"] = {"base": base, "factor": {str(a): round(fd[a], 5) for a in anys_web},
+                    "descripcio": f"Multiplicador per passar d'euros corrents de cada any a euros constants de {base}: "
+                                  "P_base / P_any, amb el deflactor del PIB d'Espanya (INE, Comptabilitat Regional)."}
     (ROOT / "docs" / "data" / "balanca_illes.json").write_text(json.dumps(web, ensure_ascii=False, separators=(",", ":")),
                                                                encoding="utf-8")
     # Copies per descarregar des de la web i l'Observatori
     for nom in ("balanca_illes.sqlite", "balanca_illes_saldos.csv", "balanca_illes_detall.csv"):
         shutil.copyfile(PROCESSED / nom, ROOT / "docs" / "data" / nom)
     # Resum per pantalla
-    for bal, enf in (("govern", "CB"), ("govern", "FM"), ("govern_eell", "CB"), ("govern_eell", "FM"), ("estat", "CB")):
+    for bal, enf in (("govern", "CB"), ("govern", "FM"), ("estat", "CB")):
         print(f"\n{bal} {enf}: saldo neutralitzat, €/habitant")
         print("       " + "".join(f"{NOM[i]:>11s}" for i in ILLES))
         anys = sorted({r["any"] for r in T["saldos"] if r["balanca"] == bal})
@@ -891,7 +881,7 @@ def main():
         if r["mesura"] in ("despesa_amb_dada_illa", "escala_partides_agib", "escala_ibsalut", "theta_turistes",
                            "codi_illa_imputat_any", "transferencies_govern_a_eell", "transferencies_caib_rebudes_eell",
                            "transferencies_entre_eell_fetes", "transferencies_entre_eell_rebudes",
-                           "despesa_eell_imputada", "despesa_eell_imputada_Formentera", "entitats_imputades", "saldo_neutralitzat_balears",
+                           "saldo_neutralitzat_balears",
                            "saldo_neutralitzat_illes", "no_repartit_despeses"):
             print(" ", r["any"], r["balanca"], r["mesura"], r["valor"] if isinstance(r["valor"], str) else round(r["valor"], 3))
     print("\nescrit", db)
