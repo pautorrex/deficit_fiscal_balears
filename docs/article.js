@@ -8,6 +8,9 @@
   var ANYS_IVA = [2011, 2014, 2021, 2022];
   var RESSALTA = ["MD", "CT", "VC", "AN", "CN"];
   var UNITATS = [["pct_pib", "% del PIB"], ["eur_hab", "Euros per habitant"], ["meur", "Milions d'euros"]];
+  // euros constants: multiplicador d'euros corrents a euros de la base (saldos.json, "preus")
+  var PREUS = "c22", BASE = 2022, FACT = {};
+  var escala = function (v, y, m) { return v == null ? null : PREUS === "c22" && m !== "pct_pib" ? v * FACT[y] : v; };
   var NS = "http://www.w3.org/2000/svg";
   var DB, NOM, TERR, ALT = {};
   var E1 = { m: "pct_pib" }, E = { m: "pct_pib", h: "" }, R = { m: "pct_pib", y: 2022, c: "min" };
@@ -35,9 +38,12 @@
 
   // ---------------------------------------------------------------- dades
   var fila = function (t, y) { return DB.get(t + "|" + y); };
-  var val = function (t, y, m) { var r = fila(t, y); return r ? r["n_pob_" + m] : null; };
+  // tal com els publiquen les fonts (euros corrents): per a les xifres del text
+  var valCorr = function (t, y, m) { var r = fila(t, y); return r ? r["n_pob_" + m] : null; };
+  var altCorr = function (t, y, m) { return ALT[y] && ALT[y][t] ? ALT[y][t][m] : null; };
+  var val = function (t, y, m) { return escala(valCorr(t, y, m), y, m); };
   // variant amb l'IVA, els especials i l'ITP imputats on es paguen (consum territorial), tots els anys
-  var alt = function (t, y, m) { return ALT[y] && ALT[y][t] ? ALT[y][t][m] : null; };
+  var alt = function (t, y, m) { return escala(altCorr(t, y, m), y, m); };
   function ordenats(y, m, fn) {
     fn = fn || val;
     return TERR.map(function (t) { return { t: t, v: fn(t, y, m) }; })
@@ -94,11 +100,11 @@
   function omple() {
     document.querySelectorAll("[data-v]").forEach(function (e) {
       var s = e.getAttribute("data-v").split("|");
-      e.textContent = fmt(val(s[0], +s[1], s[2]), s[2], s[3] === "abs");
+      e.textContent = fmt(valCorr(s[0], +s[1], s[2]), s[2], s[3] === "abs");
     });
     document.querySelectorAll("[data-alt]").forEach(function (e) {
       var s = e.getAttribute("data-alt").split("|");
-      e.textContent = fmt(alt(s[0], +s[1], s[2]), s[2], s[3] === "abs");
+      e.textContent = fmt(altCorr(s[0], +s[1], s[2]), s[2], s[3] === "abs");
     });
     var rang = function (fn) { return [2011, 2012, 2013, 2014].map(function (y) { return fn("IB", y, "pct_pib"); }); };
     var v = { v: rang(val), alt: rang(alt) };
@@ -283,7 +289,7 @@
         ANYS_IVA.map(function (y) { return "<td class='num'>" + fmt(fn("IB", y, m), m).replace(/ (M€|€)$/, "") + "</td>"; }).join("") + "</tr>";
     };
     var th = document.querySelector("#taula-iva thead th");
-    if (th) th.textContent = { pct_pib: "% del PIB", eur_hab: "€/hab.", meur: "M€" }[m];
+    if (th) th.textContent = { pct_pib: "% del PIB", eur_hab: "€/hab.", meur: "M€" }[m] + (m !== "pct_pib" && PREUS === "c22" ? " de " + BASE : "");
     tb.innerHTML = f("Residents", val) + f("Territorial", alt, "alt");
   }
 
@@ -344,6 +350,7 @@
   function taula(y, fr) {
     fr = fr || fila;
     var t = document.getElementById("taula");
+    var tn = document.getElementById("taula-nota"); if (tn) tn.textContent = "Imports en euros corrents, tal com els publiquen les fonts.";
     t.querySelector("thead").innerHTML = "<tr><th>Comunitat</th><th class='num'>Ingressos (M€)</th><th class='num'>Despeses (M€)</th>" +
       "<th class='num'>Saldo (M€)</th><th class='num'>% del PIB</th><th class='num'>€ per habitant</th></tr>";
     var tb = t.querySelector("tbody"); tb.innerHTML = "";
@@ -362,10 +369,11 @@
 
   // ---------------------------------------------------------------- càrrega
   var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  Promise.all([fetch("data/saldos.json?v=12").then(function (r) { return r.json(); }), fonts,
+  Promise.all([fetch("data/saldos.json?v=13").then(function (r) { return r.json(); }), fonts,
     fetch("data/variant_iva_turistes.json?v=12").then(function (r) { return r.json(); }).catch(function () { return { anys: {} }; })
   ]).then(function (res) {
     var raw = res[0];
+    if (raw.preus) { BASE = raw.preus.base; FACT = raw.preus.factor; }
     ALT = res[2].anys || {};
     NOM = raw.territoris;
     DB = new Map();
@@ -375,13 +383,33 @@
     });
     TERR = Array.from(new Set(Array.from(DB.values()).map(function (o) { return o.territori; })));
     omple();
-    chips("ctl-mesura-e", UNITATS, E1.m, function (v) { E1.m = v; evolIB(); taulaIva(); });
-    chips("ctl-mesura-p", UNITATS, E.m, function (v) { E.m = v; evolucio(); });
+    var PREUS_ID = { e: function () { return E1.m; }, p: function () { return E.m; }, r: function () { return R.m; } };
+    var nota = function () {
+      return PREUS === "c22"
+        ? "En euros de " + BASE + ": corregeix la inflació amb el deflactor del PIB de l'INE. Càlcul propi: les fonts publiquen en euros corrents."
+        : "En euros corrents, tal com els publiquen les fonts: no corregeix la inflació.";
+    };
+    var preusVisibles = function () {
+      Object.keys(PREUS_ID).forEach(function (k) {
+        var on = PREUS_ID[k]() !== "pct_pib";
+        document.getElementById("ctl-preus-" + k).hidden = !on;
+        var n = document.getElementById("preus-nota-" + k); n.hidden = !on; n.textContent = on ? nota() : "";
+      });
+    };
+    Object.keys(PREUS_ID).forEach(function (k) {
+      chips("ctl-preus-" + k, [["c22", "de " + BASE], ["corr", "corrents"]], PREUS, function (v) {
+        PREUS = v;
+        document.querySelectorAll("[id^='ctl-preus-'] .chip").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === v); });
+        preusVisibles(); evolIB(); evolucio(); ranquing(); taulaIva();
+      });
+    });
+    chips("ctl-mesura-e", UNITATS, E1.m, function (v) { E1.m = v; preusVisibles(); evolIB(); taulaIva(); });
+    chips("ctl-mesura-p", UNITATS, E.m, function (v) { E.m = v; preusVisibles(); evolucio(); });
     chips("ctl-ressalta", [["", "Cap"]].concat(RESSALTA.map(function (t) { return [t, NOM[t], INK]; })), E.h, function (v) { E.h = v; evolucio(); });
     chips("ctl-criteri", CRITERIS, R.c, function (v) { R.c = v; ranquing(); });
     chips("ctl-any", ANYS.slice().reverse().map(function (y) { return [y, String(y)]; }), R.y, function (v) { R.y = +v; ranquing(); });
-    chips("ctl-mesura-r", UNITATS, R.m, function (v) { R.m = v; ranquing(); });
-    evolIB(); evolucio(); ranquing(); taulaIva();
+    chips("ctl-mesura-r", UNITATS, R.m, function (v) { R.m = v; preusVisibles(); ranquing(); });
+    preusVisibles(); evolIB(); evolucio(); ranquing(); taulaIva();
     var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(function () { evolIB(); evolucio(); ranquing(); }, 120); });
   }).catch(function (e) {
     document.getElementById("evol").textContent = "No s'han pogut carregar les dades.";

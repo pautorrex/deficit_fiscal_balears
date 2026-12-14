@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="article.css?v=13"/>
+<link rel="stylesheet" href="article.css?v=14"/>
 </head>
 <body>
 
@@ -52,6 +52,8 @@
     <p class="fig-titol" id="titol-evol">El saldo fiscal de les Balears amb els dos criteris, 2011-2022</p>
     <p class="fig-sub">El que els residents de les Illes aporten a l'Administració central menys el que en reben, un cop repartit per població el dèficit de l'Estat. Zero és la mitjana. L'ombra és la diferència entre els dos criteris: on es compten l'IVA, els impostos especials i l'ITP.</p>
     <div class="controls" id="ctl-mesura-e" role="group" aria-label="Unitat"><span class="lbl">Unitat</span></div>
+    <div class="controls" id="ctl-preus-e" role="group" aria-label="Preus" hidden><span class="lbl">Euros</span></div>
+    <p class="chart-foot preus-nota" id="preus-nota-e" hidden></p>
     <p class="llegenda-evol"><span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#b3261e" stroke-width="2.75"/></svg> Consum dels residents</span><span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#b3261e" stroke-width="2" stroke-dasharray="5 4"/></svg> Consum territorial</span></p>
     <div class="grafic" id="evol-ib"><div class="tip" role="status"></div></div>
     <p class="chart-foot">Punts plens: xifres d'Hisenda. Punts buits, sobre fons gris, i quadrats: estimació pròpia. Hisenda només va calcular el consum dels residents; el consum territorial és una estimació pròpia tots els anys. Del 2015 al 2020 no hi ha dades.</p>
@@ -84,6 +86,8 @@
     <p class="fig-titol" id="titol-panells">Saldo fiscal de les comunitats amb cada criteri, 2011-2022</p>
     <p class="fig-sub">Les Balears, en vermell; la resta de comunitats de règim comú, en gris. Els dos gràfics tenen la mateixa escala. Zero és la mitjana. Toca una línia o tria una comunitat per comparar-la.</p>
     <div class="controls" id="ctl-mesura-p" role="group" aria-label="Unitat"><span class="lbl">Unitat</span></div>
+    <div class="controls" id="ctl-preus-p" role="group" aria-label="Preus" hidden><span class="lbl">Euros</span></div>
+    <p class="chart-foot preus-nota" id="preus-nota-p" hidden></p>
     <div class="controls" id="ctl-ressalta" role="group" aria-label="Compara amb una comunitat"><span class="lbl">Compara</span></div>
     <div class="panells">
       <div class="panell">
@@ -105,11 +109,14 @@
     <div class="controls" id="ctl-criteri" role="group" aria-label="Criteri per a l'IVA"><span class="lbl">Criteri</span></div>
     <div class="controls" id="ctl-any" role="group" aria-label="Any"><span class="lbl">Any</span></div>
     <div class="controls" id="ctl-mesura-r" role="group" aria-label="Unitat"><span class="lbl">Unitat</span></div>
+    <div class="controls" id="ctl-preus-r" role="group" aria-label="Preus" hidden><span class="lbl">Euros</span></div>
+    <p class="chart-foot preus-nota" id="preus-nota-r" hidden></p>
     <div class="grafic" id="rank"><div class="tip" role="status"></div></div>
     <p class="fig-font" id="rank-font"></p>
     <details class="taula">
       <summary>Taula de dades d'aquest any</summary>
       <div class="taula-wrap"><table id="taula"><thead></thead><tbody></tbody></table></div>
+      <p class="chart-foot" id="taula-nota"></p>
     </details>
   </figure>
 
@@ -161,6 +168,7 @@
         <li><b>ITP i actes jurídics documentats:</b> com a l'SCPT, segons la residència del comprador. A les Balears, la part que paguen compradors no residents a les Illes (s'estima en un 25%) es reparteix per població. El 2022 es parteix de la recaptació real de cada comunitat (FEDEA, quadre A.4), perquè el fitxer de l'IEF hi dona la normativa en alguns casos. La resta de tributs cedits (successions, patrimoni…), allà on els recapta cada comunitat, que és on resideix el contribuent.</li>
       </ul>
       <p>Es consolida amb la Unió Europea: no es compta ni l'aportació al pressupost comunitari ni els fons que se'n reben. Les xifres del finançament autonòmic són en termes de caixa, com a l'SCPT.</p>
+      <p><b>Euros de 2022.</b> En euros per habitant i en milions d'euros, els gràfics mostren per defecte euros constants de 2022, perquè els imports d'anys diferents siguin comparables. Es fa servir el deflactor del PIB d'Espanya de l'INE: entre el 2011 i el 2022, els preus pugen un 13,8%. És càlcul propi, perquè les fonts publiquen en euros corrents. Amb el botó «corrents» es tornen a veure tal com es publiquen, i la taula de dades i les xifres del text són sempre en euros corrents. El % del PIB no canvia, perquè no depèn de la inflació, i l'ordre de les comunitats d'un mateix any tampoc.</p>
       <p><b>2011-2014.</b> Són els ingressos i les despeses de cada comunitat que va publicar Hisenda a l'SCPT. Només s'ha recalculat la neutralització sense Navarra ni el País Basc, per tenir el mateix perímetre que el 2021-2022. Hisenda només va calcular el consum dels residents. El consum territorial és una estimació pròpia: es mantenen els totals de l'IVA, dels impostos especials (sense l'electricitat) i de l'ITP que va repartir l'SCPT, i es reparteixen de nou. L'IVA i els especials, amb els indicadors de la liquidació del sistema de finançament de cada any (quadres 1.9.3.3 i 1.8.2: <a href="https://www.hacienda.gob.es/CDI/Sist%20Financiacion%20y%20Deuda/Informaci%C3%B3nCCAA/Cuadros_Liquidaci%C3%B3n_2011.pdf">2011</a>, <a href="https://www.hacienda.gob.es/CDI/Sist%20Financiacion%20y%20Deuda/Informaci%C3%B3nCCAA/Cuadros_Liquidaci%C3%B3n_2012.pdf">2012</a>, <a href="https://www.hacienda.gob.es/CDI/Sist%20Financiacion%20y%20Deuda/Informaci%C3%B3nCCAA/Cuadros_Liquidaci%C3%B3n_2013.pdf">2013</a> i <a href="https://www.hacienda.gob.es/CDI/Sist%20Financiacion%20y%20Deuda/Informaci%C3%B3nCCAA/Cuadros_Liquidaci%C3%B3n_2014.pdf">2014</a>). L'ITP, segons la recaptació real de cada comunitat (de la Fuente: <a href="https://ddd.uab.cat/pub/worpap/2013/hdl_2072_250494/93413.pdf">2011</a>, <a href="https://www.bbvaresearch.com/wp-content/uploads/2014/09/WP14-22_Liq-Note.pdf">2012</a> i <a href="https://documentos.fedea.net/pubs/eee/eee2016-28.pdf">2014</a>). Del 2013 no s'ha trobat la recaptació de l'ITP per comunitats, i s'ha fet servir la mitjana de les quotes del 2012 i el 2014.</p>
       <p><b>Sensibilitat</b> (Balears, % del PIB, 2021 / 2022, amb el consum dels residents; entre parèntesis, amb el consum territorial):</p>
       <ul>
@@ -179,6 +187,6 @@
 </article>
 
 <footer>© 2026 Pau Torres · <a href="/#blog">Blog</a></footer>
-<script src="article.js?v=13"></script>
+<script src="article.js?v=14"></script>
 </body>
 </html>
