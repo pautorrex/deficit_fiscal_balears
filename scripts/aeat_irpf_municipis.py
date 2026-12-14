@@ -1,7 +1,7 @@
 """Descarrega les dades de l'IRPF per municipi de les Illes Balears de l'Estadistica de declarants de l'IRPF
 per municipis de l'AEAT (llocs web estatics "jrubik", una pagina per filtre).
 
-Execucio:  python3 scripts/aeat_irpf_municipis.py 2021 2022
+Execucio:  python3 scripts/aeat_irpf_municipis.py 2021 2022   (sense arguments: tots els anys d'ANYS que no hi siguin)
 Escriu data/raw/illes/aeat_irpf_municipis_<any>.csv (una fila per municipi, mes la de la provincia i
 l'"Agrupacion municipios pequenos-07", que agrega els de menys de 1.000 habitants: tots son de Mallorca).
 Els imports son en euros, tal com els publica l'AEAT.
@@ -18,13 +18,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import RAW  # noqa: E402
 
 BASE = "https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/Publicaciones/sites/irpfmunicipios/{}/"
-# Pagina d'entrada de cada any (qualsevol pagina del lloc serveix: des d'aqui se segueixen els menus)
-ENTRADA = {2021: "doc-printf8b2db0d19a973b8904ad0584b963d721ca0f7cf.html",
-           2022: "doc-printf42539b366c23a4b25e9e12da806d70bd2136953a.html"}
+# Pagina d'entrada de cada any: des d'aqui se segueixen els menus
+ENTRADA = "home.html"
+ANYS = range(2013, 2025)
 VARS = ["NÚMERO DE DECLARACIONES", "NÚMERO DE HABITANTES", "RENTA BRUTA MEDIA", "RENTA DISPONIBLE MEDIA",
         "RENTAS DEL TRABAJO", "RENTAS DEL CAPITAL MOBILIARIO", "RENTAS DE BIENES INMUEBLES NO AFECTOS A ACTIV. ECONÓMICAS",
         "RENTAS DE ACTIVIDADES ECONÓMICAS", "GANANCIAS PATRIMONIALES NETAS", "RENTAS EXENTAS", "RENTA BRUTA",
         "COTIZACIONES SOCIALES DE LA SEGURIDAD SOCIAL", "CUOTA RESULTANTE DE LA AUTOLIQUIDACIÓN", "RENTA DISPONIBLE"]
+
+
+# Variables que hi ha tots els anys (les altres, si no hi son, queden en blanc)
+OBLIGATORIES = ["NÚMERO DE HABITANTES", "RENTA BRUTA", "RENTAS DEL TRABAJO", "RENTAS DEL CAPITAL MOBILIARIO",
+                "RENTAS DE BIENES INMUEBLES NO AFECTOS A ACTIV. ECONÓMICAS", "RENTAS DE ACTIVIDADES ECONÓMICAS",
+                "GANANCIAS PATRIMONIALES NETAS", "CUOTA RESULTANTE DE LA AUTOLIQUIDACIÓN"]
 
 
 def get(url):
@@ -51,26 +57,28 @@ def text(s):
 
 def valors(s):
     L = text(s)
-    i = L.index("Esquina")
+    i = L.index("Esquina") if "Esquina" in L else L.index("NÚMERO DE DECLARACIONES")  # fins al 2016 no hi ha "Esquina"
     out = {}
     for k, v in zip(L[i:], L[i + 1:]):
         if k in VARS and k not in out and re.fullmatch(r"-?[\d.]+", v):
             out[k] = int(v.replace(".", ""))
-    assert set(out) == set(VARS), set(VARS) - set(out)
-    return out
+    falten = set(VARS) - set(out)
+    assert not falten & set(OBLIGATORIES), falten
+    return {k: out.get(k, "") for k in VARS}
 
 
 def descarrega(any_):
     b = BASE.format(any_)
-    s = get(b + ENTRADA[any_])
+    s = get(b + ENTRADA)
     mapa = re.search(r'href="(mapa[^"]+\.html)"', s).group(1)
     s = get(b + mapa)
     amb = next(h for h, t in enllacos(s) if t.startswith("Datos municipales por ámbito territorial"))
     s = get(b + amb)
-    ccaa = next(h for h, t in enllacos(s) if t == "Balears, Illes")
+    nom = ("Balears, Illes", "Illes Balears")  # fins al 2015, "Illes Balears"
+    ccaa = next(h for h, t in enllacos(s) if t in nom)
     s = get(b + ccaa)
     # el menu de provincies apareix despres del de comunitats: l'enllac "Balears, Illes" que no es el de la comunitat
-    prov = next(h for h, t in enllacos(s) if t == "Balears, Illes" and h != ccaa)
+    prov = next(h for h, t in enllacos(s) if t in nom and h != ccaa)
     s = get(b + prov)
     files = [dict(codi="07", municipi="Balears, Illes (provincia)", url=b + prov, **valors(s))]
     munis = [(h, t) for h, t in enllacos(s) if re.search(r"-07\d{3}$|pequeños-07$", t)]
@@ -92,5 +100,8 @@ def descarrega(any_):
 
 
 if __name__ == "__main__":
-    for a in sys.argv[1:] or ENTRADA:
-        descarrega(int(a))
+    for a in sys.argv[1:] or [a for a in ANYS if not (RAW / "illes" / f"aeat_irpf_municipis_{a}.csv").exists()]:
+        try:
+            descarrega(int(a))
+        except Exception as e:  # p. ex., un any encara no publicat
+            print(a, "no descarregat:", repr(e)[:200])

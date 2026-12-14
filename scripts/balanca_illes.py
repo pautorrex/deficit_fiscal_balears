@@ -1,26 +1,33 @@
-"""Primera estimacio de la balanca fiscal de cada illa (Mallorca, Menorca, Eivissa i Formentera), 2022.
+"""Balanca fiscal de cada illa (Mallorca, Menorca, Eivissa i Formentera): serie temporal.
 
 Execucio:  python3 scripts/balanca_illes.py
-Escriu data/processed/balanca_illes_2022.csv (format llarg) i imprimeix les taules. Metodologia i limitacions: BALANCA_ENTRE_ILLES.md, seccio 9.
+Escriu la base de dades data/processed/balanca_illes.sqlite (taules saldos, detall, indicadors, qualitat i
+sensibilitat), les mateixes taules en CSV (data/processed/balanca_illes_<taula>.csv) i docs/data/balanca_illes.json
+per a la web. Metodologia i limitacions: BALANCA_ENTRE_ILLES.md, seccio 9.
 
-Dues balances, que no es poden sumar (la segona inclou com a despesa de l'Estat el que transfereix al Govern):
+Tres balances (no es poden sumar entre elles: vegeu la nota):
 
-A. Govern de les Illes Balears (sector public administratiu consolidat: Administracio general, ATIB i IB-Salut)
-   amb cada illa. Liquidacio del pressupost de 2022. Ingressos i despeses no financers.
-   - Despesa: les partides que porten codi d'illa (classificacio territorial del pressupost: 10/11 Mallorca i Palma,
-     20 Menorca, 30/31 Eivissa i Eivissa ciutat, 40 Formentera) s'hi assignen directament; l'IB-Salut, per gerencies;
-     la resta, amb indicadors segons el programa.
-   - Ingressos: cada tribut amb un indicador d'incidencia; les transferencies de l'Estat i de la UE, per poblacio.
-   - Dos enfocaments: carrega-benefici (CB) i flux monetari (FM).
+  govern       Govern de les Illes Balears (sector public administratiu consolidat: Administracio general, ATIB i
+               IB-Salut) amb cada illa. Liquidacio del pressupost, 2014-2025. Ingressos i despeses no financers.
+               Carrega-benefici (CB) i flux monetari (FM).
+  govern_eell  El mateix mes els consells insulars, els ajuntaments i la resta d'entitats locals (liquidacions de
+               CONPREL), consolidant les transferencies entre el Govern i les entitats locals. 2014-2024.
+  estat        Administracio central (Estat, Seguretat Social i sistema de financament) amb cada illa: es reparteix
+               entre les illes, partida per partida, el saldo de les Balears de l'estimacio propia d'aquesta web
+               (scripts/ief_2021_2022.py), de manera que la suma reprodueix la xifra de les Balears. 2021-2022, CB.
 
-B. Administracio central (Estat, Seguretat Social i sistema de financament) amb cada illa: es reparteix entre les
-   illes, partida per partida, el resultat de les Balears de l'estimacio propia del 2022 (scripts/ief_2021_2022.py),
-   de manera que la suma de les illes reprodueix exactament la xifra de les Balears. Nomes carrega-benefici.
+Nota: la balanca amb l'Estat compta com a despesa de l'Estat a cada illa el financament que transfereix al Govern i
+a les entitats locals, i aquest financament es el que despenen les balances govern i govern_eell.
+
+Signe: saldo = despesa que rep l'illa - ingressos que hi paga (positiu: l'illa rep mes del que aporta).
 """
 import csv
+import itertools
 import json
+import sqlite3
 import sys
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import openpyxl
@@ -28,10 +35,11 @@ import openpyxl
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import RAW, ROOT, PROCESSED  # noqa: E402
 
-ANY = 2022
 D = RAW / "illes"
 ILLES = ["MA", "ME", "EI", "FO"]
 NOM = {"MA": "Mallorca", "ME": "Menorca", "EI": "Eivissa", "FO": "Formentera"}
+ANYS_GOVERN = range(2014, 2026)
+ANYS_ESTAT = (2021, 2022)
 MUNI = {  # codi INE -> illa (la resta de municipis, i l'agrupacio dels petits, son de Mallorca)
     **{c: "ME" for c in ("07002", "07015", "07064", "07023", "07032", "07037", "07902", "07052")},
     **{c: "EI" for c in ("07026", "07046", "07050", "07048", "07054")},
@@ -42,7 +50,7 @@ NOMS_EI = {"Eivissa", "Sant Antoni de Portmany", "Sant Joan de Labritja", "Sant 
            "Santa Eulària des Riu"}
 
 # Part de l'activitat de Son Espases que atén residents de Menorca, Eivissa i Formentera (hospital de referència).
-# Supòsit, a falta del CMBD per illa de residència del pacient (proves: 3 % i 10 %).
+# Supòsit, a falta del CMBD per illa de residència del pacient (sensibilitat: 0, 3 i 10 %).
 SON_ESPASES_ALTRES_ILLES = 0.06
 # Part de l'ITP i AJD que paguen compradors no residents a les Illes (mateix supòsit que scripts/ief_2021_2022.py)
 ITP_NORES = 0.25
@@ -61,9 +69,31 @@ def q(ind):
     return {i: ind[i] / s for i in ILLES}
 
 
+def zero():
+    return {i: 0.0 for i in ILLES}
+
+
+def mes_proper(any_, disponibles):
+    """L'any disponible mes proper (a igual distancia, el mes recent)."""
+    return min(disponibles, key=lambda a: (abs(a - any_), -a))
+
+
+def files_xlsx(p):
+    wb = openpyxl.load_workbook(p, read_only=True, data_only=True)
+    return list(wb.worksheets[0].iter_rows(values_only=True))
+
+
+def codi(cel):
+    return str(cel).split(".-")[0].strip()
+
+
 # ------------------------------------------------------------------------------------------------------------------
-# Indicadors per illa
+# Indicadors per illa (cada font, l'any mes proper al calculat si no n'hi ha de l'any)
 # ------------------------------------------------------------------------------------------------------------------
+ANYS_AEAT = sorted(int(p.stem[-4:]) for p in D.glob("aeat_irpf_municipis_*.csv"))
+
+
+@lru_cache(None)
 def aeat(any_):
     out = defaultdict(lambda: defaultdict(float))
     for r in csv.DictReader(open(D / f"aeat_irpf_municipis_{any_}.csv", encoding="utf-8")):
@@ -71,25 +101,31 @@ def aeat(any_):
             continue
         i = illa_codi(r["codi"])
         for k, v in r.items():
-            if k not in ("codi", "municipi", "url") and "MEDIA" not in k:
+            if k not in ("codi", "municipi", "url") and "MEDIA" not in k and v != "":
                 out[k][i] += float(v)
     return out
 
 
-def adrh(any_):
-    """Renda (bruta i neta), fonts d'ingressos i estructura d'edat per illa (INE, Atles de renda de les llars)."""
+@lru_cache(None)
+def adrh_series():
     def series(t):
         d = json.load(open(D / f"ine_adrh_{t}_municipis.json", encoding="utf-8"))
-        out = {}
+        out = defaultdict(dict)
         for s in d:
             mun, resta = s["Nombre"].split(". ", 1)
-            v = [p["Valor"] for p in s["Data"] if p["Anyo"] == any_]
-            if v and v[0] is not None:
-                out[(mun, resta.strip())] = v[0]
+            for p in s["Data"]:
+                if p["Valor"] is not None:
+                    out[p["Anyo"]][(mun, resta.strip())] = p["Valor"]
         return out
-    R, F, P = series(30887), series(30888), series(30895)
-    munis = {m for m, _ in P}
-    assert len(munis) == 67, len(munis)
+    return series(30887), series(30888), series(30895)
+
+
+@lru_cache(None)
+def adrh(any_):
+    """Renda (bruta i neta), fonts d'ingressos i estructura d'edat per illa (INE, Atles de renda de les llars)."""
+    R, F, P = (s[any_] for s in adrh_series())
+    munis = {m for m, k in P if k == "Población. Dato base."}
+    assert len(munis) == 67, (any_, len(munis))
     out = defaultdict(lambda: defaultdict(float))
     for m in munis:
         i = illa_nom(m)
@@ -97,65 +133,144 @@ def adrh(any_):
         rb = R[(m, "Dato base. Renta bruta media por persona.")] * pob
         rn = R[(m, "Dato base. Renta neta media por persona.")] * pob
         pct = {k: F.get((m, f"Porcentaje. Fuente de ingreso: {k}."), 0.0) / 100 for k in
-               ("salario", "pensiones", "prestaciones por desempleo", "otras prestaciones", "otros ingresos")}
-        out["pob_adrh"][i] += pob
-        out["renda_bruta_adrh"][i] += rb
+               ("salario", "pensiones", "prestaciones por desempleo")}
         out["renda_neta"][i] += rn
         out["salaris"][i] += rb * pct["salario"]
         out["pensions"][i] += rb * pct["pensiones"]
         out["atur"][i] += rb * pct["prestaciones por desempleo"]
-        out["altres_prestacions"][i] += rb * pct["otras prestaciones"]
         out["pob65"][i] += pob * P[(m, "Porcentaje de población de 65 y más años. Dato base.")] / 100
         out["menors"][i] += pob * P[(m, "Porcentaje de población menor de 18 años. Dato base.")] / 100
     return out
 
 
-def ibestat(fitxer, filtre):
+@lru_cache(None)
+def ibestat(fitxer):
     d = json.load(open(D / fitxer, encoding="utf-8"))
     dims = d["data"]["dimensions"]["dimension"]
     codes = [[r["code"] for r in x["representations"]["representation"]] for x in dims]
     noms = [x["dimensionId"] for x in dims]
     obs = d["data"]["observations"].split(" | ")
-    import itertools
-    out = {}
+    out = []
     for k, v in zip(itertools.product(*codes), obs):
-        kk = dict(zip(noms, k))
-        if all(kk.get(a) == b for a, b in filtre.items()) and v.strip() not in ("", "."):
-            out[kk["TERRITORIO"]] = float(v)
+        if v.strip() not in ("", "."):
+            out.append((dict(zip(noms, k)), float(v)))
     return out
 
 
-def indicadors(any_=ANY):
-    A, R = aeat(any_), adrh(any_)
+def ibestat_any(fitxer, filtre):
+    """{any: {territori: valor}} de les observacions anuals que compleixen el filtre."""
+    out = defaultdict(dict)
+    for kk, v in ibestat(fitxer):
+        t = kk["TIME_PERIOD"]
+        if len(t) == 4 and all(kk.get(a) == b for a, b in filtre.items()):
+            out[int(t)][kk["TERRITORIO"]] = v
+    return out
+
+
+def consum_llars_ib(any_, renda_neta_ib):
+    """Consum final de les llars residents a les Balears (M EUR): indicador de l'IEF (2021 i 2022); els altres
+    anys, el de l'any de l'IEF mes proper, escalat amb la renda neta de les llars (ADRH)."""
+    import ief_2021_2022 as ief
+    a = mes_proper(any_, (2021, 2022))
+    C = ief.criteris(RAW / "ief_2021_2022" / f"{a}_bd_criterios.xlsx")
+    c = ief.crit(C, "Gasto en consumo final de los hogares", "Consumo final de los hogares")["IB"] / 1000
+    return c if a == any_ else c * renda_neta_ib(any_) / renda_neta_ib(a)
+
+
+@lru_cache(None)
+def indicadors(any_):
+    a_aeat = mes_proper(any_, ANYS_AEAT)
+    a_adrh = mes_proper(any_, sorted(adrh_series()[2]))
+    iph = ibestat_any("ibestat_iph_illes.json", {"MEDIDAS": "IPH_MEDIA"})
+    a_iph = mes_proper(any_, list(iph))
+    eg = ibestat_any("ibestat_egatur_illes.json", {"LUGAR_RESIDENCIA": "5000_XIB", "MEDIDAS": "GASTO_TURISTICO"})
+    a_eg = mes_proper(any_, [a for a in eg if a >= 2016])  # el 2015 nomes hi ha l'ultim trimestre
+    A, R = aeat(a_aeat), adrh(a_adrh)
     I = {"pob": dict(A["NÚMERO DE HABITANTES"]), "irpf": dict(A["CUOTA RESULTANTE DE LA AUTOLIQUIDACIÓN"]),
          "renda_bruta": dict(A["RENTA BRUTA"]),
          "capital": {i: A["RENTAS DEL CAPITAL MOBILIARIO"][i] + A["RENTAS DE BIENES INMUEBLES NO AFECTOS A ACTIV. ECONÓMICAS"][i]
                      + A["GANANCIAS PATRIMONIALES NETAS"][i] for i in ILLES},
          "activitats": dict(A["RENTAS DE ACTIVIDADES ECONÓMICAS"])}
-    for k in ("renda_neta", "salaris", "pensions", "atur", "altres_prestacions", "pob65", "menors"):
+    for k in ("renda_neta", "salaris", "pensions", "atur", "pob65", "menors"):
         I[k] = dict(R[k])
-    iph = ibestat("ibestat_iph_illes.json", {"TIME_PERIOD": str(any_), "MEDIDAS": "IPH_MEDIA"})
-    I["iph"] = {"MA": iph["ES532"], "ME": iph["ES533"], "EI": iph["ES531_072"], "FO": iph["ES531_071"]}
-    # Presencia turistica: població present (IPH) per sobre dels residents
+    p = iph[a_iph]
+    # Fins al 2015 l'IPH de les Pitiüses no se separa: es reparteix amb la proporció del primer any que ho fa
+    s = iph[mes_proper(a_iph, [a for a in iph if "ES531_072" in iph[a]])]
+    fe = s["ES531_072"] / (s["ES531_072"] + s["ES531_071"])
+    pe, pf = (p["ES531_072"], p["ES531_071"]) if "ES531_072" in p else (p["ES531"] * fe, p["ES531"] * (1 - fe))
+    I["iph"] = {"MA": p["ES532"], "ME": p["ES533"], "EI": pe, "FO": pf}
+    # Despesa turística: la de les Pitiüses es reparteix segons la població present per sobre de la resident
     exc = {i: max(I["iph"][i] - I["pob"][i], 0.0) for i in ILLES}
-    eg = ibestat("ibestat_egatur_illes.json", {"TIME_PERIOD": str(any_), "LUGAR_RESIDENCIA": "5000_XIB",
-                                               "MEDIDAS": "GASTO_TURISTICO"})
-    pit = eg["ES531"]
-    I["turistes"] = {"MA": eg["ES532"], "ME": eg["ES533"], "EI": pit * exc["EI"] / (exc["EI"] + exc["FO"]),
-                     "FO": pit * exc["FO"] / (exc["EI"] + exc["FO"])}
-    I["egatur_total"] = eg["ES53"]
-    # Consum de les llars: renda neta (aproximacio). Societats: 1/3 consum, 1/3 rendes de capital i d'activitats,
-    # 1/3 salaris (com l'SCPT, amb indicadors insulars).
+    e = eg[a_eg]
+    I["turistes"] = {"MA": e["ES532"], "ME": e["ES533"], "EI": e["ES531"] * exc["EI"] / (exc["EI"] + exc["FO"]),
+                     "FO": e["ES531"] * exc["FO"] / (exc["EI"] + exc["FO"])}
     qn, qk, qs = q(I["renda_neta"]), q({i: I["capital"][i] + I["activitats"][i] for i in ILLES}), q(I["salaris"])
     I["societats"] = {i: (qn[i] + qk[i] + qs[i]) / 3 for i in ILLES}
     I["mallorca"] = {"MA": 1.0, "ME": 0.0, "EI": 0.0, "FO": 0.0}
-    return I
+    # Pes dels turistes en el consum fet a les Balears (IVA i especials)
+    c = consum_llars_ib(any_, lambda a: sum(adrh(mes_proper(a, sorted(adrh_series()[2])))["renda_neta"].values()) / 1e6)
+    theta = e["ES53"] / (e["ES53"] + c)
+    anys_font = {"aeat": a_aeat, "adrh": a_adrh, "iph": a_iph, "egatur": a_eg}
+    return I, theta, anys_font
 
 
 # ------------------------------------------------------------------------------------------------------------------
-# A. Govern de les Illes Balears amb cada illa
+# Liquidacio de la CAIB
 # ------------------------------------------------------------------------------------------------------------------
+def caib_eco(any_, nom):
+    """{codi economic: {columna: M EUR}} de ingressos_eco o despeses_eco (columnes Consolidat, AGIB, ATIB, SSIB)."""
+    R = files_xlsx(D / "caib" / f"{any_}_{nom}.xlsx")
+    hi = next(i for i, r in enumerate(R) if "Consolidat" in r)
+    cols = {str(c).strip(): j for j, c in enumerate(R[hi]) if c}
+    out = {}
+    for r in R[hi + 1:]:
+        if r[0] and ".-" in str(r[0]):
+            out.setdefault(codi(r[0]), {k: (r[j] or 0) / 1e6 for k, j in cols.items() if k in
+                                        ("Consolidat", "AGIB", "ATIB", "SSIB")})
+    return out
+
+
+def cap17(E, col):
+    return sum(E.get(c, {}).get(col, 0.0) for c in "1234567")
+
+
 TERR = {"10": "MA", "11": "MA", "20": "ME", "30": "EI", "31": "EI", "40": "FO"}
+
+
+@lru_cache(None)
+def partides(any_):
+    """Partides de despesa no financera de l'Administracio general: llista de dicts."""
+    R = files_xlsx(D / "caib" / f"{any_}_partides_agib.xlsx")
+    hi = next(i for i, r in enumerate(R) if r[0] and str(r[0]).strip() in
+              ("Codi partida pressupostària", "Partida pressupostària"))
+    h = [str(c).strip() if c else "" for c in R[hi]]
+    io, ip, ic, ia, ie = (h.index(x) for x in ("Crèdit ordenat", "Prg.", "Cpt.", "Art.", "Sbc."))
+    out = []
+    for r in R[hi + 1:]:
+        if not r[0] or not str(r[0]).startswith(f"{any_}/") or not r[io]:
+            continue
+        cap = codi(r[ic])
+        if cap not in "1234567":
+            continue
+        sbc = str(r[ie])
+        out.append(dict(prog=codi(r[ip])[:4], nomprog=str(r[ip]), terr=str(r[0]).split("/")[6], sbc=codi(sbc),
+                        valor=r[io] / 1e6, art=codi(r[ia]),
+                        # transferencies internes: a l'IB-Salut (articles 42 i 72) i a l'ATIB
+                        intern=codi(r[ia]) in ("42", "72") or "Agència Tributària" in sbc))
+    return out
+
+
+@lru_cache(None)
+def estructura_territorial(any_):
+    """{(programa, subconcepte): {codi territorial: M EUR}} d'un any amb codis d'illa."""
+    out = defaultdict(lambda: defaultdict(float))
+    for p in partides(any_):
+        out[(p["prog"], p["sbc"])][p["terr"]] += p["valor"]
+    return out
+
+
+def anys_amb_codi():
+    return [a for a in ANYS_GOVERN if any(p["terr"] != "00" for p in partides(a))]
 
 
 def criteri_programa(prog, nom):
@@ -163,177 +278,279 @@ def criteri_programa(prog, nom):
     direccio = "Direcció i serveis generals" in nom or "Serveis generals" in nom
     g = prog[0]
     if prog.startswith("011"):
-        return "pob", "pob", "Interessos del deute"
+        return "pob", "pob"
     if g in "12" and prog != "223A":
-        return "pob", "mallorca", "Administració general, alta direcció, seguretat: bé públic de la comunitat"
+        return "pob", "mallorca"  # administracio general, alta direccio, seguretat: be public de la comunitat
     if direccio:
-        return "pob", "mallorca", "Direcció i serveis generals de conselleria"
+        return "pob", "mallorca"
     if prog == "313D":
-        return "pob65", "pob65", "Dependència: població de 65 anys o més"
+        return "pob65", "pob65"  # dependencia
     if prog.startswith("322"):
-        return "atur", "atur", "Ocupació: prestacions d'atur per illa"
+        return "atur", "atur"  # ocupacio
     if prog == "421F":
-        return "pob", "mallorca", "Universitat: residents (CB) / campus de Palma (FM)"
-    if prog.startswith("421") and prog in ("421I", "421C", "421B", "421H"):
-        return "menors", "mallorca", "Administració educativa"
+        return "pob", "mallorca"  # universitat: residents (CB) / campus de Palma (FM)
+    if prog in ("421I", "421C", "421B", "421H"):
+        return "menors", "mallorca"  # administracio educativa
     if prog.startswith("42"):
-        return "menors", "menors", "Educació: població de menys de 18 anys"
+        return "menors", "menors"
     if prog in ("521C", "521D"):
-        return "mallorca", "mallorca", "Tren (SFM) i autobusos (TIB): només a Mallorca"
+        return "mallorca", "mallorca"  # tren (SFM) i autobusos (TIB)
     if prog.startswith("56"):
-        return "iph", "iph", "Aigua: població present (IPH)"
-    return "pob", "pob", "Població"
+        return "iph", "iph"  # aigua
+    return "pob", "pob"
 
 
-def govern(I, son_espases=SON_ESPASES_ALTRES_ILLES):
-    files = []  # (concepte, tipus, criteri, {illa: M EUR} CB, {illa: M EUR} FM)
+def grup_programa(prog):
+    return ("Educació" if prog.startswith("42") else "Serveis socials i ocupació" if prog[0] == "3" else
+            "Transport, aigua, medi ambient i territori" if prog[0] == "5" else
+            "Administració general, seguretat i deute" if prog[0] in "0129" else
+            "Foment de sectors productius" if prog[0] == "7" else
+            "Habitatge, cultura, esports i altres")
 
-    def afegeix(concepte, tipus, criteri, cb, fm=None):
-        files.append(dict(concepte=concepte, tipus=tipus, criteri=criteri, CB=cb, FM=fm if fm is not None else cb))
+
+GERENCIA = {"601": "SE", "60D": "SE", "60A": "MA", "604": "MA", "60G": "MA", "606": "MA", "60L": "MA", "607": "MA",
+            "60N": "MA", "608": "MA", "60I": "MA", "602": "ME", "60M": "ME", "603": "PIT", "60E": "PIT",
+            "605": "FO", "60F": "FO"}  # la resta (600, 60B, 60C, 609, 60U): serveis centrals, central de compres, 061
+
+
+def ibsalut(any_):
+    R = files_xlsx(D / "caib" / f"{any_}_ibsalut_organica.xlsx")
+    hi = next(i for i, r in enumerate(R) if r[0] and "centre gestor" in str(r[0]).lower())
+    h = [str(c).strip() if c else "" for c in R[hi]]
+    jo = h.index("Crèdit ordenat") if "Crèdit ordenat" in h else h.index("Ordenat")
+    G = defaultdict(float)
+    for r in R[hi + 1:]:
+        if r[0] and ".-" in str(r[0]) and codi(r[0]) != "60":
+            G[GERENCIA.get(codi(r[0]), "central")] += (r[jo] or 0) / 1e6
+    return G
+
+
+def govern(any_, I, theta, son_espases=SON_ESPASES_ALTRES_ILLES):
+    """Files {concepte, tipus, criteri, CB, FM, eell} del Govern amb cada illa. eell: transferencies a entitats
+    locals (s'eliminen en consolidar amb els consells i els ajuntaments)."""
+    files = []
 
     def rep(total, ind):
-        qq = q(I[ind]) if isinstance(ind, str) else ind
+        qq = q(I[ind])
         return {i: total * qq[i] for i in ILLES}
 
     def mix(*parts):
-        out = {i: 0.0 for i in ILLES}
-        for p in parts:
-            for i in ILLES:
-                out[i] += p[i]
-        return out
+        return {i: sum(p[i] for p in parts) for i in ILLES}
+
+    def afegeix(concepte, tipus, criteri, cb, fm=None, eell=False):
+        files.append(dict(concepte=concepte, tipus=tipus, criteri=criteri, CB=cb, FM=fm if fm is not None else cb,
+                          eell=eell))
 
     # ---------------------------------------------------------------- ingressos (drets reconeguts, consolidat)
-    wb = openpyxl.load_workbook(D / f"caib_liquidacio_{ANY}_ingressos_economica.xlsx", data_only=True)
-    E = {}
-    for r in wb.worksheets[0].iter_rows(values_only=True):
-        if r[0] and isinstance(r[1], (int, float)):
-            E[str(r[0]).split(".-")[0].strip()] = r[1] / 1e6
-    tot_ing = sum(E[c] for c in "1234567")
-    # Pes dels turistes en el consum fet a les Balears (IVA i especials): despesa turística / (despesa turística +
-    # consum de les llars residents). Consum de les llars de les Balears: indicador de l'IEF (milers d'euros).
-    import ief_2021_2022 as ief
-    C = ief.criteris(RAW / "ief_2021_2022" / f"{ANY}_bd_criterios.xlsx")
-    cons_ib = ief.crit(C, "Gasto en consumo final de los hogares", "Consumo final de los hogares")["IB"] / 1000
-    th = I["egatur_total"] / (I["egatur_total"] + cons_ib)
-
-    afegeix("IRPF (tram autonòmic)", "ingrés", "Quota de l'IRPF per municipi (AEAT)", rep(E["10"], "irpf"))
-    afegeix("Successions, patrimoni i dipòsits", "ingrés", "Rendes del capital i guanys patrimonials (AEAT)",
-            rep(E["11"], "capital"))
-    itp = E["20"]
-    afegeix("ITP i AJD", "ingrés",
-            f"Residents ({1 - ITP_NORES:.0%}): renda bruta; no residents ({ITP_NORES:.0%}): per població (CB) "
-            "o presència turística (FM)",
+    E = {k: v["Consolidat"] for k, v in caib_eco(any_, "ingressos_eco").items()}
+    g = lambda *k: sum(E.get(x, 0.0) for x in k)  # noqa: E731
+    tot = g(*"1234567")
+    its = g("281")
+    afegeix("IRPF (tram autonòmic)", "ingrés", "Quota de l'IRPF per municipi (AEAT)", rep(g("10"), "irpf"))
+    afegeix("Successions, patrimoni i dipòsits", "ingrés", "Rendes del capital (AEAT)", rep(g("11"), "capital"))
+    itp = g("20")
+    afegeix("ITP i AJD", "ingrés", f"{1 - ITP_NORES:.0%} renda bruta; {ITP_NORES:.0%} (no residents) per població (CB) "
+            "o despesa turística (FM)",
             mix(rep(itp * (1 - ITP_NORES), "renda_bruta"), rep(itp * ITP_NORES, "pob")),
             mix(rep(itp * (1 - ITP_NORES), "renda_bruta"), rep(itp * ITP_NORES, "turistes")))
-    ic = E["21"] + E["22"]
-    afegeix("IVA i impostos especials", "ingrés",
-            f"Consum dels residents (renda neta) i dels turistes ({th:.0%}): per població (CB) o despesa turística "
-            "de cada illa (FM)",
-            mix(rep(ic * (1 - th), "renda_neta"), rep(ic * th, "pob")),
-            mix(rep(ic * (1 - th), "renda_neta"), rep(ic * th, "turistes")))
-    its = E["281"]
-    afegeix("Impost de turisme sostenible", "ingrés", "El paguen turistes: per població (CB) o despesa turística (FM)",
-            rep(its, "pob"), rep(its, "turistes"))
-    afegeix("Cànon de sanejament i de residus", "ingrés", "Població present (IPH)", rep(E["283"] + E["284"], "iph"))
-    afegeix("Taxes, preus públics i altres", "ingrés", "Població", rep(E["3"] + E["5"] + E["6"], "pob"))
+    ic = g("21", "22")
+    afegeix("IVA i impostos especials", "ingrés", f"Residents: renda neta; turistes ({theta:.0%}): població (CB) o "
+            "despesa turística (FM)",
+            mix(rep(ic * (1 - theta), "renda_neta"), rep(ic * theta, "pob")),
+            mix(rep(ic * (1 - theta), "renda_neta"), rep(ic * theta, "turistes")))
+    afegeix("Impost de turisme sostenible", "ingrés", "Població (CB) o despesa turística (FM)", rep(its, "pob"),
+            rep(its, "turistes"))
+    afegeix("Cànon de sanejament i altres imposts indirectes propis", "ingrés", "Població present (IPH)",
+            rep(g("28") - its, "iph"))
+    afegeix("Altres tributs, taxes i ingressos", "ingrés", "Població",
+            rep(g("1", "2", "3", "5", "6") - g("10", "11", "20", "21", "22", "28"), "pob"))
     afegeix("Transferències de l'Estat i de la UE (fons del sistema inclosos)", "ingrés",
-            "Recursos externs: per població", rep(E["4"] + E["7"], "pob"))
-    assert abs(sum(sum(f["CB"].values()) for f in files) - tot_ing) < 0.01
+            "Recursos externs: per població", rep(g("4", "7"), "pob"))
+    assert abs(sum(sum(f["CB"].values()) for f in files) - tot) < 0.01
 
     # ---------------------------------------------------------------- despeses (obligacions reconegudes)
-    # Administracio general, partida a partida (capitols 1 a 7), sense les transferencies a l'IB-Salut i l'ATIB
-    wb = openpyxl.load_workbook(D / f"caib_liquidacio_{ANY}_partides_agib.xlsx", read_only=True, data_only=True)
-    rows = list(wb.worksheets[0].iter_rows(values_only=True))
-    hdr = rows[2]
-    io, ip, ie, ic_ = hdr.index("Crèdit ordenat"), hdr.index("Prg."), hdr.index("Sbc."), hdr.index("Cpt.")
-    prog = defaultdict(lambda: {"terr": defaultdict(float), "resta": 0.0, "nom": ""})
-    intern = 0.0
-    for r in rows[3:]:
-        if not r[0] or not str(r[0]).startswith(f"{ANY}/") or not r[io]:
-            continue
-        cap = str(r[ic_])[0]
-        if cap in "89":
-            continue
-        eco = str(r[ie])
-        if "Servei de Salut" in eco or "Agència Tributària" in eco:
-            intern += r[io] / 1e6
-            continue
-        p = str(r[ip]).split(".-")[0]
-        prog[p]["nom"] = str(r[ip])
-        t = str(r[0]).split("/")[6]
-        if t in TERR:
-            prog[p]["terr"][TERR[t]] += r[io] / 1e6
+    Dsp = caib_eco(any_, "despeses_eco")
+    cons, atib, ssib = cap17(Dsp, "Consolidat"), cap17(Dsp, "ATIB"), cap17(Dsp, "SSIB")
+    agib_ext = cons - atib - ssib  # Administracio general sense les transferencies internes
+    P = [p for p in partides(any_) if not p["intern"]]
+    esc_agib = agib_ext / sum(p["valor"] for p in P)
+    # Codi d'illa: el de la partida; si l'any no en publica (2024 i 2025), l'estructura del darrer any que en te
+    ref = None if any(p["terr"] != "00" for p in P) else max(a for a in anys_amb_codi() if a < any_)
+    grups = defaultdict(lambda: [zero(), zero()])
+    terr_tot = 0.0
+    for p in P:
+        v = p["valor"] * esc_agib
+        directe = zero()
+        if ref is None:
+            if p["terr"] in TERR:
+                directe[TERR[p["terr"]]] = v
         else:
-            prog[p]["resta"] += r[io] / 1e6
-    agrup = defaultdict(lambda: [defaultdict(float), defaultdict(float)])
-    for p, d in prog.items():
-        cb_ind, fm_ind, crit = criteri_programa(p, d["nom"])
-        cb = rep(d["resta"], cb_ind)
-        fm = rep(d["resta"], fm_ind)
-        for i in ILLES:
-            cb[i] += d["terr"][i]
-            fm[i] += d["terr"][i]
-        clau = ("Consells insulars (912A)" if p == "912A" else
-                "Educació" if p.startswith("42") else "Serveis socials i ocupació" if p[0] == "3" else
-                "Transport, aigua, medi ambient i territori" if p[0] == "5" else
-                "Administració general, seguretat i deute" if p[0] in "012" else
-                "Foment de sectors productius" if p[0] == "7" else
-                "Ajuntaments (912B)" if p == "912B" else "Habitatge, cultura, esports, salut (Conselleria) i altres")
-        for i in ILLES:
-            agrup[clau][0][i] += cb[i]
-            agrup[clau][1][i] += fm[i]
-    for clau, (cb, fm) in agrup.items():
-        afegeix(clau, "despesa", "Partides amb codi d'illa; la resta, indicador segons el programa", dict(cb), dict(fm))
-    terr = sum(sum(d["terr"].values()) for d in prog.values())
-    nofin_agib = sum(d["resta"] + sum(d["terr"].values()) for d in prog.values())
-
-    # ATIB: gestio tributaria, per poblacio
-    wb = openpyxl.load_workbook(D / f"caib_liquidacio_{ANY}_magnituds.xlsx", data_only=True)
-    M = {str(r[0]).strip(): r for r in wb.worksheets[0].iter_rows(values_only=True) if r[0]}
-    hdrm = next(r for r in M.values() if r[1] == "Consolidat")
-    iat, iss, ico = hdrm.index("ATIB"), hdrm.index("SSIB"), hdrm.index("Consolidat")
-    atib = (M["Total despeses per operacions corrents"][iat] or 0) + (M["Total despeses per operacions de capital"][iat] or 0)
-    afegeix("Agència Tributària de les Illes Balears", "despesa", "Població", rep(atib / 1e6, "pob"),
-            rep(atib / 1e6, "mallorca"))
-    nofin_ss = ((M["Total despeses per operacions corrents"][iss] or 0) + (M["Total despeses per operacions de capital"][iss] or 0)) / 1e6
-    consolidat = ((M["Total despeses per operacions corrents"][ico] or 0) + (M["Total despeses per operacions de capital"][ico] or 0)) / 1e6
-
-    # IB-Salut per gerencies (obligacions reconegudes = credit ordenat), escalat a la despesa no financera
-    wb = openpyxl.load_workbook(D / f"caib_liquidacio_{ANY}_ibsalut_organica.xlsx", data_only=True)
-    rows = list(wb.worksheets[0].iter_rows(values_only=True))
-    h = rows[2]
-    jo = h.index("Crèdit ordenat")
-    G = {str(r[0]).split(".-")[0]: (r[jo] or 0) / 1e6 for r in rows[3:] if r[0] and ".-" in str(r[0])}
-    tot_g = G.pop("60")
-    s = lambda *k: sum(G[x] for x in k)  # noqa: E731
+            s = estructura_territorial(ref).get((p["prog"], p["sbc"]))
+            if s:
+                tt = sum(s.values())
+                for t, x in s.items():
+                    if t in TERR:
+                        directe[TERR[t]] += v * x / tt
+        resta = v - sum(directe.values())
+        terr_tot += sum(directe.values())
+        cb_ind, fm_ind = criteri_programa(p["prog"], p["nomprog"])
+        eell = p["art"] in ("46", "76")
+        clau = "Transferències als consells i ajuntaments" if eell else grup_programa(p["prog"])
+        for k, ind in ((0, cb_ind), (1, fm_ind)):
+            r = rep(resta, ind)
+            for i in ILLES:
+                grups[clau][k][i] += directe[i] + r[i]
+    for clau, (cb, fm) in grups.items():
+        afegeix(clau, "despesa", "Partides amb codi d'illa; la resta, indicador segons el programa", cb, fm,
+                eell=clau.startswith("Transferències als consells"))
+    afegeix("Agència Tributària de les Illes Balears", "despesa", "Població (CB); Mallorca (FM)", rep(atib, "pob"),
+            rep(atib, "mallorca"))
+    # IB-Salut per gerencies, escalat a la despesa no financera del Servei de Salut
+    G = ibsalut(any_)
+    esc = ssib / sum(G.values())
     pe = I["pob"]["EI"] / (I["pob"]["EI"] + I["pob"]["FO"])
-    espases = s("601", "60D")
-    mallorca_altres = s("604", "60G", "606", "60L", "607", "60N", "608", "60I")
-    central = s("600", "60C", "609", "60U")
-    pit = s("603", "60E")
-    altres_q = q({i: I["pob"][i] if i != "MA" else 0.0 for i in ILLES})
-    base = {"MA": mallorca_altres, "ME": s("602", "60M"), "EI": pit * pe, "FO": pit * (1 - pe) + s("605", "60F")}
-    cb = {i: base[i] + central * q(I["pob"])[i] for i in ILLES}
+    qp = q(I["pob"])
+    altres = q({i: I["pob"][i] if i != "MA" else 0.0 for i in ILLES})
+    base = {"MA": G["MA"], "ME": G["ME"], "EI": G["PIT"] * pe, "FO": G["PIT"] * (1 - pe) + G["FO"]}
+    cb = {i: base[i] + G["central"] * qp[i] for i in ILLES}
     fm = dict(cb)
-    cb["MA"] += espases * (1 - son_espases)
+    cb["MA"] += G["SE"] * (1 - son_espases)
     for i in ("ME", "EI", "FO"):
-        cb[i] += espases * son_espases * altres_q[i]
-    fm["MA"] += espases
-    esc = nofin_ss / tot_g
-    afegeix("Sanitat (IB-Salut)", "despesa",
-            "Gerències de cada illa; Son Espases: Mallorca (FM) o un "
-            f"{son_espases:.0%} a les altres illes com a hospital de referència (CB); serveis centrals, "
-            "farmàcia i 061, per població", {i: cb[i] * esc for i in ILLES}, {i: fm[i] * esc for i in ILLES})
-    tot_desp = sum(sum(f["CB"].values()) for f in files if f["tipus"] == "despesa")
-    assert abs(tot_desp - consolidat) < 0.5, (tot_desp, consolidat, nofin_agib, intern)
-    info = dict(theta_turistes=th, despesa_territorialitzada_agib=terr, despesa_no_fin=consolidat, ingressos_no_fin=tot_ing,
-                ibsalut_gerencies_illa=(espases + mallorca_altres + base["ME"] + pit + s("605", "60F")) / tot_g)
-    return files, info
+        cb[i] += G["SE"] * son_espases * altres[i]
+    fm["MA"] += G["SE"]
+    afegeix("Sanitat (IB-Salut)", "despesa", f"Gerències de cada illa; Son Espases: Mallorca (FM) o un "
+            f"{son_espases:.0%} a les altres illes (CB); serveis centrals i 061, per població",
+            {i: cb[i] * esc for i in ILLES}, {i: fm[i] * esc for i in ILLES})
+    td = sum(sum(f["CB"].values()) for f in files if f["tipus"] == "despesa")
+    assert abs(td - cons) < 0.5, (any_, td, cons)
+    qual = dict(ingressos_no_fin=tot, despeses_no_fin=cons, theta_turistes=theta,
+                escala_partides_agib=esc_agib, escala_ibsalut=esc,
+                despesa_amb_dada_illa=(terr_tot + (sum(G.values()) - G["central"]) * esc) / cons,
+                codi_illa_imputat_any=ref or 0)
+    return files, qual
 
 
 # ------------------------------------------------------------------------------------------------------------------
-# B. Administracio central amb cada illa (reparteix el resultat de les Balears de scripts/ief_2021_2022.py)
+# Entitats locals (CONPREL)
 # ------------------------------------------------------------------------------------------------------------------
+ANYS_EELL = sorted(int(p.name[:4]) for p in (D / "conprel").glob("*_economica_cons.csv"))
+
+
+def illa_entitat(cod, nom):
+    tip = cod[5:7]
+    n = nom.lower()
+    if tip in ("AA", "AE"):
+        return illa_codi(cod[:5])
+    if "formentera" in n:
+        return "FO"
+    if "ibiza" in n or "eivissa" in n:
+        return "EI"
+    if "menorca" in n:
+        return "ME"
+    return "MA"
+
+
+@lru_cache(None)
+def conprel(any_):
+    """{codi entitat: (illa, nom, {(I|G, codi economic): M EUR})} de les entitats principals amb dades."""
+    inv = {r["id"]: r for r in csv.DictReader(open(D / "conprel" / f"{any_}_inventari.csv", encoding="utf-8"))
+           if r["id"] == r["idente"]}
+    eco = defaultdict(dict)
+    for r in csv.DictReader(open(D / "conprel" / f"{any_}_economica_cons.csv", encoding="utf-8")):
+        eco[r["id"]][(r["tipreig"], r["cdcta"])] = float(r["importer"] or 0) / 1e6
+    out = {}
+    for id_, r in inv.items():
+        e = eco.get(id_, {})
+        if sum(v for (t, c), v in e.items() if t == "G" and len(c) == 1) > 0:
+            out[r["codbdgel"]] = (illa_entitat(r["codbdgel"], r["nombreppal"]), r["nombreppal"], e)
+    return out
+
+
+INTERN_I = ("40", "41", "45", "46", "70", "71", "75", "76")  # de la propia entitat, de la CA i d'altres ens locals
+EXTERN_I = ("42", "43", "49", "72", "73", "79")  # de l'Estat, de la Seguretat Social i de l'exterior (UE)
+INTERN_G = ("40", "41", "45", "46", "70", "71", "75", "76")
+
+
+def eell(any_):
+    """Entitats locals per illa: ingressos propis, transferencies externes, transferencies de l'Estat, transferencies
+    rebudes de la CAIB i despesa no financera consolidada. Les entitats sense dades de l'any s'imputen amb les de l'any
+    mes proper que en tengui, escalades amb el creixement de la despesa de les entitats que en tenen tots dos anys."""
+    totes = {}
+    for a in ANYS_EELL:
+        for c, (i, n, _) in conprel(a).items():
+            totes.setdefault(c, (i, n))
+    dades = conprel(any_)
+    out = defaultdict(zero)
+    imputades = []
+
+    def g17(e):
+        return sum(v for (t, c), v in e.items() if t == "G" and c in tuple("1234567"))
+
+    for c, (illa, nom) in totes.items():
+        if c in dades:
+            e, f = dades[c][2], 1.0
+        else:
+            ref = mes_proper(any_, [a for a in ANYS_EELL if c in conprel(a)])
+            comuns = set(conprel(ref)) & set(dades)
+            f = sum(g17(dades[k][2]) for k in comuns) / sum(g17(conprel(ref)[k][2]) for k in comuns)
+            e = conprel(ref)[c][2]
+            imputades.append(f"{nom} ({ref})")
+        v = lambda t, *k: f * sum(e.get((t, x), 0.0) for x in k)  # noqa: E731
+        ing = v("I", *"1234567")
+        ext, intern = v("I", *EXTERN_I), v("I", *INTERN_I)
+        tipus = "consells" if c[5:7] == "DD" else "ajuntaments"
+        out[f"ingressos_propis_{tipus}"][illa] += ing - ext - intern
+        out["transferencies_externes"][illa] += ext
+        out["transferencies_estat"][illa] += v("I", "42", "72")
+        out["transferencies_caib"][illa] += v("I", "45", "75")
+        out[f"despesa_{tipus}"][illa] += v("G", *"1234567") - v("G", *INTERN_G)
+    return out, imputades
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# Balances
+# ------------------------------------------------------------------------------------------------------------------
+def saldos(files, I, enf):
+    pob = I["pob"]
+    ing = {i: sum(f[enf][i] for f in files if f["tipus"] == "ingrés") for i in ILLES}
+    desp = {i: sum(f[enf][i] for f in files if f["tipus"] == "despesa") for i in ILLES}
+    sup = sum(ing.values()) - sum(desp.values())
+    out = {}
+    for i in ILLES:
+        neut = sup * q(pob)[i]
+        sn = desp[i] - ing[i] + neut
+        out[i] = dict(poblacio=pob[i], poblacio_iph=I["iph"][i], ingressos=ing[i], despeses=desp[i],
+                      saldo=desp[i] - ing[i], neutralitzacio=neut, saldo_neutralitzat=sn,
+                      per_habitant=1e6 * sn / pob[i], per_habitant_iph=1e6 * sn / I["iph"][i])
+    return out
+
+
+def govern_eell(files_g, E, I):
+    """Consolida el Govern amb els consells i els ajuntaments. Les transferencies del Govern a les entitats locals es
+    resten tal com les registren les entitats que les reben (articles 45 i 75 d'ingressos, a l'illa de l'entitat): aixo
+    inclou les que fan els organismes i les empreses del Govern, que al pressupost del Govern no surten com a
+    transferencies a entitats locals sino com a transferencies a aquests organismes. La despesa que fan les entitats
+    locals amb aquests doblers es compta a la seva illa."""
+    files = [dict(f) for f in files_g]
+    pob = q(I["pob"])
+    caib = E["transferencies_caib"]
+    files.append(dict(concepte="Menys: transferències del Govern rebudes pels consells i ajuntaments", tipus="despesa",
+                      criteri="Illa de l'entitat que les rep (CONPREL)", CB={i: -caib[i] for i in ILLES},
+                      FM={i: -caib[i] for i in ILLES}, eell=False))
+    for concepte, clau, tipus, criteri in (
+            ("Tributs i ingressos propis dels consells insulars", "ingressos_propis_consells", "ingrés", "Illa del consell"),
+            ("Tributs i ingressos propis dels ajuntaments", "ingressos_propis_ajuntaments", "ingrés", "Illa del municipi"),
+            ("Despesa dels consells insulars", "despesa_consells", "despesa", "Illa del consell"),
+            ("Despesa dels ajuntaments i altres entitats locals", "despesa_ajuntaments", "despesa", "Illa del municipi")):
+        files.append(dict(concepte=concepte, tipus=tipus, criteri=criteri, CB=dict(E[clau]), FM=dict(E[clau]),
+                          eell=False))
+    ext = sum(E["transferencies_externes"].values())
+    files.append(dict(concepte="Transferències de l'Estat i de la UE als consells i ajuntaments", tipus="ingrés",
+                      criteri="Recursos externs: per població", CB={i: ext * pob[i] for i in ILLES},
+                      FM={i: ext * pob[i] for i in ILLES}, eell=False))
+    return files
+
+
 def criteri_estat(c):
     e, f, k = c["etiqueta"].lower(), c["full"].lower(), (c["criteri"] or "").lower()
     if c["tipus"] == "ingres":
@@ -362,9 +579,10 @@ def criteri_estat(c):
         if "cotitzacions" in k:
             return "salaris"
         return "pob"
-    # despeses
-    if f.startswith("financiación ccaa") or f.startswith("financiacion ccaa"):
+    if f.startswith(("financiación ccaa", "financiacion ccaa")):
         return "govern"
+    if f.startswith(("financiación eell", "financiacion eell")):
+        return "eell_estat"
     if f.startswith("seguridad social"):
         if any(x in e for x in ("jubila", "viudedad", "invalidez", "orfandad", "favor de familiares")):
             return "pensions"
@@ -384,126 +602,148 @@ def criteri_estat(c):
     return "pob"
 
 
-def estat(I, quota_govern):
+NOM_IND = {"govern": "Com la despesa del Govern a cada illa", "eell_estat": "Transferències de l'Estat a cada consell "
+           "i ajuntament (CONPREL)", "deute": "Com la resta de la despesa"}
+
+
+def estat(any_, I, quota_govern, eell_estat):
     import ief_2021_2022 as ief
-    res, comp, info = ief.calcula(ANY)
+    res, comp, info = ief.calcula(any_)
     pob_ib = res["IB"]["poblacio"]
-    D_ = sum(r["despeses_meur"] - r["ingressos_meur"] for r in res.values())
+    Dft = sum(r["despeses_meur"] - r["ingressos_meur"] for r in res.values())
     pob_tot = sum(r["poblacio"] for r in res.values())
-    acum = defaultdict(lambda: {i: 0.0 for i in ILLES})
+    acum = defaultdict(lambda: [zero(), ""])
     deute = []
-    files = []
     for c in comp:
         v = c["IB"]
         if not v:
             continue
         ind = criteri_estat(c)
         if ind == "deute":
-            deute.append(c)
+            deute.append(v)
             continue
-        qq = quota_govern if ind == "govern" else q(I[ind])
-        files.append(dict(tipus=c["tipus"], full=c["full"], etiqueta=c["etiqueta"], indicador=ind,
-                          **{i: v * qq[i] for i in ILLES}))
-    base = {i: sum(f[i] for f in files if f["tipus"] == "despesa" and f["indicador"] != "govern") for i in ILLES}
-    for c in deute:
-        files.append(dict(tipus=c["tipus"], full=c["full"], etiqueta=c["etiqueta"], indicador="deute",
-                          **{i: c["IB"] * q(base)[i] for i in ILLES}))
-    ing = {i: sum(f[i] for f in files if f["tipus"] == "ingres") for i in ILLES}
-    desp = {i: sum(f[i] for f in files if f["tipus"] == "despesa") for i in ILLES}
-    assert abs(sum(ing.values()) - res["IB"]["ingressos_meur"]) < 0.01
-    assert abs(sum(desp.values()) - res["IB"]["despeses_meur"]) < 0.01
-    # Neutralitzacio del deficit de l'Administracio central per poblacio (criteri d'Hisenda), com a l'article
+        qq = quota_govern if ind == "govern" else eell_estat if ind == "eell_estat" else q(I[ind])
+        for i in ILLES:
+            acum[(c["tipus"], ind)][0][i] += v * qq[i]
+    base = q({i: sum(x[0][i] for (t, ind), x in acum.items() if t == "despesa" and ind != "govern") for i in ILLES})
+    for i in ILLES:
+        acum[("despesa", "deute")][0][i] += sum(deute) * base[i]
+    files = [dict(concepte=f"{'Ingressos' if t == 'ingres' else 'Despeses'} repartits per: {NOM_IND.get(ind, ind)}",
+                  tipus="ingrés" if t == "ingres" else "despesa", criteri=ind, CB=v, FM=v, eell=False)
+             for (t, ind), (v, _) in sorted(acum.items())]
+    ing = sum(sum(f["CB"].values()) for f in files if f["tipus"] == "ingrés")
+    desp = sum(sum(f["CB"].values()) for f in files if f["tipus"] == "despesa")
+    assert abs(ing - res["IB"]["ingressos_meur"]) < 0.01 and abs(desp - res["IB"]["despeses_meur"]) < 0.01
+    # Neutralitzacio: el deficit de l'Administracio central es reparteix per poblacio, com a l'article.
+    # Poblacio de l'article (INE) repartida entre les illes en la mateixa proporcio que el padro (AEAT).
     qp = q(I["pob"])
-    neut = {i: D_ * pob_ib / pob_tot * qp[i] for i in ILLES}
-    return files, ing, desp, neut, dict(deficit_estat=D_, pob_ib_ief=pob_ib, saldo_ib=res["IB"]["despeses_meur"] - res["IB"]["ingressos_meur"])
+    out = {}
+    for i in ILLES:
+        ii = sum(f["CB"][i] for f in files if f["tipus"] == "ingrés")
+        dd = sum(f["CB"][i] for f in files if f["tipus"] == "despesa")
+        neut = -Dft * pob_ib / pob_tot * qp[i]
+        sn = dd - ii + neut
+        out[i] = dict(poblacio=pob_ib * qp[i], poblacio_iph=I["iph"][i], ingressos=ii, despeses=dd, saldo=dd - ii,
+                      neutralitzacio=neut, saldo_neutralitzat=sn, per_habitant=1e6 * sn / (pob_ib * qp[i]),
+                      per_habitant_iph=1e6 * sn / I["iph"][i])
+    return files, out, dict(deficit_administracio_central=Dft, saldo_neutralitzat_balears=sum(
+        x["saldo_neutralitzat"] for x in out.values()))
 
 
 # ------------------------------------------------------------------------------------------------------------------
 def main():
-    I = indicadors()
-    pob = I["pob"]
-    G, ginfo = govern(I)
-    out = []
-    print(f"\nIndicadors {ANY} (quota de cada illa, %)")
-    for k in ("pob", "iph", "irpf", "renda_bruta", "renda_neta", "capital", "salaris", "pensions", "atur", "pob65",
-              "menors", "turistes"):
-        print(f"  {k:12s}", "  ".join(f"{NOM[i][:3]} {100 * q(I[k])[i]:5.1f}" for i in ILLES))
+    T = {k: [] for k in ("saldos", "detall", "indicadors", "qualitat", "sensibilitat")}
 
-    res = {}
-    for enf in ("CB", "FM"):
-        ing = {i: sum(f[enf][i] for f in G if f["tipus"] == "ingrés") for i in ILLES}
-        desp = {i: sum(f[enf][i] for f in G if f["tipus"] == "despesa") for i in ILLES}
-        sup = sum(ing.values()) - sum(desp.values())  # superavit no financer del Govern
-        neut = {i: sup * q(pob)[i] for i in ILLES}
-        res[enf] = dict(ing=ing, desp=desp, neut=neut)
-        print(f"\nA. GOVERN DE LES ILLES BALEARS AMB CADA ILLA, {ANY} ({enf}) — M€; superàvit no financer {sup:.0f} M€ "
-              "neutralitzat per població")
-        print(f"  {'':11s}{'ingressos':>10s}{'despeses':>10s}{'saldo':>9s}{'neutr.':>9s}{'€/hab':>8s}{'€/hab IPH':>10s}")
-        for i in ILLES:
-            sn = desp[i] - ing[i] + neut[i]
-            print(f"  {NOM[i]:11s}{ing[i]:10.0f}{desp[i]:10.0f}{desp[i] - ing[i]:9.0f}{sn:9.0f}"
-                  f"{1e6 * sn / pob[i]:8.0f}{1e6 * sn / I['iph'][i]:10.0f}")
-            for k, v in (("ingressos", ing[i]), ("despeses", desp[i]), ("saldo", desp[i] - ing[i]),
-                         ("saldo_neutralitzat", sn), ("saldo_neutralitzat_per_habitant", 1e6 * sn / pob[i]),
-                         ("saldo_neutralitzat_per_habitant_iph", 1e6 * sn / I["iph"][i])):
-                out.append(dict(balanca="govern", enfocament=enf, illa=NOM[i], variable=k, valor=round(v, 3)))
-        print("  Detall (CB | FM), M€:")
-        for f in G:
-            print(f"   {f['tipus'][:3]} {f['concepte'][:48]:48s}" + "".join(f"{f['CB'][i]:7.0f}" for i in ILLES)
-                  + " |" + "".join(f"{f['FM'][i]:7.0f}" for i in ILLES))
+    def desa(any_, bal, files, enfs=("CB", "FM"), S=None, I=None):
+        for enf in enfs:
+            s = S or saldos(files, I, enf)
             for i in ILLES:
-                out.append(dict(balanca="govern", enfocament=enf, illa=NOM[i], variable=f"{f['tipus']}: {f['concepte']}",
-                                valor=round(f[enf][i], 3)))
-    print("  ", {k: round(v, 3) for k, v in ginfo.items()})
+                T["saldos"].append(dict(any=any_, balanca=bal, enfocament=enf, illa=NOM[i],
+                                        **{k: round(v, 4) for k, v in s[i].items()}))
+            for f in files:
+                for i in ILLES:
+                    T["detall"].append(dict(any=any_, balanca=bal, enfocament=enf, illa=NOM[i], tipus=f["tipus"],
+                                            concepte=f["concepte"], criteri=f["criteri"], valor_meur=round(f[enf][i], 4)))
 
-    # B: quota de cada illa en la despesa del Govern (CB) per repartir el finançament autonòmic
-    qg = q(res["CB"]["desp"])
-    F, ing, desp, neut, einfo = estat(I, qg)
-    pob_e = {i: einfo["pob_ib_ief"] * q(pob)[i] for i in ILLES}  # població de l'article, repartida per illes
-    print(f"\nB. ADMINISTRACIÓ CENTRAL AMB CADA ILLA, {ANY} (càrrega-benefici) — M€")
-    print(f"  {'':11s}{'ingressos':>10s}{'despeses':>10s}{'saldo':>9s}{'neutr.':>9s}{'€/hab':>8s}{'% renda IRPF':>13s}")
-    for i in ILLES:
-        sn = desp[i] - ing[i] - neut[i]
-        print(f"  {NOM[i]:11s}{ing[i]:10.0f}{desp[i]:10.0f}{desp[i] - ing[i]:9.0f}{sn:9.0f}{1e6 * sn / pob_e[i]:8.0f}"
-              f"{100 * sn / (I['renda_bruta'][i] / 1e6):13.1f}")
-        for k, v in (("ingressos", ing[i]), ("despeses", desp[i]), ("saldo", desp[i] - ing[i]), ("saldo_neutralitzat", sn),
-                     ("saldo_neutralitzat_per_habitant", 1e6 * sn / pob_e[i]),
-                     ("saldo_neutralitzat_pct_renda_bruta_irpf", 100 * sn / (I["renda_bruta"][i] / 1e6))):
-            out.append(dict(balanca="estat", enfocament="CB", illa=NOM[i], variable=k, valor=round(v, 3)))
-    tot_sn = sum(desp[i] - ing[i] - neut[i] for i in ILLES)
-    print(f"  Total Balears: {tot_sn:.0f} M€ (ha de coincidir amb el saldo neutralitzat de l'article)", einfo)
-    g = defaultdict(lambda: {i: 0.0 for i in ILLES})
-    for f in F:
-        for i in ILLES:
-            g[(f["tipus"], f["indicador"])][i] += f[i]
-    print("  Detall per indicador, M€:")
-    for (t, ind), v in sorted(g.items()):
-        print(f"   {t[:3]} {ind:14s}" + "".join(f"{v[i]:8.0f}" for i in ILLES))
-        for i in ILLES:
-            out.append(dict(balanca="estat", enfocament="CB", illa=NOM[i], variable=f"{t}: {ind}", valor=round(v[i], 3)))
-    for i in ILLES:
-        for k in I:
-            if isinstance(I[k], dict) and i in I[k]:
-                out.append(dict(balanca="indicador", enfocament="", illa=NOM[i], variable=k, valor=round(I[k][i], 3)))
+    def qual(any_, bal, d):
+        for k, v in d.items():
+            T["qualitat"].append(dict(any=any_, balanca=bal, mesura=k, valor=v if isinstance(v, str) else round(v, 6)))
 
-    print("\nSensibilitat, Govern CB, saldo neutralitzat en €/hab:")
-    for r in (0.0, 0.03, 0.06, 0.10):
-        Gs, _ = govern(I, r)
-        ing = {i: sum(f["CB"][i] for f in Gs if f["tipus"] == "ingrés") for i in ILLES}
-        desp = {i: sum(f["CB"][i] for f in Gs if f["tipus"] == "despesa") for i in ILLES}
-        sup = sum(ing.values()) - sum(desp.values())
-        sn = {i: desp[i] - ing[i] + sup * q(pob)[i] for i in ILLES}
-        print(f"  Son Espases {r:4.0%} per a les altres illes:", "  ".join(f"{NOM[i]} {1e6 * sn[i] / pob[i]:6.0f}" for i in ILLES))
-        for i in ILLES:
-            out.append(dict(balanca="govern_sensibilitat_son_espases", enfocament=f"CB {r:.0%}", illa=NOM[i],
-                            variable="saldo_neutralitzat_per_habitant", valor=round(1e6 * sn[i] / pob[i], 3)))
+    for a in ANYS_GOVERN:
+        I, theta, anys_font = indicadors(a)
+        G, qg = govern(a, I, theta)
+        desa(a, "govern", G, I=I)
+        qual(a, "govern", {**qg, **{f"any_{k}": v for k, v in anys_font.items()}})
+        for r in (0.0, 0.03, 0.10):
+            s = saldos(govern(a, I, theta, r)[0], I, "CB")
+            for i in ILLES:
+                T["sensibilitat"].append(dict(any=a, balanca="govern", enfocament="CB", supòsit=f"Son Espases {r:.0%}",
+                                              illa=NOM[i], per_habitant=round(s[i]["per_habitant"], 2)))
+        for k in ("pob", "iph", "irpf", "renda_bruta", "renda_neta", "capital", "activitats", "salaris", "pensions",
+                  "atur", "pob65", "menors", "turistes"):
+            for i in ILLES:
+                T["indicadors"].append(dict(any=a, illa=NOM[i], indicador=k, valor=round(I[k][i], 2)))
+        if a in ANYS_EELL:
+            E, imp = eell(a)
+            GE = govern_eell(G, E, I)
+            desa(a, "govern_eell", GE, I=I)
+            trans_g = sum(sum(f["CB"].values()) for f in G if f["eell"])
+            qual(a, "govern_eell", dict(
+                transferencies_govern_a_eell=trans_g, transferencies_caib_rebudes_eell=sum(E["transferencies_caib"].values()),
+                entitats_imputades="; ".join(imp)))
+        if a in ANYS_ESTAT:
+            qg_cb = q({i: sum(f["CB"][i] for f in G if f["tipus"] == "despesa") for i in ILLES})
+            Ee = q(eell(a)[0]["transferencies_estat"]) if a in ANYS_EELL else q(I["pob"])
+            F, S, qe = estat(a, I, qg_cb, Ee)
+            desa(a, "estat", F, enfs=("CB",), S=S)
+            qual(a, "estat", qe)
 
-    p = PROCESSED / f"balanca_illes_{ANY}.csv"
-    with open(p, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(out[0]))
-        w.writeheader()
-        w.writerows(out)
-    print("\nescrit", p)
+    PROCESSED.mkdir(parents=True, exist_ok=True)
+    db = PROCESSED / "balanca_illes.sqlite"
+    db.unlink(missing_ok=True)
+    con = sqlite3.connect(db)
+    for nom, rows in T.items():
+        cols = list(rows[0])
+        con.execute(f"CREATE TABLE {nom} ({', '.join(f'\"{c}\"' for c in cols)})")
+        con.executemany(f"INSERT INTO {nom} VALUES ({', '.join('?' * len(cols))})", [tuple(r.values()) for r in rows])
+        with open(PROCESSED / f"balanca_illes_{nom}.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=cols)
+            w.writeheader()
+            w.writerows(rows)
+    con.commit()
+    con.close()
+    # Web: el mateix, compacte. saldos[balanca|enfocament][any][illa] i detall[balanca|enfocament|any] = files
+    # [tipus, concepte, criteri, [Mallorca, Menorca, Eivissa, Formentera]]
+    web = {"illes": [NOM[i] for i in ILLES], "saldos": defaultdict(dict), "detall": defaultdict(list),
+           "qualitat": defaultdict(dict)}
+    for r in T["saldos"]:
+        web["saldos"][f"{r['balanca']}|{r['enfocament']}"].setdefault(r["any"], {})[r["illa"]] = {
+            k: round(r[k], 1) for k in ("poblacio", "poblacio_iph", "ingressos", "despeses", "saldo", "neutralitzacio",
+                                        "saldo_neutralitzat", "per_habitant", "per_habitant_iph")}
+    det = defaultdict(dict)
+    for r in T["detall"]:
+        det[(r["balanca"], r["enfocament"], r["any"], r["tipus"], r["concepte"], r["criteri"])][r["illa"]] = r["valor_meur"]
+    for (b, e, a, t, c, k), v in det.items():
+        web["detall"][f"{b}|{e}|{a}"].append([t, c, k, [round(v[NOM[i]], 2) for i in ILLES]])
+    for r in T["qualitat"]:
+        web["qualitat"][f"{r['balanca']}|{r['any']}"][r["mesura"]] = r["valor"]
+    (ROOT / "docs" / "data" / "balanca_illes.json").write_text(json.dumps(web, ensure_ascii=False, separators=(",", ":")),
+                                                               encoding="utf-8")
+    # Resum per pantalla
+    for bal, enf in (("govern", "CB"), ("govern", "FM"), ("govern_eell", "CB"), ("govern_eell", "FM"), ("estat", "CB")):
+        print(f"\n{bal} {enf}: saldo neutralitzat, €/habitant")
+        print("       " + "".join(f"{NOM[i]:>11s}" for i in ILLES))
+        anys = sorted({r["any"] for r in T["saldos"] if r["balanca"] == bal})
+        for a in anys:
+            v = {r["illa"]: r["per_habitant"] for r in T["saldos"] if (r["any"], r["balanca"], r["enfocament"]) == (a, bal, enf)}
+            print(f"  {a}" + "".join(f"{v[NOM[i]]:11.0f}" for i in ILLES))
+    print("\nqualitat:")
+    for r in T["qualitat"]:
+        if r["mesura"] in ("despesa_amb_dada_illa", "escala_partides_agib", "escala_ibsalut", "theta_turistes",
+                           "codi_illa_imputat_any", "transferencies_govern_a_eell", "transferencies_caib_rebudes_eell",
+                           "entitats_imputades", "saldo_neutralitzat_balears"):
+            print(" ", r["any"], r["balanca"], r["mesura"], r["valor"] if isinstance(r["valor"], str) else round(r["valor"], 3))
+    print("\nescrit", db)
 
 
 if __name__ == "__main__":
