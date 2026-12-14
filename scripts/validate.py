@@ -313,6 +313,15 @@ if _db.exists():
     for a, tot in ((2021, 19614), (2022, 20781)):  # addicions per inversió dels comptes anuals de l'APB
         check(f"ports {a}: la inversió per port suma les addicions dels comptes anuals ({tot} milers d'€)",
               P[P["any"] == a].inversio_milers_eur.sum() == tot)
+    # Preus: el deflactor de la web (base, darrer any) és el de l'article canviat de base
+    PR = json.load(open(ROOT / "docs" / "data" / "balanca_illes.json", encoding="utf-8"))["preus"]
+    fw = {int(k): v for k, v in PR["factor"].items()}
+    D = pd.read_csv(ROOT / "data" / "processed" / "deflactor_2022.csv").set_index("any").factor_euros_2022
+    check(f"preus: el factor de {PR['base']} (base) és 1", fw.get(PR["base"]) == 1)
+    comuns = [y for y in fw if y in D.index]
+    dmax = max(abs(fw[y] / fw[2022] - D[y]) for y in comuns)
+    check(f"preus: el deflactor de la web, en base 2022, és el de l'article ({len(comuns)} anys, dif. màx. {dmax:.6f})",
+          len(comuns) >= 9 and dmax < 1e-4)
 
 print("\nIlles Balears, saldo en % del PIB (observat | neutralitzat per poblacio):")
 ib = df[df.territori == "IB"].sort_values(["serie", "any"])

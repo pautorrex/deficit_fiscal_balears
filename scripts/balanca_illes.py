@@ -693,6 +693,24 @@ NOM_IND = {"govern": "com la despesa del Govern a cada illa", "eell_estat": "tra
            "societats": "consum, rendes del capital i d'activitats i salaris"}
 
 
+@lru_cache(None)
+def deflactor():
+    """(base, {any: P_base / P_any}): factor per passar d'euros corrents a euros constants del darrer any amb dades,
+    amb el deflactor del PIB d'Espanya (INE, Comptabilitat Regional: PIB a preus corrents, taula 82284, i taxa de
+    variacio en volum, taula 82286). El mateix metode que l'article (scripts/build_dataset.py), amb una altra base."""
+    def serie(t, filtre):
+        d = json.load(open(RAW / "ine" / f"tabla_{t}.json", encoding="utf-8"))
+        s = next(s for s in d if s["Nombre"].startswith("Total Nacional") and filtre in s["Nombre"])
+        return {int(x["Anyo"]): x["Valor"] for x in s["Data"] if x["Valor"] is not None}
+    pib, vol = serie(82284, "Dato base. Producto interior bruto"), serie(82286, "Tasa de Variación Interanual")
+    real = {min(pib): 1.0}
+    for y in range(min(pib) + 1, max(pib) + 1):
+        real[y] = real[y - 1] * (1 + vol[y] / 100)
+    p = {y: pib[y] / real[y] for y in real}
+    base = max(p)
+    return base, {y: p[base] / p[y] for y in p}
+
+
 def ports(any_):
     """Inversio de l'Autoritat Portuaria de Balears (milers d'euros), per illa i sense port assignat."""
     out = dict(zero(), sense=0.0)
@@ -838,6 +856,13 @@ def main():
         web["detall"][f"{b}|{e}|{a}"].append([t, c, k, [round(v[NOM[i]], 3) for i in ILLES]])
     for r in T["qualitat"]:
         web["qualitat"][f"{r['balanca']}|{r['any']}"][r["mesura"]] = r["valor"]
+    # Euros constants: la web multiplica els imports de cada any per aquest factor
+    base, fd = deflactor()
+    anys_web = sorted({r["any"] for r in T["saldos"]})
+    assert all(a in fd for a in anys_web), "falta el deflactor d'algun any"
+    web["preus"] = {"base": base, "factor": {str(a): round(fd[a], 5) for a in anys_web},
+                    "descripcio": f"Multiplicador per passar d'euros corrents de cada any a euros constants de {base}: "
+                                  "P_base / P_any, amb el deflactor del PIB d'Espanya (INE, Comptabilitat Regional)."}
     (ROOT / "docs" / "data" / "balanca_illes.json").write_text(json.dumps(web, ensure_ascii=False, separators=(",", ":")),
                                                                encoding="utf-8")
     # Copies per descarregar des de la web i l'Observatori

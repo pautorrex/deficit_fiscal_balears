@@ -269,6 +269,8 @@ Càlcul: `scripts/balanca_illes.py`. Base de dades: `data/processed/balanca_ille
 
 És una **estimació amb dades públiques**: serveix per veure l'ordre de magnitud, l'evolució i quines hipòtesis pesen més, no per donar una xifra definitiva (§9.8).
 
+**Preus.** Les xifres d'aquesta nota i de la base de dades són en **euros corrents**. La web les mostra per defecte en **euros constants de 2025**, el darrer any amb dades del PIB, i un botó permet tornar als corrents. L'import de cada any es multiplica per P₂₀₂₅ / Pₐₙᵧ, on P és el deflactor del PIB d'Espanya (PIB a preus corrents entre PIB en volum encadenat, INE, taules 82284 i 82286). És el mateix mètode que el de l'article (`data/processed/deflactor_2022.csv`), amb una altra base. Els factors són a `docs/data/balanca_illes.json` (clau `preus`): d'1,28 el 2014 a 1 el 2025. En euros de 2025, per exemple, la mitjana 2014–2025 del saldo amb el Govern en càrrega-benefici és de +608 euros per habitant a Menorca, +1.261 a Formentera, −84 a Mallorca i +21 a Eivissa.
+
 ### 9.1 Dues balances, que no se sumen
 
 | Balança | Què mesura | Anys | Enfocaments |
@@ -423,6 +425,7 @@ Revisió de desembre de 2026: es revisaren totes les partides de l'Estat a les B
 - que la població és el padró de cada illa;
 - que la suma de les illes de la balança amb l'Estat, més la despesa no repartida per illa, és el saldo de les Balears de l'estimació d'aquesta web;
 - que la inversió de l'Autoritat Portuària per port suma les addicions per inversió dels seus comptes anuals.
+- que el deflactor de la web val 1 el 2025 i és el mateix de l'article canviat de base (`deflactor_2022.csv`).
 
 Altres comprovacions fetes a mà:
 
