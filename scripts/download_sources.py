@@ -82,7 +82,71 @@ FONTS = [
     ("ine/tabla_82284.json", INE.format(82284), "INE, Comptabilitat Regional: PIB a preus corrents"),
     ("ine/tabla_82286.json", INE.format(82286), "INE, Comptabilitat Regional: PIB, taxes de volum"),
     ("ine/tabla_2853.json", INE.format(2853), "INE, xifres oficials del padro per comunitats"),
+] + [
+    # Balanca entre illes (scripts/balanca_illes.py)
+    ("illes/ibestat_iph_illes.json",
+     "https://ibestat.es/edatos/apis/statistical-resources/v1.0/datasets/IBESTAT/000011A_000001/~latest.json",
+     "Ibestat, Indicador de Pressio Humana (IPH): maxim, minim i mitjana per illa"),
+    ("illes/ibestat_egatur_illes.json",
+     "https://ibestat.es/edatos/apis/statistical-resources/v1.0/datasets/IBESTAT/000059A_000007/~latest.json",
+     "Ibestat, despesa dels turistes per illa i lloc de residencia (EGATUR)"),
 ]
+
+# Atles de distribucio de renda de les llars (INE), provincia de les Illes Balears: nomes les series
+# de municipi (sense seccions ni districtes), des del 2015.
+ADRH = [(f"illes/ine_adrh_{t}_municipis.json", f"https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/{t}?nult=15",
+         f"INE, Atles de distribucio de renda de les llars, Illes Balears, taula {t} ({d}); nomes series municipals")
+        for t, d in [(30887, "renda mitjana"), (30888, "distribucio per font d'ingressos"),
+                     (30895, "indicadors demografics")]]
+# Padro municipal (xifres oficials a 1 de gener), municipis de les Illes Balears
+PADRO = [("illes/ine_padro_2860_municipis.json", "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/2860?nult=15&tip=A",
+          "INE, Revisio del padro municipal, Illes Balears per municipi i sexe, taula 2860 (15 anys)")]
+# IRPF per municipi (AEAT): pagines web estatiques, una per municipi (scripts/aeat_irpf_municipis.py)
+AEAT = [(f"illes/aeat_irpf_municipis_{a}.csv",
+         "https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/"
+         f"Publicaciones/sites/irpfmunicipios/{a}/",
+         f"AEAT, Estadistica dels declarants de l'IRPF per municipis {a}: municipis de les Illes Balears "
+         "(scripts/aeat_irpf_municipis.py)") for a in range(2013, 2025)]
+# Liquidacio del pressupost de la CAIB (scripts/caib_liquidacions.py) i de les entitats locals (scripts/conprel_eell.py)
+CAIB = [(f"illes/caib/{a}_{n}.xlsx", f"https://www.caib.es/sites/estadistiques/ca/{p}/",
+         f"CAIB, liquidacio del pressupost {a}: {d} (scripts/caib_liquidacions.py)")
+        for a, p in [(2014, "2014"), (2015, "2015"), (2016, "2016_0"), (2017, "2017_0"), (2018, "liquidacio_2018"),
+                     (2019, "2019p"), (2020, "2020_0_0"), (2021, "2021_0_0"), (2022, "2022_0_0"), (2023, "2023_0_0"),
+                     (2024, "2024_0"), (2025, "2025_0")]
+        for n, d in [("magnituds", "principals magnituds, sector public administratiu consolidat"),
+                     ("ingressos_eco", "drets reconeguts per classificacio economica, consolidat"),
+                     ("despeses_eco", "obligacions reconegudes per classificacio economica, consolidat"),
+                     ("partides_agib", "partides de despesa de l'Administracio general, amb el codi territorial"),
+                     ("ibsalut_organica", "IB-Salut, obligacions per centre gestor (gerencies)")]]
+CONPREL = [(f"illes/conprel/{a}_{n}.csv",
+            "https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL/Consulta/DescargaFichero"
+            f"?CCAA=&TipoDato=Liquidaciones&Ejercicio={a}&TipoPublicacion=Access",
+            f"Ministeri d'Hisenda, CONPREL, liquidacio {a} de les entitats locals de les Balears: {d} "
+            "(scripts/conprel_eell.py)")
+           for a in range(2014, 2025)
+           for n, d in [("inventari", "inventari d'entitats"),
+                        ("economica_cons", "classificacio economica consolidada per entitat")]]
+# Electricitat per illa (Govern, Direccio General d'Energia): consum final de cada illa, per a la compensacio
+# del sobrecost dels sistemes electrics no peninsulars a la balanca amb l'Estat
+ENERGIA = [(f"illes/energia/caib_electricitat_{a}.xlsx",
+            f"https://www.caib.es/sites/energia/ca/d/produccia_i_distribucia_de_lenergia_elactrica_a_les_illes_balears_{a}_{s}/",
+            f"CAIB, Produccio i distribucio de l'energia electrica a les Illes Balears, {a} (consum final per illa)")
+           for a, s in [(2021, "excel"), (2022, "excel_0_0_0")]]
+SCRIPT = {**{f: "aeat_irpf_municipis.py" for f, _, _ in AEAT}, **{f: "caib_liquidacions.py" for f, _, _ in CAIB},
+          **{f: "conprel_eell.py" for f, _, _ in CONPREL}}
+
+
+def descarrega_adrh(p, url):
+    import json
+    for i in range(4):
+        try:
+            d = json.load(urllib.request.urlopen(url, timeout=300))
+            break
+        except Exception:
+            if i == 3:
+                raise
+    d = [s for s in d if " sección " not in s["Nombre"] and " distrito " not in s["Nombre"]]
+    p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
 
 
 ECP = ("ine/ecp_56940_ccaa.json", "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/56940",
@@ -111,11 +175,23 @@ def main():
     if man.exists():
         prev = {r["fitxer"]: r for r in csv.DictReader(open(man, encoding="utf-8"))}
     rows, ok = [], True
-    for path, url, desc in FONTS + [ECP]:
+    for path, url, desc in FONTS + [ECP] + ADRH + PADRO + AEAT + CAIB + CONPREL + ENERGIA:
         p = RAW / path
         if not p.exists() and (path, url, desc) == ECP:
             descarrega_ecp(p)
             print("descarregat", path)
+        elif not p.exists() and (path, url, desc) in ADRH:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            descarrega_adrh(p, url)
+            print("descarregat", path)
+        elif not p.exists() and path in SCRIPT:  # descarregues que fa un script propi, per anys
+            import re
+            import subprocess
+            subprocess.run([sys.executable, str(Path(__file__).parent / SCRIPT[path]),
+                            re.search(r"(20\d\d)", Path(path).name).group(1)], check=True)
+            if not p.exists():  # p. ex., any encara no publicat
+                print("no disponible:", path)
+                continue
         elif not p.exists():
             p.parent.mkdir(parents=True, exist_ok=True)
             hd = {"User-Agent": "Mozilla/5.0"}

@@ -250,6 +250,69 @@ check("euros de 2022: factors per a tots els anys 1991-2022", sorted(F22) == lis
 d = max(abs(F22[r["any"]] * r.deflactor / F22[2011] - 1) for _, r in bu.iterrows())
 check("euros de 2022: Barberán i Uriel = M€ de 2011 publicats × P_2022/P_2011 (±0,01 %)", d < 1e-4, f"{d:.2e}")
 
+# ---------------------------------------------------------------- balança entre illes (scripts/balanca_illes.py)
+import sqlite3  # noqa: E402
+import balanca_illes as BI  # noqa: E402
+_db = ROOT / "data" / "processed" / "balanca_illes.sqlite"
+if _db.exists():
+    con = sqlite3.connect(_db)
+    S = pd.read_sql("select * from saldos", con)
+    Dt = pd.read_sql("select * from detall", con)
+    for (a, bal, enf), g in S.groupby(["any", "balanca", "enfocament"]):
+        if bal != "estat":
+            check(f"illes {a} {bal} {enf}: els saldos neutralitzats sumen zero", abs(g.saldo_neutralitzat.sum()) < 0.01)
+        # Govern: el padró de cada illa; Estat: la població de l'estimació de les Balears, repartida com el padró
+        pad, pob = BI.padro(a), g.set_index("illa").poblacio
+        f = pob.sum() / sum(pad.values()) if bal == "estat" else 1.0
+        check(f"illes {a} {bal} {enf}: població = padró de cada illa" + (" (en proporció)" if bal == "estat" else ""),
+              all(abs(pob[BI.NOM[i]] - pad[i] * f) < 1 for i in BI.ILLES))
+        d = Dt[(Dt["any"] == a) & (Dt.balanca == bal) & (Dt.enfocament == enf)]
+        for tip, col in (("ingrés", "ingressos"), ("despesa", "despeses")):
+            x = d[d.tipus == tip].groupby("illa").valor_meur.sum()
+            check(f"illes {a} {bal} {enf}: el detall de {col} suma el total de cada illa",
+                  (x - g.set_index("illa")[col]).abs().max() < 0.01)
+    for (a, bal), g in S.groupby(["any", "balanca"]):
+        t = g.groupby("enfocament")[["ingressos", "despeses"]].sum()
+        if len(t) == 2:
+            check(f"illes {a} {bal}: CB i FM reparteixen els mateixos totals", (t.loc["CB"] - t.loc["FM"]).abs().max() < 0.01)
+    # Govern: totals = liquidació consolidada (fitxer de magnituds, independent de les taules usades al càlcul)
+    for a, g in S[(S.balanca == "govern") & (S.enfocament == "CB")].groupby("any"):
+        R = BI.files_xlsx(BI.D / "caib" / f"{a}_magnituds.xlsx")
+        h = next(r for r in R if r[0] and str(r[0]).strip().startswith("Estructura econòmica"))
+        j = list(h).index("Consolidat")
+        ent = next(r for r in R if r[0] and "no financer" in str(r[0]) and "Estalvi" in str(r[0]))[j] / 1e6
+        check(f"illes {a} govern: ingressos - despeses = estalvi no financer consolidat de la CAIB ({ent:.1f} M€)",
+              abs(g.ingressos.sum() - g.despeses.sum() - ent) < 0.5,
+              f"{g.ingressos.sum() - g.despeses.sum():.1f}")
+    # Govern + entitats locals: totals = Govern + entitats locals - transferències entre administracions
+    for a, g in S[(S.balanca == "govern_eell") & (S.enfocament == "CB")].groupby("any"):
+        gv = S[(S.balanca == "govern") & (S.enfocament == "CB") & (S["any"] == a)]
+        E, _ = BI.eell(a)
+        t = lambda k: sum(E[k].values())  # noqa: E731
+        ing_g = BI.caib_eco(a, "ingressos_eco")
+        tr_ing = sum(ing_g.get(k, {}).get("Consolidat", 0.0) for k in ("46", "76"))
+        ing = gv.ingressos.sum() - tr_ing + t("ingressos_propis_consells") + t("ingressos_propis_ajuntaments") \
+            + t("transferencies_externes")
+        desp = gv.despeses.sum() + t("despesa_consells") + t("despesa_ajuntaments") - t("transferencies_caib") \
+            - t("transferencies_eell_rebudes")
+        check(f"illes {a} govern_eell: ingressos i despeses = Govern + entitats locals - transferències internes",
+              abs(g.ingressos.sum() - ing) < 0.01 and abs(g.despeses.sum() - desp) < 0.01)
+    # Estat: la suma de les illes + el que no es reparteix per illa = el saldo de les Balears de l'estimació pròpia
+    Q = pd.read_sql("select * from qualitat where balanca = 'estat'", con)
+    for a, g in S[S.balanca == "estat"].groupby("any"):
+        ib = df[(df.serie == "ief2122") & (df["any"] == a) & (df.territori == "IB")].n_pob_meur.iloc[0]
+        qa = Q[Q["any"] == a].set_index("mesura").valor.astype(float)
+        nr = qa["no_repartit_despeses"] - qa["no_repartit_ingressos"]
+        check(f"illes {a} estat: la suma de les illes + el no repartit ({nr:.1f} M€) = saldo neutralitzat de les "
+              f"Balears ({ib:.1f} M€)", abs(g.saldo_neutralitzat.sum() + nr - ib) < 0.01)
+        parts = qa[[k for k in qa.index if k.startswith(("no_repartit_ingres_", "no_repartit_despesa_"))]].sum()
+        check(f"illes {a} estat: el no repartit suma les seves partides", abs(parts - qa["no_repartit_despeses"]
+                                                                           - qa["no_repartit_ingressos"]) < 0.01)
+    P = pd.read_csv(ROOT / "data" / "raw" / "illes" / "ports" / "apb_inversio_ports.csv")
+    for a, tot in ((2021, 19614), (2022, 20781)):  # addicions per inversió dels comptes anuals de l'APB
+        check(f"ports {a}: la inversió per port suma les addicions dels comptes anuals ({tot} milers d'€)",
+              P[P["any"] == a].inversio_milers_eur.sum() == tot)
+
 print("\nIlles Balears, saldo en % del PIB (observat | neutralitzat per poblacio):")
 ib = df[df.territori == "IB"].sort_values(["serie", "any"])
 for _, r in ib.iterrows():
