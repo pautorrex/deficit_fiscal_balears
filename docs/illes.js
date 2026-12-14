@@ -77,10 +77,42 @@
   var serie = function () { return DB.saldos[S.b + "|" + S.e] || {}; };
   var anysDisp = function () { return Object.keys(serie()).map(Number).sort(); };
 
+  // ---------------------------------------------------------------- què vol dir la unitat triada
+  function unitat() {
+    var c = $("ctl-uni");
+    if (!c) return;
+    var p = $("uni-expl");
+    if (!p) {
+      p = document.createElement("p");
+      p.id = P + "uni-expl"; p.className = "fig-sub uni-expl"; p.setAttribute("aria-live", "polite");
+      c.parentNode.insertBefore(p, c.nextSibling);
+    }
+    var d = serie(), anys = anysDisp(), y = anys[anys.length - 1], r = function (i) {
+      return Math.round(100 * d[y][i].poblacio_iph / d[y][i].poblacio);
+    };
+    var t = {
+      per_habitant: "<b>Euros per habitant:</b> el saldo de cada illa dividit per la població resident, la del padró " +
+        "municipal (INE): la gent que hi viu i hi està empadronada. És la mesura habitual de les balances fiscals: " +
+        "quant aporta o rep, de mitjana, cada resident.",
+      per_habitant_iph: "<b>Euros per persona present:</b> el saldo de cada illa dividit per la població que hi ha de " +
+        "mitjana cada dia, segons l'indicador de pressió humana (IPH) de l'Ibestat. Hi compta els turistes i els " +
+        "treballadors de temporada no empadronats, i en resta els residents que són fora. El " + y + ", per cada 100 " +
+        "residents hi havia de mitjana aquestes persones presents: " + ILLES.map(function (i) { return r(i) + " a " + i; })
+        .join(", ").replace(/, ([^,]*)$/, " i $1") + ". On hi ha més turisme, el saldo es reparteix entre més gent i " +
+        "surt més petit. Té sentit perquè molts serveis públics (sanitat, aigua, carreteres, seguretat) també els fan " +
+        "servir els qui no hi viuen.",
+      saldo_neutralitzat: "<b>Milions d'euros:</b> el saldo total de cada illa, sense dividir per la població. " +
+        "Mallorca hi surt molt més gran perquè té molta més població; per comparar les illes entre elles, millor els " +
+        "euros per habitant o per persona present."
+    };
+    p.innerHTML = t[S.u];
+  }
+
   // ---------------------------------------------------------------- gràfic d'evolució
   function dibuixa() {
     if (S.b === "estat") S.e = "CB";
     marca();
+    unitat();
     var cont = $("evol");
     var vell = cont.querySelector("svg"); if (vell) vell.remove();
     var W = Math.max(320, Math.min(740, cont.clientWidth || 740)), H = W < 500 ? 320 : 380, mL = W < 500 ? 44 : 56,
