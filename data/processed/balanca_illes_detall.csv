@@ -2695,10 +2695,10 @@ any,balanca,enfocament,illa,tipus,concepte,criteri,valor_meur
 2021,estat,CB,Menorca,despesa,Despeses repartides per: prestacions d'atur,atur,106.0112
 2021,estat,CB,Eivissa,despesa,Despeses repartides per: prestacions d'atur,atur,215.749
 2021,estat,CB,Formentera,despesa,Despeses repartides per: prestacions d'atur,atur,15.5942
-2021,estat,CB,Mallorca,despesa,Despeses repartides per: com la resta de la despesa,deute,490.5807
-2021,estat,CB,Menorca,despesa,Despeses repartides per: com la resta de la despesa,deute,53.0509
-2021,estat,CB,Eivissa,despesa,Despeses repartides per: com la resta de la despesa,deute,76.0009
-2021,estat,CB,Formentera,despesa,Despeses repartides per: com la resta de la despesa,deute,5.4689
+2021,estat,CB,Mallorca,despesa,Despeses repartides per: com la resta de la despesa,deute,490.2588
+2021,estat,CB,Menorca,despesa,Despeses repartides per: com la resta de la despesa,deute,53.1531
+2021,estat,CB,Eivissa,despesa,Despeses repartides per: com la resta de la despesa,deute,76.1117
+2021,estat,CB,Formentera,despesa,Despeses repartides per: com la resta de la despesa,deute,5.5779
 2021,estat,CB,Mallorca,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,350.7159
 2021,estat,CB,Menorca,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,47.2267
 2021,estat,CB,Eivissa,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,63.6436
@@ -2723,10 +2723,10 @@ any,balanca,enfocament,illa,tipus,concepte,criteri,valor_meur
 2021,estat,CB,Menorca,despesa,Despeses repartides per: població de 65 anys o més,pob65,22.6001
 2021,estat,CB,Eivissa,despesa,Despeses repartides per: població de 65 anys o més,pob65,27.1613
 2021,estat,CB,Formentera,despesa,Despeses repartides per: població de 65 anys o més,pob65,1.9363
-2021,estat,CB,Mallorca,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,3.4845
-2021,estat,CB,Menorca,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,2.7745
-2021,estat,CB,Eivissa,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,3.3508
-2021,estat,CB,Formentera,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,2.0081
+2021,estat,CB,Mallorca,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,5.8251
+2021,estat,CB,Menorca,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,4.6382
+2021,estat,CB,Eivissa,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,5.6016
+2021,estat,CB,Formentera,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,3.357
 2021,estat,CB,Mallorca,despesa,Despeses repartides per: salaris,salaris,430.9301
 2021,estat,CB,Menorca,despesa,Despeses repartides per: salaris,salaris,47.2847
 2021,estat,CB,Eivissa,despesa,Despeses repartides per: salaris,salaris,73.287
@@ -3107,10 +3107,10 @@ any,balanca,enfocament,illa,tipus,concepte,criteri,valor_meur
 2022,estat,CB,Menorca,despesa,Despeses repartides per: prestacions d'atur,atur,73.5875
 2022,estat,CB,Eivissa,despesa,Despeses repartides per: prestacions d'atur,atur,135.1974
 2022,estat,CB,Formentera,despesa,Despeses repartides per: prestacions d'atur,atur,11.7503
-2022,estat,CB,Mallorca,despesa,Despeses repartides per: com la resta de la despesa,deute,470.2162
-2022,estat,CB,Menorca,despesa,Despeses repartides per: com la resta de la despesa,deute,51.9932
-2022,estat,CB,Eivissa,despesa,Despeses repartides per: com la resta de la despesa,deute,76.0921
-2022,estat,CB,Formentera,despesa,Despeses repartides per: com la resta de la despesa,deute,5.168
+2022,estat,CB,Mallorca,despesa,Despeses repartides per: com la resta de la despesa,deute,469.8643
+2022,estat,CB,Menorca,despesa,Despeses repartides per: com la resta de la despesa,deute,51.9606
+2022,estat,CB,Eivissa,despesa,Despeses repartides per: com la resta de la despesa,deute,76.4821
+2022,estat,CB,Formentera,despesa,Despeses repartides per: com la resta de la despesa,deute,5.1624
 2022,estat,CB,Mallorca,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,372.634
 2022,estat,CB,Menorca,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,45.4938
 2022,estat,CB,Eivissa,despesa,Despeses repartides per: transferències de l'Estat a cada consell i ajuntament (CONPREL),eell_estat,83.9974
@@ -3135,9 +3135,9 @@ any,balanca,enfocament,illa,tipus,concepte,criteri,valor_meur
 2022,estat,CB,Menorca,despesa,Despeses repartides per: població de 65 anys o més,pob65,24.7859
 2022,estat,CB,Eivissa,despesa,Despeses repartides per: població de 65 anys o més,pob65,29.9761
 2022,estat,CB,Formentera,despesa,Despeses repartides per: població de 65 anys o més,pob65,2.1091
-2022,estat,CB,Mallorca,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,2.4823
-2022,estat,CB,Menorca,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,0.3718
-2022,estat,CB,Eivissa,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,7.2871
+2022,estat,CB,Mallorca,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,4.5683
+2022,estat,CB,Menorca,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,0.6842
+2022,estat,CB,Eivissa,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,13.4106
 2022,estat,CB,Formentera,despesa,Despeses repartides per: inversió de l'Autoritat Portuària a cada port,ports,0.0
 2022,estat,CB,Mallorca,despesa,Despeses repartides per: salaris,salaris,464.3388
 2022,estat,CB,Menorca,despesa,Despeses repartides per: salaris,salaris,50.0424

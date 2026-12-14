@@ -182,7 +182,7 @@
     var imp = anysDisp().filter(function (y) { return ILLES.some(function (i) { return imputada(i, y); }); });
     if (S.b === "estat") {
       $("evol-nota").textContent = "Les illes no inclouen la despesa de l'Estat a les Balears que no es pot repartir per illa, perquè " +
-        "no es publica on s'executa: fons europeus, inversió d'ENAIRE i Aena, carreteres i la inversió dels ports sense port assignat (" +
+        "no es publica on s'executa: fons europeus, inversió d'ENAIRE i Aena i carreteres (" +
         anysDisp().map(function (y) { return fmt(noRepartit(y).total, "saldo_neutralitzat", true) + " el " + y; }).join(" i ") +
         "). Per això la suma de les quatre illes surt per davall del saldo del conjunt de les Balears.";
       return;
@@ -194,7 +194,7 @@
 
   // Estat: despesa (o ingrés) de les Balears que no es reparteix per illa, per partides (M€)
   var NOM_NR = { fons_europeus: "Fons europeus", enaire_aena: "Inversió d'ENAIRE i Aena (aeroports i navegació aèria)",
-    carreteres: "Carreteres (programes 453B i 453C)", ports_sense_illa: "Inversió dels ports sense port assignat" };
+    carreteres: "Carreteres (programes 453B i 453C)" };
   function noRepartit(y) {
     var qq = DB.qualitat["estat|" + y] || {}, parts = [];
     Object.keys(qq).forEach(function (k) {

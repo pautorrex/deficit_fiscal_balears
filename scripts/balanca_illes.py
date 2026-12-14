@@ -689,7 +689,7 @@ def criteri_estat(c):
     if c["etiqueta"].startswith(("453B", "453C")):
         return "no_repartit"  # carreteres (conveni de l'Estat amb la CAIB)
     if e.startswith("puertos del estado"):
-        return "ports"  # inversio de l'Autoritat Portuaria de Balears, port per port
+        return "ports"  # inversio de l'Autoritat Portuaria de Balears, port per port (la generica, en proporcio)
     if f.startswith("seguridad social"):
         if any(x in e for x in ("jubila", "viudedad", "invalidez", "orfandad", "favor de familiares")):
             return "pensions"
@@ -755,11 +755,8 @@ def estat(any_, I, quota_govern, eell_estat):
             no_rep[(c["tipus"], "fons_europeus" if c["full"].lower().startswith("fondos europeos") else
                     "enaire_aena" if e.startswith("enaire") else "carreteres")] += v
             continue
-        if ind == "ports":
-            # la part localitzada es reparteix per illa; la inversio generica, sense port, no es reparteix
-            no_rep[(c["tipus"], "ports_sense_illa")] += v * P["sense"] / sum(P.values())
         qq = quota_govern if ind == "govern" else eell_estat if ind == "eell_estat" else \
-            {i: P[i] / sum(P.values()) for i in ILLES} if ind == "ports" else q(I[ind])
+            q({i: P[i] for i in ILLES}) if ind == "ports" else q(I[ind])  # la inversio generica, com la localitzada
         for i in ILLES:
             acum[(c["tipus"], ind)][0][i] += v * qq[i]
     base = q({i: sum(x[0][i] for (t, ind), x in acum.items() if t == "despesa" and ind != "govern") for i in ILLES})

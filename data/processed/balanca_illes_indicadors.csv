@@ -149,7 +149,7 @@ any,illa,indicador,valor
 2016,Formentera,pob65,1237.36
 2016,Mallorca,menors,158999.69
 2016,Menorca,menors,16535.41
-2016,Eivissa,menors,24524.49
+2016,Eivissa,menors,24524.48
 2016,Formentera,menors,1580.5
 2016,Mallorca,turistes,10457.06
 2016,Menorca,turistes,1210.29
@@ -195,7 +195,7 @@ any,illa,indicador,valor
 2017,Menorca,atur,38545562.47
 2017,Eivissa,atur,70485492.8
 2017,Formentera,atur,5564759.51
-2017,Mallorca,pob65,138153.79
+2017,Mallorca,pob65,138153.8
 2017,Menorca,pob65,14894.69
 2017,Eivissa,pob65,17498.45
 2017,Formentera,pob65,1312.16
@@ -244,7 +244,7 @@ any,illa,indicador,valor
 2018,Eivissa,pensions,245880190.31
 2018,Formentera,pensions,15351983.45
 2018,Mallorca,atur,324165598.39
-2018,Menorca,atur,39931175.85
+2018,Menorca,atur,39931175.86
 2018,Eivissa,atur,72070739.33
 2018,Formentera,atur,5779570.24
 2018,Mallorca,pob65,140298.13
@@ -296,7 +296,7 @@ any,illa,indicador,valor
 2019,Eivissa,pensions,262013047.25
 2019,Formentera,pensions,15290970.31
 2019,Mallorca,atur,358377229.55
-2019,Menorca,atur,42589988.37
+2019,Menorca,atur,42589988.36
 2019,Eivissa,atur,78940039.54
 2019,Formentera,atur,6354688.96
 2019,Mallorca,pob65,143614.24
@@ -343,7 +343,7 @@ any,illa,indicador,valor
 2020,Menorca,salaris,821304113.92
 2020,Eivissa,salaris,1245889186.86
 2020,Formentera,salaris,96901453.57
-2020,Mallorca,pensions,2380611546.55
+2020,Mallorca,pensions,2380611546.56
 2020,Menorca,pensions,257989071.44
 2020,Eivissa,pensions,275703500.09
 2020,Formentera,pensions,16031490.48
@@ -461,7 +461,7 @@ any,illa,indicador,valor
 2022,Formentera,pob65,1481.74
 2022,Mallorca,menors,160242.44
 2022,Menorca,menors,15752.9
-2022,Eivissa,menors,25028.14
+2022,Eivissa,menors,25028.15
 2022,Formentera,menors,1545.7
 2022,Mallorca,turistes,12171.44
 2022,Menorca,turistes,1610.8
@@ -548,7 +548,7 @@ any,illa,indicador,valor
 2024,Eivissa,activitats,342943286.0
 2024,Formentera,activitats,23716526.0
 2024,Mallorca,salaris,12385482132.3
-2024,Menorca,salaris,1328653373.92
+2024,Menorca,salaris,1328653373.93
 2024,Eivissa,salaris,2189682557.71
 2024,Formentera,salaris,159387321.02
 2024,Mallorca,pensions,3047172808.5
@@ -600,7 +600,7 @@ any,illa,indicador,valor
 2025,Eivissa,activitats,342943286.0
 2025,Formentera,activitats,23716526.0
 2025,Mallorca,salaris,12385482132.3
-2025,Menorca,salaris,1328653373.92
+2025,Menorca,salaris,1328653373.93
 2025,Eivissa,salaris,2189682557.71
 2025,Formentera,salaris,159387321.02
 2025,Mallorca,pensions,3047172808.5
