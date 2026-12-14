@@ -11,6 +11,7 @@ També permet triar com es neutralitza el dèficit de l'Administració central.
 
 - **Web:** `docs/` (HTML, CSS i JavaScript sense dependències).
 - **Nota metodològica completa:** [METODOLOGIA.md](METODOLOGIA.md). Hi ha les fórmules de cada càlcul, qui fa servir cada enfocament, l'estatus de cada dada (oficial, estimació acadèmica o càlcul propi) i les validacions.
+- **Balança entre illes:** [BALANCA_ENTRE_ILLES.md](BALANCA_ENTRE_ILLES.md) és una nota de recerca sobre si es pot calcular el saldo fiscal de cada illa, què s'ha fet i com es podria fer.
 
 ## Fonts
 
