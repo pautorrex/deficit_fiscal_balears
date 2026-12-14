@@ -286,11 +286,21 @@ if _db.exists():
             - t("transferencies_eell_rebudes")
         check(f"illes {a} govern_eell: ingressos i despeses = Govern + entitats locals - transferències internes",
               abs(g.ingressos.sum() - ing) < 0.01 and abs(g.despeses.sum() - desp) < 0.01)
-    # Estat: la suma de les illes = el saldo de les Balears de l'estimació pròpia
+    # Estat: la suma de les illes + el que no es reparteix per illa = el saldo de les Balears de l'estimació pròpia
+    Q = pd.read_sql("select * from qualitat where balanca = 'estat'", con)
     for a, g in S[S.balanca == "estat"].groupby("any"):
         ib = df[(df.serie == "ief2122") & (df["any"] == a) & (df.territori == "IB")].n_pob_meur.iloc[0]
-        check(f"illes {a} estat: la suma de les illes = saldo neutralitzat de les Balears ({ib:.1f} M€)",
-              abs(g.saldo_neutralitzat.sum() - ib) < 0.01)
+        qa = Q[Q["any"] == a].set_index("mesura").valor.astype(float)
+        nr = qa["no_repartit_despeses"] - qa["no_repartit_ingressos"]
+        check(f"illes {a} estat: la suma de les illes + el no repartit ({nr:.1f} M€) = saldo neutralitzat de les "
+              f"Balears ({ib:.1f} M€)", abs(g.saldo_neutralitzat.sum() + nr - ib) < 0.01)
+        parts = qa[[k for k in qa.index if k.startswith(("no_repartit_ingres_", "no_repartit_despesa_"))]].sum()
+        check(f"illes {a} estat: el no repartit suma les seves partides", abs(parts - qa["no_repartit_despeses"]
+                                                                           - qa["no_repartit_ingressos"]) < 0.01)
+    P = pd.read_csv(ROOT / "data" / "raw" / "illes" / "ports" / "apb_inversio_ports.csv")
+    for a, tot in ((2021, 19614), (2022, 20781)):  # addicions per inversió dels comptes anuals de l'APB
+        check(f"ports {a}: la inversió per port suma les addicions dels comptes anuals ({tot} milers d'€)",
+              P[P["any"] == a].inversio_milers_eur.sum() == tot)
 
 print("\nIlles Balears, saldo en % del PIB (observat | neutralitzat per poblacio):")
 ib = df[df.territori == "IB"].sort_values(["serie", "any"])

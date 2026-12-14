@@ -681,6 +681,15 @@ def criteri_estat(c):
         return "govern"
     if f.startswith(("financiación eell", "financiacion eell")):
         return "eell_estat"
+    # Sense dades publicades de la despesa executada a cada illa: no es reparteixen (vegeu NO_REPARTIT)
+    if f.startswith("fondos europeos"):
+        return "no_repartit"
+    if e.startswith("enaire"):
+        return "no_repartit"  # inversio d'ENAIRE i Aena als aeroports i a la navegacio aeria
+    if c["etiqueta"].startswith(("453B", "453C")):
+        return "no_repartit"  # carreteres (conveni de l'Estat amb la CAIB)
+    if e.startswith("puertos del estado"):
+        return "ports"  # inversio de l'Autoritat Portuaria de Balears, port per port
     if f.startswith("seguridad social"):
         if any(x in e for x in ("jubila", "viudedad", "invalidez", "orfandad", "favor de familiares")):
             return "pensions"
@@ -708,8 +717,19 @@ NOM_IND = {"govern": "com la despesa del Govern a cada illa", "eell_estat": "tra
            "iph": "població present (IPH)", "irpf": "quota de l'IRPF", "renda_bruta": "renda bruta declarada",
            "renda_neta": "renda neta de les llars", "capital": "rendes del capital", "activitats": "rendes d'activitats",
            "salaris": "salaris", "pensions": "pensions", "atur": "prestacions d'atur", "altres_prestacions": "altres prestacions socials (ingrés mínim vital, "
-           "complements a mínims, protecció familiar)", "electricitat": "consum d'electricitat", "pob65": "població de 65 anys o més",
+           "complements a mínims, protecció familiar)", "electricitat": "consum d'electricitat",
+           "ports": "inversió de l'Autoritat Portuària a cada port", "pob65": "població de 65 anys o més",
            "societats": "consum, rendes del capital i d'activitats i salaris"}
+
+
+def ports(any_):
+    """Inversio de l'Autoritat Portuaria de Balears (milers d'euros), per illa i sense port assignat."""
+    out = dict(zero(), sense=0.0)
+    with open(D / "ports" / "apb_inversio_ports.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if int(r["any"]) == any_:
+                out[r["illa"] or "sense"] += float(r["inversio_milers_eur"])
+    return out
 
 
 def estat(any_, I, quota_govern, eell_estat):
@@ -720,6 +740,8 @@ def estat(any_, I, quota_govern, eell_estat):
     pob_tot = sum(r["poblacio"] for r in res.values())
     acum = defaultdict(lambda: [zero(), ""])
     deute = []
+    no_rep = defaultdict(float)  # (tipus, partida) -> M EUR de les Balears que no es reparteixen per illa
+    P = ports(any_)
     for c in comp:
         v = c["IB"]
         if not v:
@@ -728,7 +750,16 @@ def estat(any_, I, quota_govern, eell_estat):
         if ind == "deute":
             deute.append(v)
             continue
-        qq = quota_govern if ind == "govern" else eell_estat if ind == "eell_estat" else q(I[ind])
+        if ind == "no_repartit":
+            e = c["etiqueta"].lower()
+            no_rep[(c["tipus"], "fons_europeus" if c["full"].lower().startswith("fondos europeos") else
+                    "enaire_aena" if e.startswith("enaire") else "carreteres")] += v
+            continue
+        if ind == "ports":
+            # la part localitzada es reparteix per illa; la inversio generica, sense port, no es reparteix
+            no_rep[(c["tipus"], "ports_sense_illa")] += v * P["sense"] / sum(P.values())
+        qq = quota_govern if ind == "govern" else eell_estat if ind == "eell_estat" else \
+            {i: P[i] / sum(P.values()) for i in ILLES} if ind == "ports" else q(I[ind])
         for i in ILLES:
             acum[(c["tipus"], ind)][0][i] += v * qq[i]
     base = q({i: sum(x[0][i] for (t, ind), x in acum.items() if t == "despesa" and ind != "govern") for i in ILLES})
@@ -739,7 +770,9 @@ def estat(any_, I, quota_govern, eell_estat):
              for (t, ind), (v, _) in sorted(acum.items())]
     ing = sum(sum(f["CB"].values()) for f in files if f["tipus"] == "ingrés")
     desp = sum(sum(f["CB"].values()) for f in files if f["tipus"] == "despesa")
-    assert abs(ing - res["IB"]["ingressos_meur"]) < 0.01 and abs(desp - res["IB"]["despeses_meur"]) < 0.01
+    nr_ing = sum(v for (t, _), v in no_rep.items() if t == "ingres")
+    nr_desp = sum(v for (t, _), v in no_rep.items() if t == "despesa")
+    assert abs(ing + nr_ing - res["IB"]["ingressos_meur"]) < 0.01 and abs(desp + nr_desp - res["IB"]["despeses_meur"]) < 0.01
     # Neutralitzacio: el deficit de l'Administracio central es reparteix per poblacio, com a l'article.
     # Poblacio de l'article (INE) repartida entre les illes en la mateixa proporcio que el padro municipal (INE).
     qp = q(I["pob"])
@@ -752,8 +785,11 @@ def estat(any_, I, quota_govern, eell_estat):
         out[i] = dict(poblacio=pob_ib * qp[i], poblacio_iph=I["iph"][i], ingressos=ii, despeses=dd, saldo=dd - ii,
                       neutralitzacio=neut, saldo_neutralitzat=sn, per_habitant=1e6 * sn / (pob_ib * qp[i]),
                       per_habitant_iph=1e6 * sn / I["iph"][i])
-    return files, out, dict(deficit_administracio_central=Dft, saldo_neutralitzat_balears=sum(
-        x["saldo_neutralitzat"] for x in out.values()))
+    # El saldo de les Balears = la suma de les illes + el que no es reparteix per illa
+    return files, out, dict(deficit_administracio_central=Dft, saldo_neutralitzat_illes=sum(
+        x["saldo_neutralitzat"] for x in out.values()), no_repartit_ingressos=nr_ing, no_repartit_despeses=nr_desp,
+        saldo_neutralitzat_balears=sum(x["saldo_neutralitzat"] for x in out.values()) + nr_desp - nr_ing,
+        **{f"no_repartit_{t}_{k}": v for (t, k), v in sorted(no_rep.items())})
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -831,7 +867,8 @@ def main():
             # milions d'euros amb tres decimals (milers d'euros): amb un sol decimal, el saldo per habitant de
             # Formentera calculat a la taula de detall es desviaria uns euros del de la serie
             **{k: round(r[k], 3) for k in ("ingressos", "despeses", "saldo", "neutralitzacio", "saldo_neutralitzat")},
-            **{k: round(r[k], 1) for k in ("poblacio", "poblacio_iph", "per_habitant", "per_habitant_iph")}}
+            **{k: round(r[k], 1) for k in ("poblacio", "poblacio_iph")},
+            **{k: round(r[k], 2) for k in ("per_habitant", "per_habitant_iph")}}
     det = defaultdict(dict)
     for r in T["detall"]:
         det[(r["balanca"], r["enfocament"], r["any"], r["tipus"], r["concepte"], r["criteri"])][r["illa"]] = r["valor_meur"]
@@ -857,7 +894,8 @@ def main():
         if r["mesura"] in ("despesa_amb_dada_illa", "escala_partides_agib", "escala_ibsalut", "theta_turistes",
                            "codi_illa_imputat_any", "transferencies_govern_a_eell", "transferencies_caib_rebudes_eell",
                            "transferencies_entre_eell_fetes", "transferencies_entre_eell_rebudes",
-                           "despesa_eell_imputada", "despesa_eell_imputada_Formentera", "entitats_imputades", "saldo_neutralitzat_balears"):
+                           "despesa_eell_imputada", "despesa_eell_imputada_Formentera", "entitats_imputades", "saldo_neutralitzat_balears",
+                           "saldo_neutralitzat_illes", "no_repartit_despeses"):
             print(" ", r["any"], r["balanca"], r["mesura"], r["valor"] if isinstance(r["valor"], str) else round(r["valor"], 3))
     print("\nescrit", db)
 
