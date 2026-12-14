@@ -8,7 +8,7 @@ Nota de recerca (desembre del 2026). Explora si es pot calcular el saldo fiscal 
 - **Fora de les Balears, sí que s'ha fet amb unitats més petites que una comunitat.** Hi ha balances de la comunitat autònoma amb cada província a l'Aragó (Barberán i Espuelas, 2005) i a Andalusia (Hierro et al., 2009). A Canàries, la Universitat de Las Palmas va redactar el 2018 una metodologia per fer-les per illes, però no les va calcular (§2.2).
 - **Es pot fer.** El mètode és el mateix que el de les balances amb l'Estat: s'imputa cada ingrés i cada despesa a una illa amb un criteri. A les Balears hi ha més dades per illa que en altres comunitats, perquè les illes i els consells insulars són unitats administratives i estadístiques. Hi ha dades sobre la població present (IPH), la despesa turística i l'IRPF per municipi, i la llei fixa amb una fórmula el finançament de cada consell.
 - **Algunes dades no es publiquen.** La CAIB no publica per illes els ingressos ni la major part de la despesa corrent (personal de sanitat i educació). Amb dades públiques es pot fer una estimació amb indicadors, com les primeres balances amb l'Estat. Per tenir una xifra sòlida caldria demanar dades a la CAIB, l'IB-Salut i l'ATIB (§7).
-- **Primer resultat (2022, §9).** Amb dades públiques i indicadors, en càrrega-benefici el Govern gasta per habitant de manera semblant a totes les illes: Menorca (+516 €/hab) i Formentera (+1.244 €/hab) hi surten beneficiades, i Mallorca (−52) i Eivissa (−105) hi aporten un poc més que no reben. En flux monetari Mallorca hi surt amb saldo positiu (serveis centrals) i les Pitiüses, negatiu (turisme). Amb l'Estat, totes les illes tenen saldo negatiu: de −579 €/hab (Menorca) a −2.576 €/hab (Eivissa).
+- **Resultat (2014–2025, §9).** Amb dades públiques i indicadors, en càrrega-benefici el Govern, els consells i els ajuntaments gasten per habitant de manera semblant a totes les illes. Menorca (uns +500 €/hab l'any de mitjana) i Formentera (uns +1.300) hi surten beneficiades, i Mallorca (uns −60) i Eivissa (uns −35) hi aporten un poc més que no reben. En flux monetari, Mallorca hi surt amb saldo positiu (serveis centrals) i les Pitiüses, negatiu (turisme). Amb l'Estat (2021–2022), totes les illes tenen saldo negatiu: el 2022, de −541 €/hab (Menorca) a −2.476 €/hab (Eivissa). La base de dades amb la sèrie és a `data/processed/balanca_illes.sqlite`.
 - **Recomanació:** començar per la balança del **Govern de les Illes Balears amb cada illa**, amb els dos enfocaments, càrrega-benefici i flux monetari. És la pregunta del debat polític, les dades en depenen menys de l'Estat i es pot comprovar: la suma de les quatre illes ha de donar el pressupost liquidat de la CAIB. Després s'hi poden afegir els consells, els ajuntaments i l'Estat (§3).
 
 ## 2. Què s'ha fet
@@ -240,10 +240,12 @@ Es poden demanar amb el dret d'accés a la informació pública (Llei 19/2013):
 4. **Conselleria d'Educació**: despesa de personal docent i concerts per illa.
 5. **UIB**: alumnes per illa de residència familiar.
 6. **INSS i SEPE** (perímetre C): import de pensions i de prestacions d'atur per illa o per municipi de residència.
+7. **Consell de Formentera** (o el Ministeri d'Hisenda): les liquidacions del pressupost que no ha enviat a CONPREL (2014, 2017–2020, 2022 i 2023).
+8. **Ministeri de Transports**: import de la bonificació de residents al transport aeri i marítim per illa de residència.
 
 ## 8. Conclusió
 
-Ningú no ha calculat una balança fiscal entre les illes Balears. Hi ha antecedents parcials (l'estudi del Consell de Mallorca sobre els ingressos dels consells i el debat sobre la inversió i l'ITS per illes) i metodologies d'altres comunitats que s'hi poden aplicar directament: Aragó, Andalusia i Canàries.
+Fins ara ningú no havia calculat una balança fiscal entre les illes Balears (aquesta nota en fa una primera estimació a la §9). Hi ha antecedents parcials (l'estudi del Consell de Mallorca sobre els ingressos dels consells i el debat sobre la inversió i l'ITS per illes) i metodologies d'altres comunitats que s'hi poden aplicar directament: Aragó, Andalusia i Canàries.
 
 Es pot fer, i les Balears tenen avantatges respecte d'altres llocs:
 
@@ -259,115 +261,211 @@ Les dues dificultats principals són de criteri més que de dades:
 
 Les dues s'han de presentar en paral·lel, com ja fa aquest repositori amb les balances amb l'Estat. Amb dades públiques s'obté una estimació, i per fer-ne una de sòlida cal la liquidació amb la classificació territorial i les dades fiscals de l'ATIB.
 
-## 9. Primer resultat: 2022
+## 9. Resultats: sèrie 2014–2025
 
-Càlcul: `scripts/balanca_illes.py`. Resultats en format llarg: `data/processed/balanca_illes_2022.csv`. És una **primera estimació amb dades públiques**: serveix per veure l'ordre de magnitud i quines hipòtesis pesen més, no per donar una xifra definitiva (§9.5).
+Càlcul: `scripts/balanca_illes.py`. Base de dades: `data/processed/balanca_illes.sqlite` (i les mateixes taules en CSV, `data/processed/balanca_illes_*.csv`). Web: [`docs/illes.html`](https://pautorres.cat/deficit_fiscal_balears/illes.html), amb les dades a `docs/data/balanca_illes.json`. Comprovacions: `scripts/validate.py` (§9.7).
 
-Hi ha dues balances diferents, i **no es poden sumar**: la balança amb l'Estat compta com a despesa de l'Estat a cada illa el finançament que transfereix al Govern, i aquest mateix finançament és el que el Govern gasta a la balança A.
+És una **estimació amb dades públiques**: serveix per veure l'ordre de magnitud, l'evolució i quines hipòtesis pesen més, no per donar una xifra definitiva (§9.8).
 
-- **A. El Govern de les Illes Balears amb cada illa.** Què paga cada illa al pressupost de la CAIB i què en rep.
-- **B. L'Administració central amb cada illa.** El saldo de les Balears amb l'Estat que calcula aquesta web per al 2022 (estimació pròpia amb les dades de l'IEF), repartit entre les illes.
+### 9.1 Tres balances, que no se sumen
 
-### 9.1 Dades per illa que hi ha
+| Balança | Què mesura | Anys | Enfocaments |
+|---|---|---|---|
+| `govern` | Què aporta cada illa al Govern de les Illes Balears (sector públic administratiu consolidat: Administració general, ATIB i IB-Salut) i què en rep | 2014–2025 | CB i FM |
+| `govern_eell` | El mateix amb el Govern, els consells insulars, els ajuntaments i les mancomunitats consolidats | 2014–2024 | CB i FM |
+| `estat` | El saldo de les Balears amb l'Administració central (estimació pròpia d'aquesta web amb les dades de l'IEF), repartit entre les illes | 2021–2022 | CB |
 
-| Dada | Per illa? | Font |
-|---|---|---|
-| IRPF: quota, renda bruta, rendes del treball, del capital, d'activitats | **Sí**, per municipi | AEAT, estadística de declarants per municipi (2021 i 2022) |
-| Renda neta, salaris, pensions, prestacions d'atur, població de 65 anys o més i de menys de 18 | **Sí**, per municipi | INE, Atles de distribució de renda de les llars (ADRH) |
-| Població present (IPH) | **Sí** | Ibestat |
-| Despesa dels turistes | Mallorca, Menorca i Pitiüses | Ibestat (EGATUR) |
-| Despesa del Govern amb codi d'illa | **Sí**, però només un 23 % de la despesa pròpia de l'Administració general (transferències als consells, inversions, algunes subvencions) | Liquidació del pressupost 2022, partides |
-| Despesa de l'IB-Salut | **Sí**, per gerències (un 69 % de la despesa té illa) | Liquidació 2022, classificació orgànica |
-| ITP i AJD, successions, ITS, cànon de sanejament | **No** (l'ATIB no ho publica per illes) | Indicadors |
-| Personal d'educació i resta de la despesa corrent | **No** | Indicadors |
+Les balances `govern` i `govern_eell` són alternatives: la segona inclou la primera. La balança `estat` **no s'hi pot sumar**: compta com a despesa de l'Estat a cada illa el finançament que transfereix al Govern i a les entitats locals, i aquest mateix finançament és el que gasten a les altres dues.
 
-En total, un **41 % de la despesa no financera del Govern** (5.029 M€) s'assigna amb una dada directa d'illa i la resta, amb indicadors. De l'ingrés, només l'IRPF té una dada directa (la quota per municipi de l'AEAT).
+Taules de la base de dades:
 
-### 9.2 Com es tracten els serveis centrals
+| Taula | Contingut |
+|---|---|
+| `saldos` | Per any, balança, enfocament i illa: població (padró), població present (IPH), ingressos, despeses, saldo, neutralització, saldo neutralitzat (M€), per habitant i per persona present (€) |
+| `detall` | El mateix per concepte d'ingrés i de despesa, amb el criteri de repartiment (M€) |
+| `indicadors` | Els indicadors de repartiment de cada any i illa (població, renda, IRPF, pensions, turistes…) |
+| `qualitat` | Per any: part de la despesa amb dada directa d'illa, pes dels turistes en el consum, entitats locals imputades, transferències entre administracions, anys de cada font… |
+| `sensibilitat` | Saldo per habitant amb un 0, un 3 i un 10 % de l'activitat de Son Espases per a residents d'altres illes |
+
+### 9.2 Dades per illa i anys que falten
+
+| Dada | Per illa? | Anys amb dada | Anys que falten i què es fa | Font |
+|---|---|---|---|---|
+| Liquidació del Govern (consolidat, partides de l'Administració general, IB-Salut per gerències) | Sí, en part | 2014–2025 | — | CAIB, Intervenció General |
+| Codi d'illa de les partides del Govern | Sí: entre el 18 i el 29 % de la despesa de l'Administració general | 2014–2023 | 2024 i 2025: la CAIB no el publica (tot és «00»). S'aplica l'estructura del 2023 per programa i subconcepte | CAIB |
+| Liquidacions de les entitats locals | Sí, per entitat | 2014–2024 | 2025: encara no publicades (la balança consolidada arriba al 2024). Cada any hi ha entitats que no envien la liquidació: s'imputen (fins al 7 % de la despesa local; Formentera, 2014, 2017–2020, 2022 i 2023) | Ministeri d'Hisenda, CONPREL |
+| IRPF per municipi (quota, renda, rendes del capital i d'activitats) | Sí | 2013–2024 | 2025: el del 2024 | AEAT |
+| Renda neta, salaris, pensions, atur, població per edats | Sí | 2015–2024 | 2014: el del 2015; 2025: el del 2024 | INE, Atles de distribució de renda de les llars |
+| Població resident | Sí | 2012–2026 | — (mitjana de l'1 de gener de l'any i del següent) | INE, padró municipal |
+| Població present (IPH) | Sí | 1997–2025 | Eivissa i Formentera, separades només des del 2016: abans, la proporció del 2016 | Ibestat |
+| Despesa turística | Mallorca, Menorca i Pitiüses | 2016–2025 | 2014 i 2015: la del 2016 escalada amb la presència de turistes (IPH menys padró). Les Pitiüses se separen amb la presència de turistes de cada illa | Ibestat (EGATUR) |
+| Consum de les llars residents (per al pes dels turistes en l'IVA) | No (Balears) | 2021–2022 | Altres anys: el de l'any més proper escalat amb la renda neta de les llars | IEF, indicadors de les balances |
+| Dades de base de les balances amb l'Estat | No (Balears) | 2021–2022 | Altres anys: no es calcula la balança amb l'Estat | IEF |
+| Recaptació de l'ATIB (ITP, successions, ITS, cànon) | **No** | — | Indicadors (renda, rendes del capital, població) | — |
+| Personal docent i resta de despesa corrent sense codi | **No** | — | Indicadors (població de menys de 18 anys, població, atur…) | — |
+| Activitat de Son Espases per illa de residència | **No** | — | Supòsit: 6 % per a residents d'altres illes | — |
+| Bonificació de residents al transport, per illa | **No** | — | Població | — |
+
+En total, la part de la despesa del Govern que s'assigna amb una dada directa d'illa (codi d'illa de partides que no són serveis centrals i gerències de l'IB-Salut) és d'entre el 35 i el 44 % segons l'any (taula `qualitat`, mesura `despesa_amb_dada_illa`). De l'ingrés del Govern, només l'IRPF té una dada directa (la quota per municipi). A la balança consolidada, en canvi, tota la despesa i els ingressos propis dels consells i dels ajuntaments tenen illa.
+
+### 9.3 Com es tracten els serveis centrals
 
 Els serveis centrals (conselleries, Son Espases, la UIB, el 061, la direcció de l'IB-Salut) són a Palma, però serveixen tothom. Els dos enfocaments ho resolen de manera diferent, i el resultat de Mallorca canvia de signe segons quin s'usi:
 
-- **Càrrega-benefici (CB):** la despesa s'imputa a qui se'n beneficia. L'administració general, la UIB i els serveis centrals de l'IB-Salut, per població. Son Espases és hospital de referència de totes les illes: se suposa que un **6 %** de la seva activitat atén residents de Menorca, Eivissa i Formentera (proves amb el 0, el 3 i el 10 %, §9.3). Els impostos que paguen els turistes, per població: no són una càrrega de cap illa.
+- **Càrrega-benefici (CB):** la despesa s'imputa a qui se'n beneficia. L'administració general, la UIB i els serveis centrals de l'IB-Salut, per població, encara que la partida porti el codi de Palma o de Mallorca. Son Espases és hospital de referència de totes les illes: se suposa que un **6 %** de la seva activitat atén residents de Menorca, Eivissa i Formentera (proves amb el 0, el 3 i el 10 %, taula `sensibilitat`). Els impostos que paguen els turistes, per població: no són una càrrega de cap illa.
 - **Flux monetari (FM):** la despesa s'imputa on es fa (els serveis centrals, a Mallorca) i els impostos, on es paguen (la part dels turistes, segons la despesa turística de cada illa).
 
-**Hi ha una estratègia «justa»?** No n'hi ha una de neutral: cada enfocament respon una pregunta diferent. El CB diu qui paga i qui es beneficia; el FM, on entren i on surten els doblers. El més honest és presentar-los tots dos, com fa aquesta web amb les balances amb l'Estat, i mostrar quant pesen les hipòtesis (Son Espases, població resident o present). Per jutjar si un saldo és «just» cal comparar-lo, a més, amb un indicador de necessitat: per exemple, els usuaris potencials de la Llei 3/2014 o el cost de la doble insularitat. Un saldo positiu per a Formentera no és un privilegi si correspon al cost fix de tenir un hospital i un institut per a 11.000 habitants.
+**Hi ha una estratègia «justa»?** No n'hi ha una de neutral: cada enfocament respon una pregunta diferent. El CB diu qui paga i qui se'n beneficia; el FM, on entren i on surten els doblers. El més honest és presentar-los tots dos, com fa aquesta web amb les balances amb l'Estat, i mostrar quant pesen les hipòtesis. Per jutjar si un saldo és «just» cal comparar-lo, a més, amb un indicador de necessitat: per exemple, els usuaris potencials de la Llei 3/2014 o el cost de la doble insularitat. Un saldo positiu per a Formentera no és un privilegi si correspon al cost fix de tenir un hospital i un institut per a 12.000 habitants.
 
-### 9.3 A. El Govern de les Illes Balears amb cada illa
+### 9.4 A. El Govern de les Illes Balears amb cada illa
 
-Liquidació del 2022 del sector públic administratiu consolidat (Administració general, ATIB i IB-Salut). Ingressos no financers: 5.303 M€; despeses no financeres: 5.029 M€. El superàvit de 274 M€ es neutralitza per població, de manera que la suma dels saldos de les quatre illes és zero. Saldo = despesa que rep l'illa − ingressos que hi paga (positiu: l'illa rep més del que aporta).
+Liquidació del sector públic administratiu consolidat (Administració general, ATIB i IB-Salut): drets i obligacions reconeguts, capítols 1 a 7. El superàvit o el dèficit es neutralitza per població, de manera que la suma de les quatre illes és zero. Saldo = despesa que rep l'illa − ingressos que hi paga (positiu: l'illa rep més del que aporta).
 
-| Illa | Població | CB: saldo neutralitzat (M€) | CB: €/habitant | FM: saldo neutralitzat (M€) | FM: €/habitant |
-|---|---:|---:|---:|---:|---:|
-| Mallorca | 929.950 | −48 | −52 | +159 | +171 |
-| Menorca | 98.335 | +51 | +516 | −5 | −49 |
-| Eivissa | 157.805 | −17 | −105 | −143 | −907 |
-| Formentera | 11.171 | +14 | +1.244 | −11 | −1.008 |
+Saldo neutralitzat, euros per habitant, **càrrega-benefici**:
+
+| Any | Mallorca | Menorca | Eivissa | Formentera |
+|---|---:|---:|---:|---:|
+| 2014 | −91 | +405 | +200 | +1.026 |
+| 2015 | −77 | +488 | +87 | +786 |
+| 2016 | −79 | +478 | +103 | +832 |
+| 2017 | −61 | +481 | −8 | +841 |
+| 2018 | −118 | +512 | +302 | +1.064 |
+| 2019 | −58 | +565 | −87 | +990 |
+| 2020 | −108 | +504 | +247 | +1.087 |
+| 2021 | −47 | +465 | −75 | +869 |
+| 2022 | −51 | +518 | −114 | +1.257 |
+| 2023 | −36 | +553 | −223 | +1.249 |
+| 2024 | −53 | +614 | −155 | +1.224 |
+| 2025 | −59 | +658 | −191 | +1.825 |
+| **Mitjana** | **−70** | **+520** | **+7** | **+1.087** |
+
+
+**Flux monetari**:
+
+| Any | Mallorca | Menorca | Eivissa | Formentera |
+|---|---:|---:|---:|---:|
+| 2014 | +43 | +135 | −344 | −118 |
+| 2015 | +61 | +152 | −449 | −244 |
+| 2016 | +58 | +145 | −430 | −171 |
+| 2017 | +102 | +125 | −649 | −561 |
+| 2018 | +66 | +102 | −433 | −415 |
+| 2019 | +126 | +126 | −790 | −651 |
+| 2020 | +37 | −69 | −171 | −95 |
+| 2021 | +137 | −58 | −679 | −1.286 |
+| 2022 | +173 | −50 | −928 | −862 |
+| 2023 | +218 | −1 | −1.190 | −1.343 |
+| 2024 | +145 | +221 | −944 | −707 |
+| 2025 | +171 | +113 | −1.052 | −280 |
+| **Mitjana** | **+111** | **+78** | **−672** | **−561** |
+
 
 Lectura:
 
-- **En CB, els saldos són petits.** El Govern gasta per habitant de manera semblant a totes les illes, i els ingressos segueixen la renda. Menorca i Formentera hi surten beneficiades: renda més baixa i més despesa per habitant (hospitals i serveis propis, transferència al consell). Eivissa i Mallorca hi aporten un poc més que no reben, perquè tenen més renda (Eivissa) o perquè en paguen els serveis centrals igual que les altres.
-- **En FM, Mallorca hi surt amb saldo positiu** (+171 €/hab) perquè hi són els serveis centrals, i **les Pitiüses amb un saldo negatiu gran**, perquè la despesa dels turistes (IVA, especials, ITS, ITP de no residents) hi pesa més: Eivissa i Formentera tenen el 14 % de la població resident però el 21 % de la despesa turística.
-- **Son Espases** mou el resultat de Menorca entre +409 i +587 €/hab (CB), i el d'Eivissa entre −213 i −34 €/hab, si un 0 % o un 10 % de la seva activitat és per a les altres illes. No canvia el signe de cap illa.
-- Per **població present (IPH)** en lloc de resident, els saldos per habitant es redueixen més d'una quarta part a Menorca i Eivissa i quasi la meitat a Formentera (columna `saldo_neutralitzat_per_habitant_iph` del CSV).
+- **En CB, els saldos són petits i estables per a Mallorca i Menorca.** El Govern gasta per habitant de manera semblant a totes les illes, i els ingressos segueixen la renda. Mallorca hi aporta un poc més del que rep (entre −118 i −36 €/hab) i Menorca en rep més (entre +405 i +658 €/hab): hi paga menys IRPF per habitant (998 € el 2023, contra 1.245 a Mallorca) i en rep més despesa sanitària i més transferències al consell.
+- **Formentera és la que més en rep per habitant** (entre +786 i +1.825 €/hab): els costos fixos (hospital, institut, consell) es reparteixen entre molt pocs habitants.
+- **Eivissa passa de rebre a aportar.** Fins al 2020 el saldo és sovint positiu, sobretot els anys d'inversions grosses amb codi d'illa: 30 M€ d'infraestructures el 2014, 88 M€ d'ordenació del territori el 2018 i 55 M€ de carreteres el 2020. Des del 2021 hi aporta sempre més del que rep: hi paga tant d'IRPF per habitant com Mallorca i més impostos sobre el capital (successions i patrimoni), i en rep menys despesa sanitària i educativa per habitant.
+- **En FM, Mallorca hi surt amb saldo positiu** perquè hi són els serveis centrals, i **les Pitiüses, amb un saldo negatiu gran**, perquè hi pesa més la despesa dels turistes (IVA, impostos especials, ITS, ITP de no residents).
+- **El 2020** (covid) els turistes hi pesen molt menys, i el saldo negatiu de les Pitiüses en FM es redueix molt.
 
-Detall en M€ (CB):
+### 9.5 Govern, consells i ajuntaments
 
-| Concepte | Mallorca | Menorca | Eivissa | Formentera | Criteri |
-|---|---:|---:|---:|---:|---|
-| **Ingressos** | **4.147** | **407** | **701** | **49** | |
-| IRPF (tram autonòmic) | 1.004 | 84 | 163 | 10 | Quota per municipi (AEAT) |
-| Successions, patrimoni, dipòsits | 169 | 14 | 34 | 3 | Rendes del capital (AEAT) |
-| ITP i AJD | 775 | 74 | 125 | 8 | 75 % renda bruta, 25 % (no residents) població |
-| IVA i especials | 1.253 | 135 | 217 | 16 | 49 % renda neta, 51 % (turistes) població |
-| Impost de turisme sostenible | 118 | 12 | 20 | 1 | Població (FM: despesa turística) |
-| Cànon de sanejament i residus | 67 | 8 | 13 | 1 | IPH |
-| Taxes i altres | 116 | 12 | 20 | 1 | Població |
-| Transferències de l'Estat i de la UE | 647 | 68 | 110 | 8 | Població |
-| **Despeses** | **3.886** | **435** | **649** | **60** | |
-| Sanitat (IB-Salut) | 1.552 | 172 | 247 | 25 | Gerències; serveis centrals per població |
-| Educació | 903 | 91 | 144 | 9 | Codi d'illa; resta per menors de 18 anys |
-| Consells insulars (912A) | 305 | 57 | 59 | 9 | Codi d'illa (exacte) |
-| Transport, aigua, medi ambient | 367 | 24 | 68 | 4 | Codi d'illa; tren i bus, Mallorca; aigua, IPH |
-| Serveis socials i ocupació | 303 | 38 | 53 | 4 | Codi d'illa; dependència, 65 anys o més; ocupació, atur |
-| Foment de sectors productius | 163 | 21 | 31 | 4 | Codi d'illa; resta per població |
-| Administració general, seguretat, deute | 141 | 15 | 23 | 2 | Població |
-| Habitatge, cultura, esports i altres | 120 | 13 | 20 | 2 | Codi d'illa; resta per població |
-| Ajuntaments (912B) i ATIB | 31 | 4 | 5 | 0 | Codi d'illa; resta per població |
+Liquidacions de les entitats locals (Ministeri d'Hisenda, CONPREL, dades consolidades de cada entitat amb els seus organismes): els 67 ajuntaments, l'entitat local menor de Palmanyola, els tres consells insulars i les mancomunitats. Formentera és consell i ajuntament alhora.
 
-La part de l'IVA i els especials que paguen els turistes (51 %) és la despesa dels turistes internacionals i espanyols d'EGATUR (17.351 M€) dividida per aquesta despesa més el consum de les llars residents (indicador de l'IEF). La despesa turística de les Pitiüses es reparteix entre Eivissa i Formentera segons la població present per sobre de la resident.
+- **Ingressos.** Els tributs i els ingressos propis de cada entitat, a la seva illa. Les transferències de l'Estat, de la Seguretat Social i de la UE (articles 42, 43, 49, 72, 73 i 79), per població, com al Govern.
+- **Despeses.** Capítols 1 a 7 de cada entitat, a la seva illa. No es compten com a despesa de l'illa les transferències a l'Estat, a la Seguretat Social, a l'exterior, dins la mateixa entitat ni al Govern: el Govern ja compta el que en fa.
+- **Consolidació.** El que una administració transfereix a una altra només es compta una vegada, com a despesa de qui ho gasta. Les transferències del Govern als consells i als ajuntaments i les que es fan entre entitats locals es resten **tal com les declara l'entitat que les rep** (articles 45, 46, 75 i 76 d'ingressos), a la seva illa. Això inclou les que fan els organismes i les empreses del Govern, que al seu pressupost no surten com a transferències a entitats locals. El que les entitats locals transfereixen al Govern no es compta com a ingrés del Govern.
+- **Entitats sense liquidació.** Si un ajuntament o un consell no ha enviat la liquidació d'un any, s'imputa la de l'any més proper, escalada amb el creixement de la despesa de les entitats que tenen tots dos anys. Les mancomunitats sense dades no s'imputen: es financen amb aportacions dels ajuntaments, que ja es compten.
 
-### 9.4 B. L'Administració central amb cada illa
+Saldo neutralitzat, euros per habitant, **càrrega-benefici**:
 
-Es reparteix entre les illes, partida per partida, el saldo de les Balears del 2022 que calcula aquesta web (càrrega-benefici, `scripts/ief_2021_2022.py`). La suma de les quatre illes dóna exactament la xifra de les Balears: −552 M€ sense neutralitzar i **−2.054 M€ neutralitzat**. La neutralització és la mateixa que a l'article (el dèficit de l'Administració central es reparteix per població) i, dins les Balears, per població de cada illa.
+| Any | Mallorca | Menorca | Eivissa | Formentera |
+|---|---:|---:|---:|---:|
+| 2014 | −85 | +373 | +133 | +1.655 * |
+| 2015 | −55 | +460 | −85 | +1.443 |
+| 2016 | −59 | +472 | −21 | +902 |
+| 2017 | −49 | +463 | −66 | +846 * |
+| 2018 | −115 | +637 | +203 | +1.084 * |
+| 2019 | −36 | +555 | −247 | +1.422 * |
+| 2020 | −119 | +517 | +279 | +1.430 * |
+| 2021 | −53 | +518 | −98 | +1.208 |
+| 2022 | −49 | +553 | −173 | +1.583 * |
+| 2023 | −40 | +420 | −114 | +1.281 * |
+| 2024 | −33 | +484 | −203 | +1.344 |
+| **Mitjana** | **−63** | **+496** | **−36** | **+1.291** |
 
-| Illa | Ingressos (M€) | Despeses (M€) | Saldo (M€) | Saldo neutralitzat (M€) | €/habitant | % de la renda bruta declarada a l'IRPF |
-|---|---:|---:|---:|---:|---:|---:|
-| Mallorca | 10.787 | 10.368 | −419 | −1.585 | −1.735 | −10,1 |
-| Menorca | 1.080 | 1.147 | +67 | −56 | −579 | −3,9 |
-| Eivissa | 1.872 | 1.670 | −201 | −399 | −2.576 | −16,1 |
-| Formentera | 130 | 131 | +1 | −13 | −1.209 | −8,5 |
-| **Balears** | **13.868** | **13.316** | **−552** | **−2.054** | **−1.746** | |
+\* Liquidació del Consell de Formentera imputada (no enviada a Hisenda).
+
+
+**Flux monetari**:
+
+| Any | Mallorca | Menorca | Eivissa | Formentera |
+|---|---:|---:|---:|---:|
+| 2014 | +49 | +103 | −411 | +512 * |
+| 2015 | +83 | +124 | −621 | +414 |
+| 2016 | +78 | +139 | −553 | −100 |
+| 2017 | +113 | +106 | −707 | −556 * |
+| 2018 | +69 | +227 | −532 | −395 * |
+| 2019 | +148 | +116 | −950 | −219 * |
+| 2020 | +26 | −56 | −140 | +247 * |
+| 2021 | +131 | −6 | −702 | −946 |
+| 2022 | +175 | −14 | −987 | −536 * |
+| 2023 | +213 | −134 | −1.081 | −1.311 * |
+| 2024 | +166 | +90 | −992 | −587 |
+| **Mitjana** | **+114** | **+63** | **−698** | **−316** |
+
+\* Liquidació del Consell de Formentera imputada (no enviada a Hisenda).
+
+
+Lectura: afegir-hi els consells i els ajuntaments no canvia l'ordre de les illes. Menorca i Formentera continuen sent les que en reben més per habitant, i Mallorca i Eivissa les que hi aporten. La xifra de Formentera s'ha de llegir amb molta prudència: el Consell de Formentera només ha enviat a Hisenda la liquidació del 2015, el 2016, el 2021 i el 2024, i els altres anys s'imputa.
+
+### 9.6 B. L'Administració central amb cada illa
+
+Es reparteix entre les illes, partida per partida, el saldo de les Balears que calcula aquesta web per al 2021 i el 2022 (càrrega-benefici, `scripts/ief_2021_2022.py`). La suma de les quatre illes dóna exactament la xifra de les Balears: **−397 M€ el 2021 i −2.054 M€ el 2022**, neutralitzat. La neutralització és la mateixa que a l'article (el dèficit de l'Administració central es reparteix per població) i, dins les Balears, per població de cada illa.
+
+| Any | Mallorca | Menorca | Eivissa | Formentera | Balears (M€) |
+|---|---:|---:|---:|---:|---:|
+| 2021 | −238 | −92 | −1.034 | −793 | −397 |
+| 2022 | −1.757 | −541 | −2.476 | −1.092 | −2.054 |
+
+Euros per habitant, saldo neutralitzat. La darrera columna és la suma de les illes en M€.
 
 Criteris:
 
 - **Ingressos.** IRPF: quota per municipi. IVA i especials: renda neta (consum dels residents, com a l'article). ITP: renda bruta. Successions, patrimoni i dipòsits: rendes del capital. Cotitzacions socials: salaris (ADRH); les dels autònoms, rendes d'activitats (AEAT). Societats: un terç consum, un terç rendes del capital i d'activitats, un terç salaris. Resta: població.
-- **Despeses.** Pensions de jubilació, viduïtat i invalidesa: pensions per municipi (ADRH). Atur: prestacions d'atur per municipi (ADRH). Incapacitat temporal i maternitat: salaris. Classes passives: població de 65 anys o més. Compensació del sobrecost elèctric dels sistemes no peninsulars: IPH. Finançament autonòmic: com es reparteix la despesa del Govern entre illes (balança A, CB). Interessos del deute: com la resta de la despesa. Resta (béns públics, transport, bonificació de residents...): població.
+- **Despeses.** Pensions de jubilació, viduïtat i invalidesa: pensions per municipi (ADRH). Atur: prestacions d'atur per municipi (ADRH). Incapacitat temporal i maternitat: salaris. Classes passives: població de 65 anys o més. Compensació del sobrecost elèctric dels sistemes no peninsulars: IPH. Finançament autonòmic: com es reparteix la despesa del Govern entre illes (balança A, CB). Finançament local: transferències de l'Estat a cada consell i ajuntament (CONPREL). Interessos del deute: com la resta de la despesa. Resta (béns públics, transport, bonificació de residents...): població.
 
-Lectura: **totes les illes tenen saldo negatiu amb l'Estat.** Eivissa és la que hi aporta més per habitant, perquè té més renda declarada i més rendes del capital i d'activitats (paga més IRPF i societats) i menys pensionistes. Menorca és la que menys, perquè té més pensions i menys renda. La diferència entre illes ve sobretot dels ingressos i de les pensions, que són les partides amb indicadors fiables.
+Lectura: **totes les illes tenen saldo negatiu amb l'Estat.** Eivissa és la que hi aporta més per habitant, sobretot perquè té menys pensionistes (el 2022 rep 1.696 € per habitant en pensions, contra 2.440 a Mallorca) i hi paga més impostos sobre les rendes d'activitats, del capital i de societats. Menorca és la que menys, perquè hi paga menys IRPF (2.221 € per habitant, contra 2.816 a Mallorca) i rep més pensions. La diferència entre el 2021 i el 2022 ve de la de les Balears: el 2021 el dèficit de l'Estat era molt alt (covid) i, un cop neutralitzat, el saldo de les Balears és petit.
 
-### 9.5 Limitacions
+### 9.7 Comprovacions
 
-1. **Indicadors, no dades.** Només l'IRPF, els consells, les inversions i les gerències de l'IB-Salut tenen una dada d'illa. La resta s'imputa amb indicadors (renda, població, edat), i això tendeix a aplanar les diferències: si una partida es reparteix per població, totes les illes en reben el mateix per habitant.
-2. **El 77 % de la despesa pròpia de l'Administració general no té codi d'illa.** El personal docent, per exemple, es reparteix per població de menys de 18 anys: no recull que a les illes petites hi hagi més docents per alumne.
+`scripts/validate.py` comprova, per a cada any:
+
+- que els saldos neutralitzats de les quatre illes sumen zero (balances `govern` i `govern_eell`);
+- que ingressos menys despeses del Govern és l'estalvi no financer consolidat del fitxer de magnituds de la CAIB, un fitxer independent dels que s'usen per calcular;
+- que el detall per concepte suma els totals de cada illa, i que el CB i el FM reparteixen els mateixos totals;
+- que la balança consolidada és el Govern més les entitats locals menys les transferències entre administracions;
+- que la població és el padró de cada illa;
+- que la balança amb l'Estat suma el saldo de les Balears de l'estimació d'aquesta web.
+
+Altres comprovacions fetes a mà:
+
+- Les transferències del Govern a les entitats locals (articles 46 i 76 del Govern) quadren amb les que les entitats declaren haver rebut de la comunitat autònoma (articles 45 i 75): per exemple, 536 i 537 M€ el 2019. Les diferències d'altres anys (fins a 63 M€, el 2022) són de calendari i de perímetre: una part de les transferències del Govern va a empreses municipals, com l'EMT de Palma, que no són a CONPREL. El criteri de restar el que declara el receptor ho tracta bé: el que va a una empresa municipal es continua comptant com a despesa a l'illa.
+- Les transferències entre entitats locals no quadren tant: els pagadors declaren entre 15 i 35 M€ més del que declaren els receptors (el 2021, quasi el mateix), sobretot per les aportacions a consorcis i a mancomunitats que no envien dades. Aquesta diferència es compta com a despesa del pagador.
+- Els codis d'illa de la CAIB: 10 i 11 (Mallorca; l'11 és Palma, on hi ha, per exemple, la Llei de capitalitat), 20 (Menorca), 30 i 31 (Eivissa; el 31 és Vila), 40 (Formentera), 00 (sense illa).
+- L'impost de turisme sostenible no surt a la liquidació consolidada del 2016, l'any que va començar (juliol): la primera recaptació hi és el 2017.
+
+### 9.8 Limitacions
+
+1. **Indicadors, no dades.** Només l'IRPF, les entitats locals, les transferències i inversions amb codi d'illa i les gerències de l'IB-Salut tenen una dada d'illa. La resta s'imputa amb indicadors (renda, població, edat), i això tendeix a aplanar les diferències: si una partida es reparteix per població, totes les illes en reben el mateix per habitant.
+2. **Entre el 74 i el 82 % de la despesa de l'Administració general no té codi d'illa** (el 100 % el 2024 i el 2025, que s'imputen amb l'estructura del 2023). El personal docent, per exemple, es reparteix per població de menys de 18 anys: no recull que a les illes petites hi hagi més docents per alumne.
 3. **Impostos de l'ATIB per proxy.** No hi ha recaptació per illa de l'ITP, successions, l'ITS ni el cànon. L'ITP de no residents (25 %) i la part turística de l'IVA són supòsits.
 4. **Son Espases i els trasllats.** La proporció de l'activitat de Son Espases per als residents d'altres illes (6 %) és un supòsit. Amb el CMBD per illa de residència es podria substituir per una dada.
-5. **Les Pitiüses.** La despesa turística i l'àrea de salut són d'Eivissa i Formentera juntes; se separen amb la població. Formentera té tan poca població que qualsevol error d'imputació hi pesa molt per habitant.
-6. **Població.** La balança A es divideix per la població resident (padró de 2022, AEAT); la B, per la població de l'article (INE) repartida en la mateixa proporció. Amb l'IPH els resultats per habitant canvien molt (§9.3).
-7. **Balança amb l'Estat: només càrrega-benefici, i hereta totes les hipòtesis de l'estimació de les Balears.** Algunes partides de l'Estat que no són uniformes (bonificació del transport aeri i marítim de residents, inversions de l'Estat, ports i aeroports) es reparteixen per població, perquè no hi ha dades per illa. Això probablement subestima la despesa de l'Estat a les illes petites.
-8. **Un sol any (2022), i només el Govern.** No hi ha els consells insulars ni els ajuntaments (perímetre B de la §3), que tenen ingressos i despeses propis i alteren el resultat de cada illa.
-9. **No es poden sumar les dues balances** (veure l'inici de la §9).
+5. **Les Pitiüses.** La despesa turística i l'àrea de salut són d'Eivissa i Formentera juntes; se separen amb la població. Formentera té tan poca població que qualsevol error d'imputació hi pesa molt per habitant, i la seva liquidació local s'imputa en set dels onze anys.
+6. **Inversions puntuals.** Una inversió grossa amb codi d'illa fa pujar el saldo d'aquell any (Eivissa, 2014, 2018 i 2020). És correcte com a flux d'un any, però per comparar illes és millor mirar la mitjana de diversos anys.
+7. **Balança amb l'Estat: només 2021 i 2022, només càrrega-benefici, i hereta totes les hipòtesis de l'estimació de les Balears.** L'IEF no ha publicat dades de base d'altres anys. Algunes partides de l'Estat que no són uniformes es reparteixen per població, perquè no hi ha dades per illa: la bonificació del transport aeri (219 M€ el 2022) i marítim (57 M€) de residents, les inversions de l'Estat, els ports i els aeroports. Això probablement subestima la despesa de l'Estat a les illes petites, sobretot a Formentera.
+8. **No es poden sumar la balança amb l'Estat i les altres dues** (§9.1).
 
-Per passar d'aquesta estimació a una xifra sòlida, les dades més importants a demanar són, per aquest ordre: la recaptació de l'ATIB per illa, la despesa de personal docent per illa, l'activitat de Son Espases per illa de residència i les pensions per illa (§7).
+Per passar d'aquesta estimació a una xifra sòlida, les dades més importants a demanar són, per aquest ordre: la recaptació de l'ATIB per illa, la despesa de personal docent per illa, l'activitat de Son Espases per illa de residència, la bonificació de residents per illa i les liquidacions del Consell de Formentera (§7).
 
 ## 10. Fonts
 

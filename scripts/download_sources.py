@@ -98,6 +98,9 @@ ADRH = [(f"illes/ine_adrh_{t}_municipis.json", f"https://servicios.ine.es/wstemp
          f"INE, Atles de distribucio de renda de les llars, Illes Balears, taula {t} ({d}); nomes series municipals")
         for t, d in [(30887, "renda mitjana"), (30888, "distribucio per font d'ingressos"),
                      (30895, "indicadors demografics")]]
+# Padro municipal (xifres oficials a 1 de gener), municipis de les Illes Balears
+PADRO = [("illes/ine_padro_2860_municipis.json", "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/2860?nult=15&tip=A",
+          "INE, Revisio del padro municipal, Illes Balears per municipi i sexe, taula 2860 (15 anys)")]
 # IRPF per municipi (AEAT): pagines web estatiques, una per municipi (scripts/aeat_irpf_municipis.py)
 AEAT = [(f"illes/aeat_irpf_municipis_{a}.csv",
          "https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/"
@@ -166,7 +169,7 @@ def main():
     if man.exists():
         prev = {r["fitxer"]: r for r in csv.DictReader(open(man, encoding="utf-8"))}
     rows, ok = [], True
-    for path, url, desc in FONTS + [ECP] + ADRH + AEAT + CAIB + CONPREL:
+    for path, url, desc in FONTS + [ECP] + ADRH + PADRO + AEAT + CAIB + CONPREL:
         p = RAW / path
         if not p.exists() and (path, url, desc) == ECP:
             descarrega_ecp(p)

@@ -144,6 +144,27 @@ def adrh(any_):
 
 
 @lru_cache(None)
+def padro_series():
+    """{any: {illa: habitants a 1 de gener}} (INE, padro municipal)."""
+    out = defaultdict(lambda: defaultdict(float))
+    for s in json.load(open(D / "ine_padro_2860_municipis.json", encoding="utf-8")):
+        mun, sexe = s["Nombre"].split(". ")[:2]
+        if sexe != "Total" or mun == "Balears, Illes":
+            continue
+        for p in s["Data"]:
+            out[p["Anyo"]][illa_nom(mun)] += p["Valor"]
+    return out
+
+
+def padro(any_):
+    """Poblacio mitjana de l'any: mitjana del padro a 1 de gener de l'any i del seguent."""
+    P = padro_series()
+    anys = [a for a in (any_, any_ + 1) if a in P]
+    assert anys, any_
+    return {i: sum(P[a][i] for a in anys) / len(anys) for i in ILLES}
+
+
+@lru_cache(None)
 def ibestat(fitxer):
     d = json.load(open(D / fitxer, encoding="utf-8"))
     dims = d["data"]["dimensions"]["dimension"]
@@ -177,6 +198,18 @@ def consum_llars_ib(any_, renda_neta_ib):
     return c if a == any_ else c * renda_neta_ib(any_) / renda_neta_ib(a)
 
 
+def renda_neta_ib(any_):
+    """Renda neta de les llars de les Balears (ADRH, M EUR). Els anys sense ADRH, la de l'any mes proper escalada amb
+    la renda bruta declarada a l'IRPF (AEAT)."""
+    anys = sorted(adrh_series()[2])
+    a = mes_proper(any_, anys)
+    rn = sum(adrh(a)["renda_neta"].values()) / 1e6
+    if a == any_:
+        return rn
+    rb = lambda x: sum(aeat(mes_proper(x, ANYS_AEAT))["RENTA BRUTA"].values())  # noqa: E731
+    return rn * rb(any_) / rb(a)
+
+
 @lru_cache(None)
 def indicadors(any_):
     a_aeat = mes_proper(any_, ANYS_AEAT)
@@ -186,7 +219,7 @@ def indicadors(any_):
     eg = ibestat_any("ibestat_egatur_illes.json", {"LUGAR_RESIDENCIA": "5000_XIB", "MEDIDAS": "GASTO_TURISTICO"})
     a_eg = mes_proper(any_, [a for a in eg if a >= 2016])  # el 2015 nomes hi ha l'ultim trimestre
     A, R = aeat(a_aeat), adrh(a_adrh)
-    I = {"pob": dict(A["NÚMERO DE HABITANTES"]), "irpf": dict(A["CUOTA RESULTANTE DE LA AUTOLIQUIDACIÓN"]),
+    I = {"pob": padro(any_), "irpf": dict(A["CUOTA RESULTANTE DE LA AUTOLIQUIDACIÓN"]),
          "renda_bruta": dict(A["RENTA BRUTA"]),
          "capital": {i: A["RENTAS DEL CAPITAL MOBILIARIO"][i] + A["RENTAS DE BIENES INMUEBLES NO AFECTOS A ACTIV. ECONÓMICAS"][i]
                      + A["GANANCIAS PATRIMONIALES NETAS"][i] for i in ILLES},
@@ -201,14 +234,23 @@ def indicadors(any_):
     I["iph"] = {"MA": p["ES532"], "ME": p["ES533"], "EI": pe, "FO": pf}
     # Despesa turística: la de les Pitiüses es reparteix segons la població present per sobre de la resident
     exc = {i: max(I["iph"][i] - I["pob"][i], 0.0) for i in ILLES}
-    e = eg[a_eg]
+    e = dict(eg[a_eg])
+    if a_eg != any_:
+        # Sense EGATUR de l'any (abans del 2016): la despesa del 2016 escalada amb la presencia de turistes (IPH menys
+        # padro) de cada territori. Entre el 2014 i el 2016 els preus de consum quasi no varien.
+        P = padro_series()
+        def presencia(a, t):
+            pob = {"ES53": sum(P[a].values()), "ES531": P[a]["EI"] + P[a]["FO"], "ES532": P[a]["MA"],
+                   "ES533": P[a]["ME"]}[t]
+            return iph[a][t] - pob
+        e = {t: v * presencia(any_, t) / presencia(a_eg, t) for t, v in e.items()}
     I["turistes"] = {"MA": e["ES532"], "ME": e["ES533"], "EI": e["ES531"] * exc["EI"] / (exc["EI"] + exc["FO"]),
                      "FO": e["ES531"] * exc["FO"] / (exc["EI"] + exc["FO"])}
     qn, qk, qs = q(I["renda_neta"]), q({i: I["capital"][i] + I["activitats"][i] for i in ILLES}), q(I["salaris"])
     I["societats"] = {i: (qn[i] + qk[i] + qs[i]) / 3 for i in ILLES}
     I["mallorca"] = {"MA": 1.0, "ME": 0.0, "EI": 0.0, "FO": 0.0}
     # Pes dels turistes en el consum fet a les Balears (IVA i especials)
-    c = consum_llars_ib(any_, lambda a: sum(adrh(mes_proper(a, sorted(adrh_series()[2])))["renda_neta"].values()) / 1e6)
+    c = consum_llars_ib(any_, renda_neta_ib)
     theta = e["ES53"] / (e["ES53"] + c)
     anys_font = {"aeat": a_aeat, "adrh": a_adrh, "iph": a_iph, "egatur": a_eg}
     return I, theta, anys_font
@@ -364,8 +406,10 @@ def govern(any_, I, theta, son_espases=SON_ESPASES_ALTRES_ILLES):
             rep(g("28") - its, "iph"))
     afegeix("Altres tributs, taxes i ingressos", "ingrés", "Població",
             rep(g("1", "2", "3", "5", "6") - g("10", "11", "20", "21", "22", "28"), "pob"))
-    afegeix("Transferències de l'Estat i de la UE (fons del sistema inclosos)", "ingrés",
-            "Recursos externs: per població", rep(g("4", "7"), "pob"))
+    afegeix("Transferències de l'Estat, de la UE i altres (fons del sistema inclosos)", "ingrés",
+            "Recursos externs: per població", rep(g("4", "7") - g("46", "76"), "pob"))
+    afegeix("Transferències dels consells i ajuntaments", "ingrés", "Població (es consoliden amb les entitats locals)",
+            rep(g("46", "76"), "pob"), eell=True)
     assert abs(sum(sum(f["CB"].values()) for f in files) - tot) < 0.01
 
     # ---------------------------------------------------------------- despeses (obligacions reconegudes)
@@ -392,14 +436,21 @@ def govern(any_, I, theta, son_espases=SON_ESPASES_ALTRES_ILLES):
                     if t in TERR:
                         directe[TERR[t]] += v * x / tt
         resta = v - sum(directe.values())
-        terr_tot += sum(directe.values())
         cb_ind, fm_ind = criteri_programa(p["prog"], p["nomprog"])
+        # Serveis centrals (alta direccio, administracio general, UIB, administracio educativa...): el codi d'illa diu
+        # on es fa la despesa (FM), pero en carrega-benefici en treuen profit tots els residents
+        central = fm_ind == "mallorca" and cb_ind != "mallorca"
+        if not central:
+            terr_tot += sum(directe.values())
         eell = p["art"] in ("46", "76")
         clau = "Transferències als consells i ajuntaments" if eell else grup_programa(p["prog"])
         for k, ind in ((0, cb_ind), (1, fm_ind)):
-            r = rep(resta, ind)
+            if k == 0 and central:
+                d, r = zero(), rep(v, ind)
+            else:
+                d, r = directe, rep(resta, ind)
             for i in ILLES:
-                grups[clau][k][i] += directe[i] + r[i]
+                grups[clau][k][i] += d[i] + r[i]
     for clau, (cb, fm) in grups.items():
         afegeix(clau, "despesa", "Partides amb codi d'illa; la resta, indicador segons el programa", cb, fm,
                 eell=clau.startswith("Transferències als consells"))
@@ -468,13 +519,17 @@ def conprel(any_):
 
 INTERN_I = ("40", "41", "45", "46", "70", "71", "75", "76")  # de la propia entitat, de la CA i d'altres ens locals
 EXTERN_I = ("42", "43", "49", "72", "73", "79")  # de l'Estat, de la Seguretat Social i de l'exterior (UE)
-INTERN_G = ("40", "41", "45", "46", "70", "71", "75", "76")
+# Despesa que no es de l'illa: transferencies dins l'entitat, al Govern (el Govern ja compta el que en fa), a l'Estat,
+# a la Seguretat Social i a l'exterior. Les transferencies a altres entitats locals (46 i 76) es compten com a despesa
+# del pagador i es resta el que declaren haver rebut les entitats receptores (com amb les del Govern).
+INTERN_G = ("40", "41", "42", "43", "45", "49", "70", "71", "72", "73", "75", "79")
 
 
 def eell(any_):
     """Entitats locals per illa: ingressos propis, transferencies externes, transferencies de l'Estat, transferencies
-    rebudes de la CAIB i despesa no financera consolidada. Les entitats sense dades de l'any s'imputen amb les de l'any
-    mes proper que en tengui, escalades amb el creixement de la despesa de les entitats que en tenen tots dos anys."""
+    rebudes de la CAIB i despesa no financera consolidada. Els ajuntaments i els consells sense dades de l'any
+    s'imputen amb les de l'any mes proper que en tengui, escalades amb el creixement de la despesa de les entitats que
+    en tenen tots dos anys."""
     totes = {}
     for a in ANYS_EELL:
         for c, (i, n, _) in conprel(a).items():
@@ -489,12 +544,17 @@ def eell(any_):
     for c, (illa, nom) in totes.items():
         if c in dades:
             e, f = dades[c][2], 1.0
+        elif c[5:7] == "MM":
+            # Les mancomunitats sense dades no s'imputen: es financen amb aportacions dels ajuntaments, que ja es
+            # compten com a despesa del municipi que les paga (articles 46 i 76)
+            continue
         else:
             ref = mes_proper(any_, [a for a in ANYS_EELL if c in conprel(a)])
             comuns = set(conprel(ref)) & set(dades)
             f = sum(g17(dades[k][2]) for k in comuns) / sum(g17(conprel(ref)[k][2]) for k in comuns)
             e = conprel(ref)[c][2]
             imputades.append(f"{nom} ({ref})")
+            out["despesa_imputada"][illa] += f * g17(e)
         v = lambda t, *k: f * sum(e.get((t, x), 0.0) for x in k)  # noqa: E731
         ing = v("I", *"1234567")
         ext, intern = v("I", *EXTERN_I), v("I", *INTERN_I)
@@ -503,7 +563,10 @@ def eell(any_):
         out["transferencies_externes"][illa] += ext
         out["transferencies_estat"][illa] += v("I", "42", "72")
         out["transferencies_caib"][illa] += v("I", "45", "75")
+        out["transferencies_eell_rebudes"][illa] += v("I", "46", "76")
+        out["transferencies_eell_fetes"][illa] += v("G", "46", "76")
         out[f"despesa_{tipus}"][illa] += v("G", *"1234567") - v("G", *INTERN_G)
+        out["despesa_total"][illa] += v("G", *"1234567")
     return out, imputades
 
 
@@ -531,12 +594,18 @@ def govern_eell(files_g, E, I):
     inclou les que fan els organismes i les empreses del Govern, que al pressupost del Govern no surten com a
     transferencies a entitats locals sino com a transferencies a aquests organismes. La despesa que fan les entitats
     locals amb aquests doblers es compta a la seva illa."""
-    files = [dict(f) for f in files_g]
+    # Les transferencies de les entitats locals al Govern (ingressos 46 i 76) no son ingressos nous: les entitats ja
+    # les compten com a ingressos propis o externs, i no compten com a despesa seva el que paguen al Govern (45 i 75)
+    files = [dict(f) for f in files_g if not (f["eell"] and f["tipus"] == "ingrés")]
     pob = q(I["pob"])
     caib = E["transferencies_caib"]
     files.append(dict(concepte="Menys: transferències del Govern rebudes pels consells i ajuntaments", tipus="despesa",
                       criteri="Illa de l'entitat que les rep (CONPREL)", CB={i: -caib[i] for i in ILLES},
                       FM={i: -caib[i] for i in ILLES}, eell=False))
+    ent = E["transferencies_eell_rebudes"]
+    files.append(dict(concepte="Menys: transferències entre consells, ajuntaments i mancomunitats", tipus="despesa",
+                      criteri="Illa de l'entitat que les rep (CONPREL)", CB={i: -ent[i] for i in ILLES},
+                      FM={i: -ent[i] for i in ILLES}, eell=False))
     for concepte, clau, tipus, criteri in (
             ("Tributs i ingressos propis dels consells insulars", "ingressos_propis_consells", "ingrés", "Illa del consell"),
             ("Tributs i ingressos propis dels ajuntaments", "ingressos_propis_ajuntaments", "ingrés", "Illa del municipi"),
@@ -602,8 +671,12 @@ def criteri_estat(c):
     return "pob"
 
 
-NOM_IND = {"govern": "Com la despesa del Govern a cada illa", "eell_estat": "Transferències de l'Estat a cada consell "
-           "i ajuntament (CONPREL)", "deute": "Com la resta de la despesa"}
+NOM_IND = {"govern": "com la despesa del Govern a cada illa", "eell_estat": "transferències de l'Estat a cada consell "
+           "i ajuntament (CONPREL)", "deute": "com la resta de la despesa", "pob": "població",
+           "iph": "població present (IPH)", "irpf": "quota de l'IRPF", "renda_bruta": "renda bruta declarada",
+           "renda_neta": "renda neta de les llars", "capital": "rendes del capital", "activitats": "rendes d'activitats",
+           "salaris": "salaris", "pensions": "pensions", "atur": "prestacions d'atur", "pob65": "població de 65 anys o més",
+           "societats": "consum, rendes del capital i d'activitats i salaris"}
 
 
 def estat(any_, I, quota_govern, eell_estat):
@@ -628,14 +701,14 @@ def estat(any_, I, quota_govern, eell_estat):
     base = q({i: sum(x[0][i] for (t, ind), x in acum.items() if t == "despesa" and ind != "govern") for i in ILLES})
     for i in ILLES:
         acum[("despesa", "deute")][0][i] += sum(deute) * base[i]
-    files = [dict(concepte=f"{'Ingressos' if t == 'ingres' else 'Despeses'} repartits per: {NOM_IND.get(ind, ind)}",
+    files = [dict(concepte=f"{'Ingressos repartits' if t == 'ingres' else 'Despeses repartides'} per: {NOM_IND.get(ind, ind)}",
                   tipus="ingrés" if t == "ingres" else "despesa", criteri=ind, CB=v, FM=v, eell=False)
              for (t, ind), (v, _) in sorted(acum.items())]
     ing = sum(sum(f["CB"].values()) for f in files if f["tipus"] == "ingrés")
     desp = sum(sum(f["CB"].values()) for f in files if f["tipus"] == "despesa")
     assert abs(ing - res["IB"]["ingressos_meur"]) < 0.01 and abs(desp - res["IB"]["despeses_meur"]) < 0.01
     # Neutralitzacio: el deficit de l'Administracio central es reparteix per poblacio, com a l'article.
-    # Poblacio de l'article (INE) repartida entre les illes en la mateixa proporcio que el padro (AEAT).
+    # Poblacio de l'article (INE) repartida entre les illes en la mateixa proporcio que el padro municipal (INE).
     qp = q(I["pob"])
     out = {}
     for i in ILLES:
@@ -687,9 +760,13 @@ def main():
             E, imp = eell(a)
             GE = govern_eell(G, E, I)
             desa(a, "govern_eell", GE, I=I)
-            trans_g = sum(sum(f["CB"].values()) for f in G if f["eell"])
+            trans_g = sum(sum(f["CB"].values()) for f in G if f["eell"] and f["tipus"] == "despesa")
             qual(a, "govern_eell", dict(
                 transferencies_govern_a_eell=trans_g, transferencies_caib_rebudes_eell=sum(E["transferencies_caib"].values()),
+                transferencies_entre_eell_fetes=sum(E["transferencies_eell_fetes"].values()),
+                transferencies_entre_eell_rebudes=sum(E["transferencies_eell_rebudes"].values()),
+                despesa_eell_imputada=sum(E["despesa_imputada"].values()) / sum(E["despesa_total"].values()),
+                **{f"despesa_eell_imputada_{NOM[i]}": E["despesa_imputada"][i] / E["despesa_total"][i] for i in ILLES},
                 entitats_imputades="; ".join(imp)))
         if a in ANYS_ESTAT:
             qg_cb = q({i: sum(f["CB"][i] for f in G if f["tipus"] == "despesa") for i in ILLES})
@@ -741,7 +818,8 @@ def main():
     for r in T["qualitat"]:
         if r["mesura"] in ("despesa_amb_dada_illa", "escala_partides_agib", "escala_ibsalut", "theta_turistes",
                            "codi_illa_imputat_any", "transferencies_govern_a_eell", "transferencies_caib_rebudes_eell",
-                           "entitats_imputades", "saldo_neutralitzat_balears"):
+                           "transferencies_entre_eell_fetes", "transferencies_entre_eell_rebudes",
+                           "despesa_eell_imputada", "despesa_eell_imputada_Formentera", "entitats_imputades", "saldo_neutralitzat_balears"):
             print(" ", r["any"], r["balanca"], r["mesura"], r["valor"] if isinstance(r["valor"], str) else round(r["valor"], 3))
     print("\nescrit", db)
 

@@ -11,7 +11,7 @@ També permet triar com es neutralitza el dèficit de l'Administració central.
 
 - **Web:** `docs/` (HTML, CSS i JavaScript sense dependències).
 - **Nota metodològica completa:** [METODOLOGIA.md](METODOLOGIA.md). Hi ha les fórmules de cada càlcul, qui fa servir cada enfocament, l'estatus de cada dada (oficial, estimació acadèmica o càlcul propi) i les validacions.
-- **Balança entre illes:** [BALANCA_ENTRE_ILLES.md](BALANCA_ENTRE_ILLES.md) és una nota de recerca sobre si es pot calcular el saldo fiscal de cada illa, què s'ha fet i com es podria fer.
+- **Balança entre illes:** [BALANCA_ENTRE_ILLES.md](BALANCA_ENTRE_ILLES.md) és una nota de recerca sobre si es pot calcular el saldo fiscal de cada illa, què s'ha fet i com es pot fer. En fa una primera estimació amb dades públiques per a 2014–2025: el saldo de Mallorca, Menorca, Eivissa i Formentera amb el Govern de les Illes Balears, amb el Govern, els consells i els ajuntaments junts, i amb l'Estat (2021–2022). Càlcul: `scripts/balanca_illes.py`; base de dades: `data/processed/balanca_illes.sqlite`; web: `docs/illes.html`.
 
 ## Fonts
 
@@ -47,7 +47,7 @@ docs/              web (GitHub Pages), amb una còpia de les dades a docs/data/
 
 ## Reconstruir la base de dades
 
-Requereix Python 3 amb `pandas`, `openpyxl` i `xlrd`, i també `pdftotext` (poppler-utils).
+Requereix Python 3 amb `pandas`, `openpyxl` i `xlrd`, i també `pdftotext` (poppler-utils). Les liquidacions de les entitats locals (CONPREL) són bases de dades d'Access: per extreure-les cal `mdb-export` (mdbtools).
 
 1. Descarrega les fonts que falten i escriu el manifest:
 
@@ -59,6 +59,12 @@ Requereix Python 3 amb `pandas`, `openpyxl` i `xlrd`, i també `pdftotext` (popp
 
    ```bash
    python3 scripts/build_dataset.py
+   ```
+
+   La balança entre illes es calcula a part:
+
+   ```bash
+   python3 scripts/balanca_illes.py
    ```
 
 3. Comprova-la (identitats comptables, sumes, coherència amb les xifres publicades):
