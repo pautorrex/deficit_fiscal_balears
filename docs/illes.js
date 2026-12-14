@@ -1,7 +1,7 @@
 // Balança fiscal de cada illa (data/balanca_illes.json, de scripts/balanca_illes.py).
 // Es pot incloure en una altra pàgina (l'Observatori del finançament) amb els atributs data-prefix (prefix dels
 // identificadors dels elements), data-dades (adreça del JSON) i data-balances (les balances que es poden triar,
-// separades per comes: govern_eell, govern, estat) a l'etiqueta <script>. Si només n'hi ha una, no surt el selector.
+// separades per comes: govern, estat) a l'etiqueta <script>. Si només n'hi ha una, no surt el selector.
 (function () {
   "use strict";
   var CFG = (document.currentScript && document.currentScript.dataset) || {};
@@ -12,7 +12,6 @@
   var NS = "http://www.w3.org/2000/svg";
   var ANYS = [];
   var BAL = [
-    ["govern_eell", "Govern, consells i ajuntaments"],
     ["govern", "Govern"],
     ["estat", "Estat"]
   ];
@@ -154,10 +153,8 @@
       var pts = anys.map(function (y) { return [x(y), Y(d[y][i][u])]; });
       el("path", { d: "M" + pts.map(function (p) { return p.join(","); }).join("L"), fill: "none", stroke: COL[i],
                    "stroke-width": 2, "stroke-linejoin": "round" }, svg);
-      pts.forEach(function (p, k) {
-        var imp = imputada(i, anys[k]);
-        el("circle", { cx: p[0], cy: p[1], r: imp ? 3.5 : 4, fill: imp ? "#fff" : COL[i], stroke: imp ? COL[i] : "#fff",
-                       "stroke-width": 2 }, svg);
+      pts.forEach(function (p) {
+        el("circle", { cx: p[0], cy: p[1], r: 4, fill: COL[i], stroke: "#fff", "stroke-width": 2 }, svg);
       });
       finals.push({ i: i, y: pts[pts.length - 1][1], x: pts[pts.length - 1][0] });
     });
@@ -179,9 +176,8 @@
       var files = ILLES.map(function (i) { return [i, d[y][i][u]]; }).sort(function (a, b) { return b[1] - a[1]; });
       tip.innerHTML = "<b>" + y + "</b><br>" + files.map(function (f) {
         return "<span style='display:inline-block;width:8px;height:8px;background:" + COL[f[0]] + ";margin-right:5px'></span>" +
-          f[0] + ": <b>" + fmt(f[1], u) + "</b>" + (imputada(f[0], y) ? " *" : "");
-      }).join("<br>") + (ILLES.some(function (i) { return imputada(i, y); }) ?
-        "<br><span style='color:#666'>* liquidació del consell imputada</span>" : "");
+          f[0] + ": <b>" + fmt(f[1], u) + "</b>";
+      }).join("<br>");
       var cr = cont.getBoundingClientRect();
       var lx = ev.clientX - cr.left + 14, ly = ev.clientY - cr.top - 10;
       if (lx > cr.width - 200) lx = ev.clientX - cr.left - 200;
@@ -195,23 +191,14 @@
     detall();
   }
 
-  // La liquidació de les entitats locals de l'illa és, en més de la meitat, imputada (no enviada a Hisenda)
-  function imputada(i, y) {
-    var qq = S.b === "govern_eell" && DB.qualitat["govern_eell|" + y];
-    return !!qq && qq["despesa_eell_imputada_" + i] > 0.5;
-  }
-
   function textos() {
-    var amb = { govern: "el Govern", govern_eell: "el Govern, els consells i els ajuntaments", estat: "l'Estat" }[S.b];
-    var e = ENF.filter(function (x) { return x[0] === S.e; })[0][1].toLowerCase();
-    $("evol-titol").textContent = "Saldo fiscal de cada illa amb " + amb + " (" + e + ")";
+    var amb = { govern: "el Govern de les Illes Balears", estat: "l'Estat" }[S.b];
+    $("evol-titol").textContent = "Saldo fiscal de cada illa amb " + amb;
     var sub = {
-      govern: "El que cada illa rep del Govern de les Illes Balears menys el que hi aporta. El superàvit o el dèficit del Govern es reparteix per població, de manera que les quatre illes sumen zero: positiu, l'illa rep més del que aporta.",
-      govern_eell: "El mateix amb els consells insulars i els ajuntaments: el que cada illa rep del conjunt de les administracions de les Illes menys el que hi aporta. Les transferències del Govern als consells i als ajuntaments no es compten dues vegades. Les quatre illes sumen zero.",
+      govern: "El que cada illa rep del Govern de les Illes Balears menys el que hi aporta. Els doblers que el Govern dona als consells insulars i als ajuntaments compten a l'illa de l'entitat que els rep. El superàvit o el dèficit del Govern es reparteix per població, de manera que les quatre illes sumen zero: positiu, l'illa rep més del que aporta.",
       estat: "El que cada illa rep de l'Administració central (Estat, Seguretat Social i finançament autonòmic i local) menys el que hi aporta, un cop repartit per població el dèficit de l'Estat. Zero és la mitjana de les comunitats de règim comú. No hi entra la despesa que no es pot repartir per illa (vegeu la nota)."
     };
     $("evol-sub").textContent = sub[S.b];
-    var imp = anysDisp().filter(function (y) { return ILLES.some(function (i) { return imputada(i, y); }); });
     if (S.b === "estat") {
       $("evol-nota").textContent = "Les illes no inclouen la despesa de l'Estat a les Balears que no es pot repartir per illa, perquè " +
         "no es publica on s'executa: fons europeus, inversió d'ENAIRE i Aena i carreteres (" +
@@ -219,9 +206,7 @@
         "). Per això la suma de les quatre illes surt per davall del saldo del conjunt de les Balears.";
       return;
     }
-    $("evol-nota").textContent = imp.length ? "Punts buits: anys en què el Consell de Formentera no " +
-      "va enviar la liquidació a Hisenda (" + imp.join(", ") + "). S'imputa amb la de l'any més proper, escalada amb el " +
-      "creixement de la despesa de la resta d'entitats locals." : "";
+    $("evol-nota").textContent = "";
   }
 
   // Estat: despesa (o ingrés) de les Balears que no es reparteix per illa, per partides (M€)

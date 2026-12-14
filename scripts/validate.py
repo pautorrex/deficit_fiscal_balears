@@ -259,7 +259,7 @@ if _db.exists():
     S = pd.read_sql("select * from saldos", con)
     Dt = pd.read_sql("select * from detall", con)
     for (a, bal, enf), g in S.groupby(["any", "balanca", "enfocament"]):
-        if bal != "estat":
+        if bal == "govern":
             check(f"illes {a} {bal} {enf}: els saldos neutralitzats sumen zero", abs(g.saldo_neutralitzat.sum()) < 0.01)
         # Govern: el padró de cada illa; Estat: la població de l'estimació de les Balears, repartida com el padró
         pad, pob = BI.padro(a), g.set_index("illa").poblacio
@@ -284,19 +284,20 @@ if _db.exists():
         check(f"illes {a} govern: ingressos - despeses = estalvi no financer consolidat de la CAIB ({ent:.1f} M€)",
               abs(g.ingressos.sum() - g.despeses.sum() - ent) < 0.5,
               f"{g.ingressos.sum() - g.despeses.sum():.1f}")
-    # Govern + entitats locals: totals = Govern + entitats locals - transferències entre administracions
-    for a, g in S[(S.balanca == "govern_eell") & (S.enfocament == "CB")].groupby("any"):
-        gv = S[(S.balanca == "govern") & (S.enfocament == "CB") & (S["any"] == a)]
-        E, _ = BI.eell(a)
-        t = lambda k: sum(E[k].values())  # noqa: E731
-        ing_g = BI.caib_eco(a, "ingressos_eco")
-        tr_ing = sum(ing_g.get(k, {}).get("Consolidat", 0.0) for k in ("46", "76"))
-        ing = gv.ingressos.sum() - tr_ing + t("ingressos_propis_consells") + t("ingressos_propis_ajuntaments") \
-            + t("transferencies_externes")
-        desp = gv.despeses.sum() + t("despesa_consells") + t("despesa_ajuntaments") - t("transferencies_caib") \
-            - t("transferencies_eell_rebudes")
-        check(f"illes {a} govern_eell: ingressos i despeses = Govern + entitats locals - transferències internes",
-              abs(g.ingressos.sum() - ing) < 0.01 and abs(g.despeses.sum() - desp) < 0.01)
+        # i, per separat, ingressos i despeses = capítols 1 a 7 de la liquidació consolidada: no en falta cap partida
+        ci, cd = BI.cap17(BI.caib_eco(a, "ingressos_eco"), "Consolidat"), BI.cap17(BI.caib_eco(a, "despeses_eco"), "Consolidat")
+        check(f"illes {a} govern: ingressos ({ci:.1f} M€) i despeses ({cd:.1f} M€) = capítols 1 a 7 de la liquidació consolidada",
+              abs(g.ingressos.sum() - ci) < 0.01 and abs(g.despeses.sum() - cd) < 0.01)
+    # Govern: el que transfereix als consells i ajuntaments de cada illa s'assembla al que aquests declaren rebut del
+    # Govern a Hisenda (CONPREL). No han de coincidir exactament (calendari de reconeixement, transferències que passen
+    # per organismes i empreses del Govern), però la part de cada illa ha de ser molt semblant.
+    for a in sorted(set(S[S.balanca == "govern"]["any"]) & set(BI.ANYS_EELL)):
+        d = Dt[(Dt["any"] == a) & (Dt.balanca == "govern") & (Dt.enfocament == "CB")
+               & (Dt.concepte == "Transferències als consells i ajuntaments")].set_index("illa").valor_meur
+        rb = BI.eell(a)[0]["transferencies_caib"]
+        dif = max(abs(d[BI.NOM[i]] / d.sum() - rb[i] / sum(rb.values())) for i in BI.ILLES)
+        check(f"illes {a} govern: la part de cada illa de les transferències als consells i ajuntaments difereix menys "
+              f"de 3 punts de la que declaren rebuda ({100 * dif:.1f})", dif < 0.03)
     # Estat: la suma de les illes + el que no es reparteix per illa = el saldo de les Balears de l'estimació pròpia
     Q = pd.read_sql("select * from qualitat where balanca = 'estat'", con)
     for a, g in S[S.balanca == "estat"].groupby("any"):
