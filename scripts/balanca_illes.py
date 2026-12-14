@@ -183,6 +183,17 @@ def ibestat(fitxer):
     return out
 
 
+@lru_cache(None)
+def egatur_destinacio():
+    """{any: {territori: M EUR}}: despesa dels turistes no residents a les Balears (EGATUR, Ibestat) sense la de
+    transport fora del paquet turistic (sobretot els vols per arribar-hi), que no es consum fet a les illes."""
+    T = ibestat_any("ibestat_egatur_partides_illes.json", {"LUGAR_RESIDENCIA": "5000_XIB", "MEDIDAS": "GASTO_TURISTICO",
+                                                           "PARTIDA_GASTO_TURISTICO": "GASTO_TURISTICO_TOTAL"})
+    R = ibestat_any("ibestat_egatur_partides_illes.json", {"LUGAR_RESIDENCIA": "5000_XIB", "MEDIDAS": "GASTO_TURISTICO",
+                                                           "PARTIDA_GASTO_TURISTICO": "GASTO_TURISTICO_TRANSPORTE"})
+    return {a: {t: v - R[a][t] for t, v in d.items()} for a, d in T.items() if a in R and len(d) == 4}
+
+
 def ibestat_any(fitxer, filtre):
     """{any: {territori: valor}} de les observacions anuals que compleixen el filtre."""
     out = defaultdict(dict)
@@ -190,6 +201,30 @@ def ibestat_any(fitxer, filtre):
         t = kk["TIME_PERIOD"]
         if len(t) == 4 and all(kk.get(a) == b for a, b in filtre.items()):
             out[int(t)][kk["TERRITORIO"]] = v
+    return out
+
+
+@lru_cache(None)
+def alumnat_series():
+    """{(curs, titularitat): {territori: alumnes}} de regim general (Ibestat). El curs t es el que acaba l'any t."""
+    out = defaultdict(dict)
+    for kk, v in ibestat("ibestat_alumnat_illes.json"):
+        if kk["SEXO"] == "_T" and kk["ENSENIANZAS_NO_UNIVERSITARIAS"] == "REGIMEN_GENERAL":
+            out[(int(kk["TIME_PERIOD"]), kk["TITULARIDAD_CENTRO_ENSENIANZA"])][kk["TERRITORIO"]] = v
+    return out
+
+
+def alumnat(any_, menors):
+    """Alumnes de centres publics i concertats de cada illa. L'Ibestat dona les illes des del curs 2020-2021 (Eivissa i
+    Formentera juntes): els anys anteriors, l'estructura per illa del primer curs que en te; les Pitiuses es
+    reparteixen amb la poblacio menor de 18 anys."""
+    S = alumnat_series()
+    out = {}
+    for k, t in (("alumnes_public", "PUBLICO"), ("alumnes_concertat", "CONCERTADO")):
+        cursos = [c for (c, tt), d in S.items() if tt == t and "ES532" in d]
+        d = S[(mes_proper(any_, cursos), t)]
+        pe = menors["EI"] / (menors["EI"] + menors["FO"])
+        out[k] = {"MA": d["ES532"], "ME": d["ES533"], "EI": d["ES531"] * pe, "FO": d["ES531"] * (1 - pe)}
     return out
 
 
@@ -238,7 +273,7 @@ def indicadors(any_):
     a_adrh = mes_proper(any_, sorted(adrh_series()[2]))
     iph = ibestat_any("ibestat_iph_illes.json", {"MEDIDAS": "IPH_MEDIA"})
     a_iph = mes_proper(any_, list(iph))
-    eg = ibestat_any("ibestat_egatur_illes.json", {"LUGAR_RESIDENCIA": "5000_XIB", "MEDIDAS": "GASTO_TURISTICO"})
+    eg = egatur_destinacio()
     a_eg = mes_proper(any_, [a for a in eg if a >= 2016])  # el 2015 nomes hi ha l'ultim trimestre
     A, R = aeat(a_aeat), adrh(a_adrh)
     I = {"pob": padro(any_), "irpf": dict(A["CUOTA RESULTANTE DE LA AUTOLIQUIDACIÓN"]),
@@ -249,6 +284,8 @@ def indicadors(any_):
     for k in ("renda_neta", "salaris", "pensions", "atur", "altres_prestacions", "pob65", "menors"):
         I[k] = dict(R[k])
     I["electricitat"] = electricitat(mes_proper(any_, ANYS_ELEC))
+    for k, v in alumnat(any_, I["menors"]).items():
+        I[k] = v
     p = iph[a_iph]
     # Fins al 2015 l'IPH de les Pitiüses no se separa: es reparteix amb la proporció del primer any que ho fa
     s = iph[mes_proper(a_iph, [a for a in iph if "ES531_072" in iph[a]])]
@@ -356,6 +393,10 @@ def criteri_programa(prog, nom):
         return "pob", "mallorca"  # universitat: residents (CB) / campus de Palma (FM)
     if prog in ("421I", "421C", "421B", "421H"):
         return "menors", "mallorca"  # administracio educativa
+    if prog in ("422A", "423B", "421K", "421L"):
+        return "alumnes_public", "alumnes_public"  # centres publics i els seus serveis (menjador, transport...)
+    if prog == "422B":
+        return "alumnes_concertat", "alumnes_concertat"  # concerts educatius
     if prog.startswith("42"):
         return "menors", "menors"
     if prog in ("521C", "521D"):
@@ -378,15 +419,26 @@ GERENCIA = {"601": "SE", "60D": "SE", "60A": "MA", "604": "MA", "60G": "MA", "60
             "605": "FO", "60F": "FO"}  # la resta (600, 60B, 60C, 609, 60U): serveis centrals, central de compres, 061
 
 
-def ibsalut(any_):
-    R = files_xlsx(D / "caib" / f"{any_}_ibsalut_organica.xlsx")
-    hi = next(i for i, r in enumerate(R) if r[0] and "centre gestor" in str(r[0]).lower())
+@lru_cache(None)
+def partides_ssib(any_):
+    """Partides de despesa no financera de l'IB-Salut: llista de (gerencia, codi territorial, subconcepte, M EUR)."""
+    R = files_xlsx(D / "caib" / f"{any_}_partides_ssib.xlsx")
+    hi = next(i for i, r in enumerate(R) if r[0] and str(r[0]).strip() in
+              ("Codi partida pressupostària", "Partida pressupostària"))
     h = [str(c).strip() if c else "" for c in R[hi]]
-    jo = h.index("Crèdit ordenat") if "Crèdit ordenat" in h else h.index("Ordenat")
+    io, ig, ic, ie = (h.index(x) for x in ("Crèdit ordenat", "Cgs.", "Cpt.", "Sbc."))
+    return [(GERENCIA.get(codi(r[ig]), "central"), str(r[0]).split("/")[6], codi(r[ie]), r[io] / 1e6)
+            for r in R[hi + 1:] if r[0] and str(r[0]).startswith(f"{any_}/") and r[io] and codi(r[ic]) in "1234567"]
+
+
+def ibsalut(any_):
+    """{gerencia: M EUR} de l'IB-Salut (capitols 1 a 7). Les partides dels serveis centrals (i la central de compres i
+    el 061) amb codi d'illa van a l'illa ("central_<illa>"): son inversions en centres concrets. La resta dels serveis
+    centrals queda a "central". El 2024 i el 2025 no es publica el codi d'illa: com que les partides amb codi son
+    inversions d'un any, no s'imputa l'estructura d'un altre any i tot queda a "central"."""
     G = defaultdict(float)
-    for r in R[hi + 1:]:
-        if r[0] and ".-" in str(r[0]) and codi(r[0]) != "60":
-            G[GERENCIA.get(codi(r[0]), "central")] += (r[jo] or 0) / 1e6
+    for g, t, _, v in partides_ssib(any_):
+        G[g if g != "central" else "central_" + TERR[t] if t in TERR else "central"] += v
     return G
 
 
@@ -479,13 +531,15 @@ def govern(any_, I, theta, son_espases=SON_ESPASES_ALTRES_ILLES):
                 eell=clau.startswith("Transferències als consells"))
     afegeix("Agència Tributària de les Illes Balears", "despesa", "Població (CB); Mallorca (FM)", rep(atib, "pob"),
             rep(atib, "mallorca"))
-    # IB-Salut per gerencies, escalat a la despesa no financera del Servei de Salut
+    # IB-Salut per gerencies (partides dels capitols 1 a 7: sumen la despesa no financera del Servei de Salut)
     G = ibsalut(any_)
     esc = ssib / sum(G.values())
+    assert abs(esc - 1) < 1e-6, (any_, esc)
     pe = I["pob"]["EI"] / (I["pob"]["EI"] + I["pob"]["FO"])
     qp = q(I["pob"])
     altres = q({i: I["pob"][i] if i != "MA" else 0.0 for i in ILLES})
     base = {"MA": G["MA"], "ME": G["ME"], "EI": G["PIT"] * pe, "FO": G["PIT"] * (1 - pe) + G["FO"]}
+    base = {i: base[i] + G["central_" + i] for i in ILLES}
     cb = {i: base[i] + G["central"] * qp[i] for i in ILLES}
     fm = dict(cb)
     cb["MA"] += G["SE"] * (1 - son_espases)
@@ -493,13 +547,14 @@ def govern(any_, I, theta, son_espases=SON_ESPASES_ALTRES_ILLES):
         cb[i] += G["SE"] * son_espases * altres[i]
     fm["MA"] += G["SE"]
     afegeix("Sanitat (IB-Salut)", "despesa", f"Gerències de cada illa; Son Espases: Mallorca (FM) o un "
-            f"{son_espases:.0%} a les altres illes (CB); serveis centrals i 061, per població",
+            f"{son_espases:.0%} a les altres illes (CB); serveis centrals i 061: les partides amb codi d'illa, a "
+            "l'illa, i la resta per població",
             {i: cb[i] * esc for i in ILLES}, {i: fm[i] * esc for i in ILLES})
     td = sum(sum(f["CB"].values()) for f in files if f["tipus"] == "despesa")
     assert abs(td - cons) < 0.5, (any_, td, cons)
     qual = dict(ingressos_no_fin=tot, despeses_no_fin=cons, theta_turistes=theta,
                 escala_partides_agib=esc_agib, escala_ibsalut=esc,
-                despesa_amb_dada_illa=(terr_tot + (sum(G.values()) - G["central"]) * esc) / cons,
+                despesa_amb_dada_illa=(terr_tot + sum(G.values()) - G["central"]) / cons,
                 codi_illa_imputat_any=ref or 0)
     return files, qual
 

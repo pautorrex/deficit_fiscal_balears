@@ -2,12 +2,14 @@
 
 Execucio:  python3 scripts/caib_liquidacions.py            # els anys d'ANYS que no hi siguin
            python3 scripts/caib_liquidacions.py 2022 2023
+           python3 scripts/caib_liquidacions.py --nomes partides_ssib 2014 2015   # nomes un fitxer
 Escriu data/raw/illes/caib/<any>_<fitxer>.xlsx (o .xls, segons el format original):
   magnituds          principals magnituds pressupostaries del sector public administratiu consolidat
   ingressos_eco      drets reconeguts per classificacio economica (consolidat)
   despeses_eco       obligacions reconegudes per classificacio economica (consolidat)
   partides_agib      totes les partides de despesa de l'Administracio general (amb el codi territorial)
   ibsalut_organica   obligacions de l'IB-Salut per centre gestor (gerencies)
+  partides_ssib      totes les partides de despesa de l'IB-Salut (centre gestor, codi territorial i concepte)
 """
 import html
 import re
@@ -75,7 +77,7 @@ def tria(E, sec, part, *paraules):
     return c[0]
 
 
-def descarrega(any_):
+def descarrega(any_, noms=None):
     E = enllacos(any_)
     fitxers = {
         "magnituds": tria(E, "I", "", "magnituds"),
@@ -83,7 +85,10 @@ def descarrega(any_):
         "despeses_eco": tria(E, "I", "DESPESES", "econ"),
         "partides_agib": tria(E, "II", "DESPESES", "partides"),
         "ibsalut_organica": tria(E, "IV", "DESPESES", "org"),
+        "partides_ssib": tria(E, "IV", "DESPESES", "partides"),
     }
+    if noms:
+        fitxers = {k: v for k, v in fitxers.items() if k in noms}
     DIR.mkdir(parents=True, exist_ok=True)
     for nom, u in fitxers.items():
         u = CORRECCIONS.get((any_, nom), u)
@@ -95,5 +100,8 @@ def descarrega(any_):
 
 
 if __name__ == "__main__":
-    for a in sys.argv[1:] or [a for a in ANYS if not list(DIR.glob(f"{a}_magnituds.*"))]:
-        descarrega(int(a))
+    arg, noms = sys.argv[1:], None
+    if arg[:1] == ["--nomes"]:
+        noms, arg = {arg[1]}, arg[2:]
+    for a in arg or [a for a in ANYS if not list(DIR.glob(f"{a}_magnituds.*"))]:
+        descarrega(int(a), noms)
