@@ -82,7 +82,54 @@ FONTS = [
     ("ine/tabla_82284.json", INE.format(82284), "INE, Comptabilitat Regional: PIB a preus corrents"),
     ("ine/tabla_82286.json", INE.format(82286), "INE, Comptabilitat Regional: PIB, taxes de volum"),
     ("ine/tabla_2853.json", INE.format(2853), "INE, xifres oficials del padro per comunitats"),
+] + [
+    # Balanca entre illes (scripts/balanca_illes.py)
+    ("illes/ibestat_iph_illes.json",
+     "https://ibestat.es/edatos/apis/statistical-resources/v1.0/datasets/IBESTAT/000011A_000001/~latest.json",
+     "Ibestat, Indicador de Pressio Humana (IPH): maxim, minim i mitjana per illa"),
+    ("illes/ibestat_egatur_illes.json",
+     "https://ibestat.es/edatos/apis/statistical-resources/v1.0/datasets/IBESTAT/000059A_000007/~latest.json",
+     "Ibestat, despesa dels turistes per illa i lloc de residencia (EGATUR)"),
+] + [
+    (f"illes/caib_liquidacio_2022_{nom}.xlsx",
+     f"https://www.caib.es/sites/estadistiques/ca/2022_0_0/archivopub.do?ctrl=MCRST5726ZI{i}&id={i}",
+     f"CAIB, liquidacio del pressupost 2022: {d}")
+    for i, nom, d in [
+        (447479, "magnituds", "principals magnituds, sector public administratiu consolidat"),
+        (447476, "ingressos_finançament", "drets reconeguts per tipus de financament, consolidat"),
+        (447478, "ingressos_economica", "drets reconeguts per classificacio economica, consolidat"),
+        (447474, "despeses_funcional", "obligacions reconegudes per programes, consolidat"),
+        (447473, "despeses_economica", "obligacions reconegudes per classificacio economica, consolidat"),
+        (447461, "partides_agib", "partides de despesa de l'Administracio general (amb el codi territorial de cada partida)"),
+        (447482, "ibsalut_organica", "IB-Salut, obligacions per centre gestor (gerencies)"),
+    ]
 ]
+
+# Atles de distribucio de renda de les llars (INE), provincia de les Illes Balears: nomes les series
+# de municipi (sense seccions ni districtes), darrers cinc anys.
+ADRH = [(f"illes/ine_adrh_{t}_municipis.json", f"https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/{t}?nult=5",
+         f"INE, Atles de distribucio de renda de les llars, Illes Balears, taula {t} ({d}); nomes series municipals")
+        for t, d in [(30887, "renda mitjana"), (30888, "distribucio per font d'ingressos"),
+                     (30895, "indicadors demografics")]]
+# IRPF per municipi (AEAT): pagines web estatiques, una per municipi (scripts/aeat_irpf_municipis.py)
+AEAT = [(f"illes/aeat_irpf_municipis_{a}.csv",
+         "https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/"
+         f"Publicaciones/sites/irpfmunicipios/{a}/",
+         f"AEAT, Estadistica dels declarants de l'IRPF per municipis {a}: municipis de les Illes Balears "
+         "(scripts/aeat_irpf_municipis.py)") for a in (2021, 2022)]
+
+
+def descarrega_adrh(p, url):
+    import json
+    for i in range(4):
+        try:
+            d = json.load(urllib.request.urlopen(url, timeout=300))
+            break
+        except Exception:
+            if i == 3:
+                raise
+    d = [s for s in d if " sección " not in s["Nombre"] and " distrito " not in s["Nombre"]]
+    p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
 
 
 ECP = ("ine/ecp_56940_ccaa.json", "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/56940",
@@ -111,11 +158,19 @@ def main():
     if man.exists():
         prev = {r["fitxer"]: r for r in csv.DictReader(open(man, encoding="utf-8"))}
     rows, ok = [], True
-    for path, url, desc in FONTS + [ECP]:
+    for path, url, desc in FONTS + [ECP] + ADRH + AEAT:
         p = RAW / path
         if not p.exists() and (path, url, desc) == ECP:
             descarrega_ecp(p)
             print("descarregat", path)
+        elif not p.exists() and (path, url, desc) in ADRH:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            descarrega_adrh(p, url)
+            print("descarregat", path)
+        elif not p.exists() and (path, url, desc) in AEAT:
+            import subprocess
+            subprocess.run([sys.executable, str(Path(__file__).parent / "aeat_irpf_municipis.py"),
+                            path.split("_")[-1][:4]], check=True)
         elif not p.exists():
             p.parent.mkdir(parents=True, exist_ok=True)
             hd = {"User-Agent": "Mozilla/5.0"}

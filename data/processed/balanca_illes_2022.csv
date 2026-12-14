@@ -1,0 +1,361 @@
+balanca,enfocament,illa,variable,valor
+govern,CB,Mallorca,ingressos,4146.571
+govern,CB,Mallorca,despeses,3885.536
+govern,CB,Mallorca,saldo,-261.035
+govern,CB,Mallorca,saldo_neutralitzat,-47.988
+govern,CB,Mallorca,saldo_neutralitzat_per_habitant,-51.603
+govern,CB,Mallorca,saldo_neutralitzat_per_habitant_iph,-41.699
+govern,CB,Menorca,ingressos,406.54
+govern,CB,Menorca,despeses,434.742
+govern,CB,Menorca,saldo,28.202
+govern,CB,Menorca,saldo_neutralitzat,50.731
+govern,CB,Menorca,saldo_neutralitzat_per_habitant,515.895
+govern,CB,Menorca,saldo_neutralitzat_per_habitant_iph,375.184
+govern,CB,Eivissa,ingressos,701.483
+govern,CB,Eivissa,despeses,648.688
+govern,CB,Eivissa,saldo,-52.795
+govern,CB,Eivissa,saldo_neutralitzat,-16.643
+govern,CB,Eivissa,saldo_neutralitzat_per_habitant,-105.465
+govern,CB,Eivissa,saldo_neutralitzat_per_habitant_iph,-76.424
+govern,CB,Formentera,ingressos,48.595
+govern,CB,Formentera,despeses,59.937
+govern,CB,Formentera,saldo,11.341
+govern,CB,Formentera,saldo_neutralitzat,13.901
+govern,CB,Formentera,saldo_neutralitzat_per_habitant,1244.341
+govern,CB,Formentera,saldo_neutralitzat_per_habitant_iph,699.926
+govern,CB,Mallorca,ingrés: IRPF (tram autonòmic),1003.551
+govern,CB,Menorca,ingrés: IRPF (tram autonòmic),83.602
+govern,CB,Eivissa,ingrés: IRPF (tram autonòmic),162.661
+govern,CB,Formentera,ingrés: IRPF (tram autonòmic),10.373
+govern,CB,Mallorca,"ingrés: Successions, patrimoni i dipòsits",168.518
+govern,CB,Menorca,"ingrés: Successions, patrimoni i dipòsits",13.929
+govern,CB,Eivissa,"ingrés: Successions, patrimoni i dipòsits",34.287
+govern,CB,Formentera,"ingrés: Successions, patrimoni i dipòsits",2.763
+govern,CB,Mallorca,ingrés: ITP i AJD,774.572
+govern,CB,Menorca,ingrés: ITP i AJD,73.544
+govern,CB,Eivissa,ingrés: ITP i AJD,125.168
+govern,CB,Formentera,ingrés: ITP i AJD,8.118
+govern,CB,Mallorca,ingrés: IVA i impostos especials,1252.666
+govern,CB,Menorca,ingrés: IVA i impostos especials,134.513
+govern,CB,Eivissa,ingrés: IVA i impostos especials,217.318
+govern,CB,Formentera,ingrés: IVA i impostos especials,15.612
+govern,CB,Mallorca,ingrés: Impost de turisme sostenible,117.788
+govern,CB,Menorca,ingrés: Impost de turisme sostenible,12.455
+govern,CB,Eivissa,ingrés: Impost de turisme sostenible,19.988
+govern,CB,Formentera,ingrés: Impost de turisme sostenible,1.415
+govern,CB,Mallorca,ingrés: Cànon de sanejament i de residus,66.833
+govern,CB,Menorca,ingrés: Cànon de sanejament i de residus,7.853
+govern,CB,Eivissa,ingrés: Cànon de sanejament i de residus,12.647
+govern,CB,Formentera,ingrés: Cànon de sanejament i de residus,1.153
+govern,CB,Mallorca,"ingrés: Taxes, preus públics i altres",116.082
+govern,CB,Menorca,"ingrés: Taxes, preus públics i altres",12.275
+govern,CB,Eivissa,"ingrés: Taxes, preus públics i altres",19.698
+govern,CB,Formentera,"ingrés: Taxes, preus públics i altres",1.394
+govern,CB,Mallorca,ingrés: Transferències de l'Estat i de la UE (fons del sistema inclosos),646.56
+govern,CB,Menorca,ingrés: Transferències de l'Estat i de la UE (fons del sistema inclosos),68.369
+govern,CB,Eivissa,ingrés: Transferències de l'Estat i de la UE (fons del sistema inclosos),109.716
+govern,CB,Formentera,ingrés: Transferències de l'Estat i de la UE (fons del sistema inclosos),7.767
+govern,CB,Mallorca,"despesa: Administració general, seguretat i deute",140.652
+govern,CB,Menorca,"despesa: Administració general, seguretat i deute",14.682
+govern,CB,Eivissa,"despesa: Administració general, seguretat i deute",23.202
+govern,CB,Formentera,"despesa: Administració general, seguretat i deute",1.66
+govern,CB,Mallorca,"despesa: Transport, aigua, medi ambient i territori",367.225
+govern,CB,Menorca,"despesa: Transport, aigua, medi ambient i territori",24.333
+govern,CB,Eivissa,"despesa: Transport, aigua, medi ambient i territori",67.809
+govern,CB,Formentera,"despesa: Transport, aigua, medi ambient i territori",4.155
+govern,CB,Mallorca,despesa: Serveis socials i ocupació,303.43
+govern,CB,Menorca,despesa: Serveis socials i ocupació,38.051
+govern,CB,Eivissa,despesa: Serveis socials i ocupació,53.242
+govern,CB,Formentera,despesa: Serveis socials i ocupació,4.323
+govern,CB,Mallorca,despesa: Ajuntaments (912B),22.39
+govern,CB,Menorca,despesa: Ajuntaments (912B),3.105
+govern,CB,Eivissa,despesa: Ajuntaments (912B),2.669
+govern,CB,Formentera,despesa: Ajuntaments (912B),0.237
+govern,CB,Mallorca,despesa: Foment de sectors productius,163.317
+govern,CB,Menorca,despesa: Foment de sectors productius,21.28
+govern,CB,Eivissa,despesa: Foment de sectors productius,31.107
+govern,CB,Formentera,despesa: Foment de sectors productius,3.678
+govern,CB,Mallorca,"despesa: Habitatge, cultura, esports, salut (Conselleria) i altres",120.173
+govern,CB,Menorca,"despesa: Habitatge, cultura, esports, salut (Conselleria) i altres",12.87
+govern,CB,Eivissa,"despesa: Habitatge, cultura, esports, salut (Conselleria) i altres",19.841
+govern,CB,Formentera,"despesa: Habitatge, cultura, esports, salut (Conselleria) i altres",1.963
+govern,CB,Mallorca,despesa: Educació,902.735
+govern,CB,Menorca,despesa: Educació,91.137
+govern,CB,Eivissa,despesa: Educació,143.966
+govern,CB,Formentera,despesa: Educació,9.459
+govern,CB,Mallorca,despesa: Consells insulars (912A),305.031
+govern,CB,Menorca,despesa: Consells insulars (912A),56.641
+govern,CB,Eivissa,despesa: Consells insulars (912A),58.692
+govern,CB,Formentera,despesa: Consells insulars (912A),8.954
+govern,CB,Mallorca,despesa: Agència Tributària de les Illes Balears,8.922
+govern,CB,Menorca,despesa: Agència Tributària de les Illes Balears,0.943
+govern,CB,Eivissa,despesa: Agència Tributària de les Illes Balears,1.514
+govern,CB,Formentera,despesa: Agència Tributària de les Illes Balears,0.107
+govern,CB,Mallorca,despesa: Sanitat (IB-Salut),1551.661
+govern,CB,Menorca,despesa: Sanitat (IB-Salut),171.7
+govern,CB,Eivissa,despesa: Sanitat (IB-Salut),246.646
+govern,CB,Formentera,despesa: Sanitat (IB-Salut),25.4
+govern,FM,Mallorca,ingressos,4054.734
+govern,FM,Mallorca,despeses,4000.953
+govern,FM,Mallorca,saldo,-53.781
+govern,FM,Mallorca,saldo_neutralitzat,159.265
+govern,FM,Mallorca,saldo_neutralitzat_per_habitant,171.262
+govern,FM,Mallorca,saldo_neutralitzat_per_habitant_iph,138.393
+govern,FM,Menorca,ingressos,419.607
+govern,FM,Menorca,despeses,392.248
+govern,FM,Menorca,saldo,-27.359
+govern,FM,Menorca,saldo_neutralitzat,-4.831
+govern,FM,Menorca,saldo_neutralitzat_per_habitant,-49.13
+govern,FM,Menorca,saldo_neutralitzat_per_habitant_iph,-35.73
+govern,FM,Eivissa,ingressos,759.868
+govern,FM,Eivissa,despeses,580.544
+govern,FM,Eivissa,saldo,-179.324
+govern,FM,Eivissa,saldo_neutralitzat,-143.171
+govern,FM,Eivissa,saldo_neutralitzat_per_habitant,-907.268
+govern,FM,Eivissa,saldo_neutralitzat_per_habitant_iph,-657.446
+govern,FM,Formentera,ingressos,68.98
+govern,FM,Formentera,despeses,55.158
+govern,FM,Formentera,saldo,-13.822
+govern,FM,Formentera,saldo_neutralitzat,-11.263
+govern,FM,Formentera,saldo_neutralitzat_per_habitant,-1008.196
+govern,FM,Formentera,saldo_neutralitzat_per_habitant_iph,-567.098
+govern,FM,Mallorca,ingrés: IRPF (tram autonòmic),1003.551
+govern,FM,Menorca,ingrés: IRPF (tram autonòmic),83.602
+govern,FM,Eivissa,ingrés: IRPF (tram autonòmic),162.661
+govern,FM,Formentera,ingrés: IRPF (tram autonòmic),10.373
+govern,FM,Mallorca,"ingrés: Successions, patrimoni i dipòsits",168.518
+govern,FM,Menorca,"ingrés: Successions, patrimoni i dipòsits",13.929
+govern,FM,Eivissa,"ingrés: Successions, patrimoni i dipòsits",34.287
+govern,FM,Formentera,"ingrés: Successions, patrimoni i dipòsits",2.763
+govern,FM,Mallorca,ingrés: ITP i AJD,756.114
+govern,FM,Menorca,ingrés: ITP i AJD,76.17
+govern,FM,Eivissa,ingrés: ITP i AJD,136.904
+govern,FM,Formentera,ingrés: ITP i AJD,12.215
+govern,FM,Mallorca,ingrés: IVA i impostos especials,1190.697
+govern,FM,Menorca,ingrés: IVA i impostos especials,143.33
+govern,FM,Eivissa,ingrés: IVA i impostos especials,256.714
+govern,FM,Formentera,ingrés: IVA i impostos especials,29.367
+govern,FM,Mallorca,ingrés: Impost de turisme sostenible,106.38
+govern,FM,Menorca,ingrés: Impost de turisme sostenible,14.079
+govern,FM,Eivissa,ingrés: Impost de turisme sostenible,27.241
+govern,FM,Formentera,ingrés: Impost de turisme sostenible,3.947
+govern,FM,Mallorca,ingrés: Cànon de sanejament i de residus,66.833
+govern,FM,Menorca,ingrés: Cànon de sanejament i de residus,7.853
+govern,FM,Eivissa,ingrés: Cànon de sanejament i de residus,12.647
+govern,FM,Formentera,ingrés: Cànon de sanejament i de residus,1.153
+govern,FM,Mallorca,"ingrés: Taxes, preus públics i altres",116.082
+govern,FM,Menorca,"ingrés: Taxes, preus públics i altres",12.275
+govern,FM,Eivissa,"ingrés: Taxes, preus públics i altres",19.698
+govern,FM,Formentera,"ingrés: Taxes, preus públics i altres",1.394
+govern,FM,Mallorca,ingrés: Transferències de l'Estat i de la UE (fons del sistema inclosos),646.56
+govern,FM,Menorca,ingrés: Transferències de l'Estat i de la UE (fons del sistema inclosos),68.369
+govern,FM,Eivissa,ingrés: Transferències de l'Estat i de la UE (fons del sistema inclosos),109.716
+govern,FM,Formentera,ingrés: Transferències de l'Estat i de la UE (fons del sistema inclosos),7.767
+govern,FM,Mallorca,"despesa: Administració general, seguretat i deute",167.542
+govern,FM,Menorca,"despesa: Administració general, seguretat i deute",4.79
+govern,FM,Eivissa,"despesa: Administració general, seguretat i deute",7.327
+govern,FM,Formentera,"despesa: Administració general, seguretat i deute",0.536
+govern,FM,Mallorca,"despesa: Transport, aigua, medi ambient i territori",381.395
+govern,FM,Menorca,"despesa: Transport, aigua, medi ambient i territori",19.12
+govern,FM,Eivissa,"despesa: Transport, aigua, medi ambient i territori",59.444
+govern,FM,Formentera,"despesa: Transport, aigua, medi ambient i territori",3.563
+govern,FM,Mallorca,despesa: Serveis socials i ocupació,306.023
+govern,FM,Menorca,despesa: Serveis socials i ocupació,37.098
+govern,FM,Eivissa,despesa: Serveis socials i ocupació,51.711
+govern,FM,Formentera,despesa: Serveis socials i ocupació,4.215
+govern,FM,Mallorca,despesa: Ajuntaments (912B),22.39
+govern,FM,Menorca,despesa: Ajuntaments (912B),3.105
+govern,FM,Eivissa,despesa: Ajuntaments (912B),2.669
+govern,FM,Formentera,despesa: Ajuntaments (912B),0.237
+govern,FM,Mallorca,despesa: Foment de sectors productius,165.633
+govern,FM,Menorca,despesa: Foment de sectors productius,20.428
+govern,FM,Eivissa,despesa: Foment de sectors productius,29.74
+govern,FM,Formentera,despesa: Foment de sectors productius,3.581
+govern,FM,Mallorca,"despesa: Habitatge, cultura, esports, salut (Conselleria) i altres",122.131
+govern,FM,Menorca,"despesa: Habitatge, cultura, esports, salut (Conselleria) i altres",12.15
+govern,FM,Eivissa,"despesa: Habitatge, cultura, esports, salut (Conselleria) i altres",18.685
+govern,FM,Formentera,"despesa: Habitatge, cultura, esports, salut (Conselleria) i altres",1.881
+govern,FM,Mallorca,despesa: Educació,939.019
+govern,FM,Menorca,despesa: Educació,77.752
+govern,FM,Eivissa,despesa: Educació,122.537
+govern,FM,Formentera,despesa: Educació,7.988
+govern,FM,Mallorca,despesa: Consells insulars (912A),305.031
+govern,FM,Menorca,despesa: Consells insulars (912A),56.641
+govern,FM,Eivissa,despesa: Consells insulars (912A),58.692
+govern,FM,Formentera,despesa: Consells insulars (912A),8.954
+govern,FM,Mallorca,despesa: Agència Tributària de les Illes Balears,11.486
+govern,FM,Menorca,despesa: Agència Tributària de les Illes Balears,0.0
+govern,FM,Eivissa,despesa: Agència Tributària de les Illes Balears,0.0
+govern,FM,Formentera,despesa: Agència Tributària de les Illes Balears,0.0
+govern,FM,Mallorca,despesa: Sanitat (IB-Salut),1580.303
+govern,FM,Menorca,despesa: Sanitat (IB-Salut),161.164
+govern,FM,Eivissa,despesa: Sanitat (IB-Salut),229.738
+govern,FM,Formentera,despesa: Sanitat (IB-Salut),24.203
+estat,CB,Mallorca,ingressos,10786.523
+estat,CB,Mallorca,despeses,10367.848
+estat,CB,Mallorca,saldo,-418.675
+estat,CB,Mallorca,saldo_neutralitzat,-1585.489
+estat,CB,Mallorca,saldo_neutralitzat_per_habitant,-1734.77
+estat,CB,Mallorca,saldo_neutralitzat_pct_renda_bruta_irpf,-10.145
+estat,CB,Menorca,ingressos,1079.944
+estat,CB,Menorca,despeses,1147.392
+estat,CB,Menorca,saldo,67.447
+estat,CB,Menorca,saldo_neutralitzat,-55.934
+estat,CB,Menorca,saldo_neutralitzat_per_habitant,-578.774
+estat,CB,Menorca,saldo_neutralitzat_pct_renda_bruta_irpf,-3.915
+estat,CB,Eivissa,ingressos,1871.793
+estat,CB,Eivissa,despeses,1670.349
+estat,CB,Eivissa,saldo,-201.444
+estat,CB,Eivissa,saldo_neutralitzat,-399.443
+estat,CB,Eivissa,saldo_neutralitzat_per_habitant,-2575.564
+estat,CB,Eivissa,saldo_neutralitzat_pct_renda_bruta_irpf,-16.079
+estat,CB,Formentera,ingressos,130.07
+estat,CB,Formentera,despeses,130.818
+estat,CB,Formentera,saldo,0.748
+estat,CB,Formentera,saldo_neutralitzat,-13.268
+estat,CB,Formentera,saldo_neutralitzat_per_habitant,-1208.532
+estat,CB,Formentera,saldo_neutralitzat_pct_renda_bruta_irpf,-8.506
+estat,CB,Mallorca,despesa: atur,583.845
+estat,CB,Menorca,despesa: atur,73.588
+estat,CB,Eivissa,despesa: atur,135.197
+estat,CB,Formentera,despesa: atur,11.75
+estat,CB,Mallorca,despesa: deute,471.494
+estat,CB,Menorca,despesa: deute,51.918
+estat,CB,Eivissa,despesa: deute,74.71
+estat,CB,Formentera,despesa: deute,5.347
+estat,CB,Mallorca,despesa: govern,3240.637
+estat,CB,Menorca,despesa: govern,362.586
+estat,CB,Eivissa,despesa: govern,541.022
+estat,CB,Formentera,despesa: govern,49.989
+estat,CB,Mallorca,despesa: iph,536.914
+estat,CB,Menorca,despesa: iph,63.085
+estat,CB,Eivissa,despesa: iph,101.6
+estat,CB,Formentera,despesa: iph,9.266
+estat,CB,Mallorca,despesa: pensions,2230.967
+estat,CB,Menorca,despesa: pensions,244.668
+estat,CB,Eivissa,despesa: pensions,262.348
+estat,CB,Formentera,despesa: pensions,15.193
+estat,CB,Mallorca,despesa: pob,2616.92
+estat,CB,Menorca,despesa: pob,276.719
+estat,CB,Eivissa,despesa: pob,444.07
+estat,CB,Formentera,despesa: pob,31.436
+estat,CB,Mallorca,despesa: pob65,222.732
+estat,CB,Menorca,despesa: pob65,24.786
+estat,CB,Eivissa,despesa: pob65,29.976
+estat,CB,Formentera,despesa: pob65,2.109
+estat,CB,Mallorca,despesa: salaris,464.339
+estat,CB,Menorca,despesa: salaris,50.042
+estat,CB,Eivissa,despesa: salaris,81.424
+estat,CB,Formentera,despesa: salaris,5.729
+estat,CB,Mallorca,ingres: activitats,250.545
+estat,CB,Menorca,ingres: activitats,23.617
+estat,CB,Eivissa,ingres: activitats,53.964
+estat,CB,Formentera,ingres: activitats,3.711
+estat,CB,Mallorca,ingres: capital,151.684
+estat,CB,Menorca,ingres: capital,12.538
+estat,CB,Eivissa,ingres: capital,30.862
+estat,CB,Formentera,ingres: capital,2.487
+estat,CB,Mallorca,ingres: irpf,2574.759
+estat,CB,Menorca,ingres: irpf,214.495
+estat,CB,Eivissa,ingres: irpf,417.33
+estat,CB,Formentera,ingres: irpf,26.613
+estat,CB,Mallorca,ingres: pob,641.458
+estat,CB,Menorca,ingres: pob,67.829
+estat,CB,Eivissa,ingres: pob,108.85
+estat,CB,Formentera,ingres: pob,7.705
+estat,CB,Mallorca,ingres: renda_bruta,594.297
+estat,CB,Menorca,ingres: renda_bruta,54.334
+estat,CB,Eivissa,ingres: renda_bruta,94.467
+estat,CB,Formentera,ingres: renda_bruta,5.931
+estat,CB,Mallorca,ingres: renda_neta,2576.885
+estat,CB,Menorca,ingres: renda_neta,281.119
+estat,CB,Eivissa,ingres: renda_neta,457.25
+estat,CB,Formentera,ingres: renda_neta,33.326
+estat,CB,Mallorca,ingres: salaris,3275.394
+estat,CB,Menorca,ingres: salaris,352.994
+estat,CB,Eivissa,ingres: salaris,574.358
+estat,CB,Formentera,ingres: salaris,40.41
+estat,CB,Mallorca,ingres: societats,721.499
+estat,CB,Menorca,ingres: societats,73.02
+estat,CB,Eivissa,ingres: societats,134.71
+estat,CB,Formentera,ingres: societats,9.886
+indicador,,Mallorca,pob,929950.0
+indicador,,Mallorca,irpf,2584747506.0
+indicador,,Mallorca,renda_bruta,15628833067.0
+indicador,,Mallorca,capital,2684981471.0
+indicador,,Mallorca,activitats,1389512434.0
+indicador,,Mallorca,renda_neta,13456153034.0
+indicador,,Mallorca,salaris,10278265587.666
+indicador,,Mallorca,pensions,2645976336.127
+indicador,,Mallorca,atur,414081655.468
+indicador,,Mallorca,altres_prestacions,551007207.732
+indicador,,Mallorca,pob65,156476.775
+indicador,,Mallorca,menors,160242.443
+indicador,,Mallorca,iph,1150819.0
+indicador,,Mallorca,turistes,12171.44
+indicador,,Mallorca,societats,0.768
+indicador,,Mallorca,mallorca,1.0
+indicador,,Menorca,pob,98335.0
+indicador,,Menorca,irpf,215326739.0
+indicador,,Menorca,renda_bruta,1428865666.0
+indicador,,Menorca,capital,221933021.0
+indicador,,Menorca,activitats,130977694.0
+indicador,,Menorca,renda_neta,1467966312.0
+indicador,,Menorca,salaris,1107702717.728
+indicador,,Menorca,pensions,290181551.293
+indicador,,Menorca,atur,52190677.484
+indicador,,Menorca,altres_prestacions,54088341.867
+indicador,,Menorca,pob65,17412.97
+indicador,,Menorca,menors,15752.899
+indicador,,Menorca,iph,135215.0
+indicador,,Menorca,turistes,1610.8
+indicador,,Menorca,societats,0.078
+indicador,,Menorca,mallorca,0.0
+indicador,,Eivissa,pob,157805.0
+indicador,,Eivissa,irpf,418949402.0
+indicador,,Eivissa,renda_bruta,2484286043.0
+indicador,,Eivissa,capital,546297352.0
+indicador,,Eivissa,activitats,299283347.0
+indicador,,Eivissa,renda_neta,2387699438.0
+indicador,,Eivissa,salaris,1802350485.772
+indicador,,Eivissa,pensions,311151132.342
+indicador,,Eivissa,atur,95886384.678
+indicador,,Eivissa,altres_prestacions,71834733.836
+indicador,,Eivissa,pob65,21059.217
+indicador,,Eivissa,menors,25028.145
+indicador,,Eivissa,iph,217769.0
+indicador,,Eivissa,turistes,3116.778
+indicador,,Eivissa,societats,0.143
+indicador,,Eivissa,mallorca,0.0
+indicador,,Formentera,pob,11171.0
+indicador,,Formentera,irpf,26716715.0
+indicador,,Formentera,renda_bruta,155985391.0
+indicador,,Formentera,capital,44026169.0
+indicador,,Formentera,activitats,20578891.0
+indicador,,Formentera,renda_neta,174024500.0
+indicador,,Formentera,salaris,126807383.82
+indicador,,Formentera,pensions,18018811.2
+indicador,,Formentera,atur,8333700.18
+indicador,,Formentera,altres_prestacions,4729937.94
+indicador,,Formentera,pob65,1481.74
+indicador,,Formentera,menors,1545.7
+indicador,,Formentera,iph,19860.0
+indicador,,Formentera,turistes,451.632
+indicador,,Formentera,societats,0.011
+indicador,,Formentera,mallorca,0.0
+govern_sensibilitat_son_espases,CB 0%,Mallorca,saldo_neutralitzat_per_habitant,-20.804
+govern_sensibilitat_son_espases,CB 0%,Menorca,saldo_neutralitzat_per_habitant,408.747
+govern_sensibilitat_son_espases,CB 0%,Eivissa,saldo_neutralitzat_per_habitant,-212.613
+govern_sensibilitat_son_espases,CB 0%,Formentera,saldo_neutralitzat_per_habitant,1137.193
+govern_sensibilitat_son_espases,CB 3%,Mallorca,saldo_neutralitzat_per_habitant,-36.203
+govern_sensibilitat_son_espases,CB 3%,Menorca,saldo_neutralitzat_per_habitant,462.321
+govern_sensibilitat_son_espases,CB 3%,Eivissa,saldo_neutralitzat_per_habitant,-159.039
+govern_sensibilitat_son_espases,CB 3%,Formentera,saldo_neutralitzat_per_habitant,1190.767
+govern_sensibilitat_son_espases,CB 6%,Mallorca,saldo_neutralitzat_per_habitant,-51.603
+govern_sensibilitat_son_espases,CB 6%,Menorca,saldo_neutralitzat_per_habitant,515.895
+govern_sensibilitat_son_espases,CB 6%,Eivissa,saldo_neutralitzat_per_habitant,-105.465
+govern_sensibilitat_son_espases,CB 6%,Formentera,saldo_neutralitzat_per_habitant,1244.341
+govern_sensibilitat_son_espases,CB 10%,Mallorca,saldo_neutralitzat_per_habitant,-72.136
+govern_sensibilitat_son_espases,CB 10%,Menorca,saldo_neutralitzat_per_habitant,587.327
+govern_sensibilitat_son_espases,CB 10%,Eivissa,saldo_neutralitzat_per_habitant,-34.033
+govern_sensibilitat_son_espases,CB 10%,Formentera,saldo_neutralitzat_per_habitant,1315.773
