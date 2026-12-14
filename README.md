@@ -32,8 +32,9 @@ La web té l'article i les dades:
 
 - `docs/index.html` és un article. Mostra la sèrie principal: el saldo neutralitzat per població (criteri d'Hisenda) de les comunitats de règim comú. Inclou 2011–2014, a partir de l'SCPT oficial, i 2021–2022, a partir de l'estimació pròpia, amb el mateix perímetre. Els gràfics són a `article.js` i l'estil a `article.css`.
 - `docs/data/` conté les dades que generen els scripts. Les llegeixen l'article i l'[Observatori del finançament](https://pautorres.cat/observatori/financament/), la pàgina per aprofundir: totes les sèries (1991–2022), els dos enfocaments, els quatre criteris de neutralització, la metodologia de cada font i les descàrregues. El codi de l'Observatori és al repositori del blog (`observatori/financament/`), i `docs/avancat.html` hi redirigeix.
+- `docs/illes.html` és la pàgina de la balança de cada illa. El gràfic és a `illes.js` i llegeix `docs/data/balanca_illes.json`. L'Observatori fa servir aquest mateix script en dos apartats: «Cada illa amb l'Estat», dins de l'apartat «Balança amb l'Estat», i «Entre illes», amb el Govern i amb el Govern, els consells i els ajuntaments. A `docs/data/` també hi ha la base de dades i els CSV de la balança de cada illa per descarregar.
 
-Quan surten dades noves, n'hi ha prou de regenerar `docs/data/` i publicar aquest repositori perquè l'Observatori s'actualitzi. Al blog només cal canviar la data d'actualització i el darrer any amb dades.
+Quan surten dades noves, n'hi ha prou de regenerar `docs/data/` (amb `python3 scripts/balanca_illes.py`, per a les illes) i publicar aquest repositori perquè l'Observatori s'actualitzi. Al blog només cal canviar la data d'actualització i el darrer any amb dades.
 
 ## Estructura
 
