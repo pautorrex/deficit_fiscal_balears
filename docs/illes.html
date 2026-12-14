@@ -16,7 +16,7 @@
   #taula-detall td:first-child{white-space:normal;min-width:15rem;}
   #taula-detall tr.cap-bloc td{border-bottom:1px solid #bbb;padding-top:.6rem;}
   #taula-detall tr.petit td:first-child{padding-left:1rem;}
-  .taula-wrap.oberta{padding-top:.2rem;}
+  .detall-saldo{margin-top:1.4rem;padding-top:1rem;border-top:1px solid #ddd;}
   @media (max-width:600px){#taula-detall td:first-child{min-width:9rem;}}
 </style>
 </head>
@@ -52,16 +52,15 @@
     <p class="chart-foot">Positiu: l'illa rep més del que aporta. La balança amb l'Estat només té el 2021 i el 2022, els anys de l'estimació de les Balears d'aquesta web; és només de càrrega-benefici. Els consells i els ajuntaments tenen dades fins al 2024.</p>
     <details class="taula"><summary>Mostra les dades del gràfic</summary>
       <div class="taula-wrap"><table id="taula-evol"></table></div>
+      <div class="detall-saldo">
+        <p class="fig-titol" id="detall-titol">D'on surt el saldo</p>
+        <p class="fig-sub" id="detall-sub"></p>
+        <div class="controls" id="ctl-any" role="group" aria-label="Any"><span class="lbl">Any</span></div>
+        <div class="taula-wrap"><table id="taula-detall" class="taula-illes"></table></div>
+        <p class="chart-foot">La balança, l'enfocament i la unitat són els triats al gràfic.</p>
+      </div>
     </details>
     <p class="fig-font">Font: càlcul propi amb la liquidació del pressupost de la CAIB (Intervenció General), les liquidacions de les entitats locals (Ministeri d'Hisenda, CONPREL), l'IRPF per municipi (AEAT), l'Atles de distribució de renda de les llars (INE), l'IPH i la despesa turística per illa (Ibestat) i l'estimació de la balança de les Balears amb l'Estat d'aquesta web.</p>
-  </figure>
-
-  <figure class="ample" aria-labelledby="detall-titol">
-    <p class="fig-titol" id="detall-titol">D'on surt el saldo</p>
-    <p class="fig-sub" id="detall-sub"></p>
-    <div class="controls" id="ctl-any" role="group" aria-label="Any"><span class="lbl">Any</span></div>
-    <div class="taula-wrap oberta"><table id="taula-detall"></table></div>
-    <p class="fig-font">La balança, l'enfocament i la unitat són els triats al gràfic de dalt.</p>
   </figure>
 
   <section class="cap">
