@@ -159,6 +159,19 @@ Cada font defineix de manera diferent quines administracions formen el «sector 
 
 **Conseqüència:** les xifres de fonts diferents **no s'han d'empalmar** en una sola sèrie. La web dibuixa cada font com una línia separada.
 
+### 4.1 Euros corrents i euros constants de 2022
+
+La base de dades (`saldos_fiscals.csv`) és en **euros corrents**, com les fonts. Barberán i Uriel (2018), que publiquen en euros de 2011, s'hi passa a corrents (vegeu 5.3).
+
+A l'Observatori del finançament, els imports en euros per habitant i en milions d'euros es mostren per defecte en **euros constants de 2022**, perquè siguin comparables entre anys. Un botó permet veure'ls en corrents. És càlcul propi:
+
+- **Factor:** P_2022 / P_any, amb el deflactor del PIB d'Espanya (`data/processed/deflactor_2022.csv` i camp `preus` de `docs/data/saldos.json`).
+- **1991–2004:** el deflactor implícit de Barberán i Uriel, el mateix que s'usa per reconstruir-ne la sèrie en corrents (5.3).
+- **2005–2022:** INE, Comptabilitat Regional d'Espanya: PIB a preus corrents (taula 82284) i taxa de variació en volum (taula 82286).
+- **Conseqüència:** per a Barberán i Uriel, els euros de 2022 són exactament els euros de 2011 publicats multiplicats per P_2022 / P_2011 = 1,138. `validate.py` ho comprova.
+
+No canvien ni el % del PIB ni l'IAF, que no depenen de la inflació. Tampoc l'ordre de les comunitats d'un mateix any, perquè totes es multipliquen pel mateix factor. Les taules de dades de la web mostren sempre euros corrents, perquè es puguin contrastar amb els documents originals. Quan hi hagi dades d'un any posterior, la base es podrà moure a aquell any: totes les xifres en euros constants canviaran en la mateixa proporció.
+
 ---
 
 ## 5. Les sèries, una per una
@@ -556,6 +569,7 @@ Cada vegada que es reconstrueix la base de dades es fan aquestes comprovacions. 
 10. **Barberán i Uriel (2018), taula 1.** Mitjanes 1991–2011:
     - ingressos en % del PIB, ±3,5 % (desviació mitjana actual: 0,9 %);
     - ingressos per habitant, ±2 % (desviació mitjana actual: 0,5 %).
+11. **Euros de 2022 (4.1).** Hi ha factor per a tots els anys 1991–2022, el de 2022 és 1, i per a Barberán i Uriel l'import en euros de 2022 és el publicat en euros de 2011 × P_2022/P_2011 (±0,01 %).
 
 Resultat actual: **totes les comprovacions superades**.
 

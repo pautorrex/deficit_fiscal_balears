@@ -239,6 +239,17 @@ for y in TERR.ANYS:
 for y, v in VAR.items():
     check(f"consum territorial {y}: suma dels saldos neutralitzats = 0", abs(sum(x["meur"] for x in v.values())) < 0.01)
 
+# Euros constants de 2022 (web): factor P_2022 / P_any
+import json  # noqa: E402
+PRE = json.load(open(ROOT / "docs" / "data" / "saldos.json", encoding="utf-8"))["preus"]
+F22 = {int(k): v for k, v in PRE["factor"].items()}
+check("euros de 2022: factor de 2022 = 1", abs(F22[2022] - 1) < 1e-9)
+check("euros de 2022: factors per a tots els anys 1991-2022", sorted(F22) == list(range(1991, 2023)))
+# Barberan i Uriel publiquen en euros de 2011: en euros de 2022 ha de donar exactament publicat x P_2022/P_2011
+# (el CSV desa el deflactor amb 4 decimals: es compara la diferència relativa)
+d = max(abs(F22[r["any"]] * r.deflactor / F22[2011] - 1) for _, r in bu.iterrows())
+check("euros de 2022: Barberán i Uriel = M€ de 2011 publicats × P_2022/P_2011 (±0,01 %)", d < 1e-4, f"{d:.2e}")
+
 print("\nIlles Balears, saldo en % del PIB (observat | neutralitzat per poblacio):")
 ib = df[df.territori == "IB"].sort_values(["serie", "any"])
 for _, r in ib.iterrows():

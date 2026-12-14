@@ -58,10 +58,10 @@ def padro_mitja(c, y):
     raise KeyError((c, y))
 
 
-def deflactor_ine():
-    """P_t / P_2011 del PIB espanyol (INE, Comptabilitat Regional, vintage actual), 2000-2011."""
+def deflactor_ine(fi=2011):
+    """P_t / P_2011 del PIB espanyol (INE, Comptabilitat Regional, vintage actual), 2000-fi."""
     real = {2000: 1.0}
-    for y in range(2001, 2012):
+    for y in range(2001, fi + 1):
         real[y] = real[y - 1] * (1 + VOL_INE["ES"][y] / 100)
     p = {y: PIB_INE["ES"][y] / real[y] for y in real}
     return {y: p[y] / p[2011] for y in p}
@@ -173,6 +173,15 @@ for t, y in enumerate(range(1991, 2005)):
         A1[("ES", "Ingresos")][t] + A1[("ES", "Gastos")][t])
 DEF_INE = deflactor_ine()
 DEF.update({y: DEF_INE[y] for y in range(2005, 2012)})
+
+# Factor per passar d'euros corrents a euros constants de 2022 (P_2022 / P_t), per a la web.
+# Mateix deflactor del PIB que el de la serie de Barberan i Uriel: el dels autors fins al 2004 i el de
+# l'INE des del 2005, encadenat amb l'INE fins al 2022. Per a Barberan i Uriel, doncs, els euros de 2022
+# son exactament els euros de 2011 que publiquen multiplicats per P_2022 / P_2011 de l'INE.
+BASE_PREUS = 2022
+DEF_INE_22 = deflactor_ine(BASE_PREUS)
+F_2022 = {y: DEF_INE_22[BASE_PREUS] / DEF[y] for y in range(1991, 2005)}
+F_2022.update({y: DEF_INE_22[BASE_PREUS] / DEF_INE_22[y] for y in range(2005, BASE_PREUS + 1)})
 
 
 def ecp_juliol():
@@ -522,6 +531,16 @@ w = tot[[c for c in web_cols if c in tot.columns]]
 out = {"series": SERIES, "territoris": {c: n for c, n in NOM.items()}, "columnes": list(w.columns),
        "files": [[None if (isinstance(v, float) and math.isnan(v)) else (round(v, 4) if isinstance(v, float) else v)
                   for v in row] for row in w.itertuples(index=False)]}
+out["preus"] = {
+    "base": BASE_PREUS,
+    "factor": {str(y): round(f, 5) for y, f in sorted(F_2022.items())},
+    "descripcio": "Multiplicador per passar d'euros corrents de cada any a euros constants de 2022: P_2022 / P_any, "
+                  "amb el deflactor del PIB d'Espanya. 1991-2004: deflactor implicit de Barberan i Uriel (exacte); "
+                  "2005-2022: INE, Comptabilitat Regional (PIB a preus corrents i taxa de variacio en volum).",
+}
+pd.DataFrame({"any": sorted(F_2022), "factor_euros_2022": [round(F_2022[y], 5) for y in sorted(F_2022)],
+              "font": ["Barberan i Uriel (deflactor implicit)" if y < 2005 else "INE (deflactor del PIB)" for y in sorted(F_2022)]}
+             ).to_csv(PROCESSED / "deflactor_2022.csv", index=False)
 (ROOT / "docs" / "data").mkdir(parents=True, exist_ok=True)
 json.dump(out, open(ROOT / "docs" / "data" / "saldos.json", "w", encoding="utf-8"), ensure_ascii=False,
           separators=(",", ":"))
