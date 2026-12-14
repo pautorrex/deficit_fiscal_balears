@@ -126,6 +126,12 @@ CONPREL = [(f"illes/conprel/{a}_{n}.csv",
            for a in range(2014, 2025)
            for n, d in [("inventari", "inventari d'entitats"),
                         ("economica_cons", "classificacio economica consolidada per entitat")]]
+# Electricitat per illa (Govern, Direccio General d'Energia): consum final de cada illa, per a la compensacio
+# del sobrecost dels sistemes electrics no peninsulars a la balanca amb l'Estat
+ENERGIA = [(f"illes/energia/caib_electricitat_{a}.xlsx",
+            f"https://www.caib.es/sites/energia/ca/d/produccia_i_distribucia_de_lenergia_elactrica_a_les_illes_balears_{a}_{s}/",
+            f"CAIB, Produccio i distribucio de l'energia electrica a les Illes Balears, {a} (consum final per illa)")
+           for a, s in [(2021, "excel"), (2022, "excel_0_0_0")]]
 SCRIPT = {**{f: "aeat_irpf_municipis.py" for f, _, _ in AEAT}, **{f: "caib_liquidacions.py" for f, _, _ in CAIB},
           **{f: "conprel_eell.py" for f, _, _ in CONPREL}}
 
@@ -169,7 +175,7 @@ def main():
     if man.exists():
         prev = {r["fitxer"]: r for r in csv.DictReader(open(man, encoding="utf-8"))}
     rows, ok = [], True
-    for path, url, desc in FONTS + [ECP] + ADRH + PADRO + AEAT + CAIB + CONPREL:
+    for path, url, desc in FONTS + [ECP] + ADRH + PADRO + AEAT + CAIB + CONPREL + ENERGIA:
         p = RAW / path
         if not p.exists() and (path, url, desc) == ECP:
             descarrega_ecp(p)

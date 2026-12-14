@@ -176,7 +176,7 @@
     var sub = {
       govern: "El que cada illa rep del Govern de les Illes Balears menys el que hi aporta. El superàvit o el dèficit del Govern es reparteix per població, de manera que les quatre illes sumen zero: positiu, l'illa rep més del que aporta.",
       govern_eell: "El mateix amb els consells insulars i els ajuntaments: el que cada illa rep del conjunt de les administracions de les Illes menys el que hi aporta. Les transferències del Govern als consells i als ajuntaments no es compten dues vegades. Les quatre illes sumen zero.",
-      estat: "El que cada illa rep de l'Administració central (Estat, Seguretat Social i finançament autonòmic i local) menys el que hi aporta, un cop repartit per població el dèficit de l'Estat. Zero és la mitjana de les comunitats de règim comú: totes les illes hi aporten més del que en reben."
+      estat: "El que cada illa rep de l'Administració central (Estat, Seguretat Social i finançament autonòmic i local) menys el que hi aporta, un cop repartit per població el dèficit de l'Estat. Zero és la mitjana de les comunitats de règim comú. El 2022, totes les illes hi aporten més del que en reben."
     };
     $("evol-sub").textContent = sub[S.b];
     var imp = anysDisp().filter(function (y) { return ILLES.some(function (i) { return imputada(i, y); }); });

@@ -134,11 +134,12 @@ def adrh(any_):
         rb = R[(m, "Dato base. Renta bruta media por persona.")] * pob
         rn = R[(m, "Dato base. Renta neta media por persona.")] * pob
         pct = {k: F.get((m, f"Porcentaje. Fuente de ingreso: {k}."), 0.0) / 100 for k in
-               ("salario", "pensiones", "prestaciones por desempleo")}
+               ("salario", "pensiones", "prestaciones por desempleo", "otras prestaciones")}
         out["renda_neta"][i] += rn
         out["salaris"][i] += rb * pct["salario"]
         out["pensions"][i] += rb * pct["pensiones"]
         out["atur"][i] += rb * pct["prestaciones por desempleo"]
+        out["altres_prestacions"][i] += rb * pct["otras prestaciones"]
         out["pob65"][i] += pob * P[(m, "Porcentaje de población de 65 y más años. Dato base.")] / 100
         out["menors"][i] += pob * P[(m, "Porcentaje de población menor de 18 años. Dato base.")] / 100
     return out
@@ -211,6 +212,23 @@ def renda_neta_ib(any_):
     return rn * rb(any_) / rb(a)
 
 
+ANYS_ELEC = sorted(int(p.stem[-4:]) for p in (D / "energia").glob("caib_electricitat_*.xlsx"))
+
+
+@lru_cache(None)
+def electricitat(any_):
+    """Consum final d'electricitat de cada illa, MWh (Govern, estadistiques energetiques: REE i distribuidores)."""
+    ws = openpyxl.load_workbook(D / "energia" / f"caib_electricitat_{any_}.xlsx", read_only=True, data_only=True)["Hoja1"]
+    for r in ws.iter_rows(values_only=True):
+        v = [x for x in r if x is not None]
+        if v and v[0] == "Consum final":
+            # columnes MWh i tep alternades: Mallorca, Menorca, Eivissa, Formentera, total
+            mwh = dict(zip(ILLES, v[1:9:2]))
+            assert abs(sum(mwh.values()) - v[9]) < 1, (any_, v)
+            return mwh
+    raise ValueError(f"sense consum final d'electricitat el {any_}")
+
+
 @lru_cache(None)
 def indicadors(any_):
     a_aeat = mes_proper(any_, ANYS_AEAT)
@@ -225,8 +243,9 @@ def indicadors(any_):
          "capital": {i: A["RENTAS DEL CAPITAL MOBILIARIO"][i] + A["RENTAS DE BIENES INMUEBLES NO AFECTOS A ACTIV. ECONÓMICAS"][i]
                      + A["GANANCIAS PATRIMONIALES NETAS"][i] for i in ILLES},
          "activitats": dict(A["RENTAS DE ACTIVIDADES ECONÓMICAS"])}
-    for k in ("renda_neta", "salaris", "pensions", "atur", "pob65", "menors"):
+    for k in ("renda_neta", "salaris", "pensions", "atur", "altres_prestacions", "pob65", "menors"):
         I[k] = dict(R[k])
+    I["electricitat"] = electricitat(mes_proper(any_, ANYS_ELEC))
     p = iph[a_iph]
     # Fins al 2015 l'IPH de les Pitiüses no se separa: es reparteix amb la proporció del primer any que ho fa
     s = iph[mes_proper(a_iph, [a for a in iph if "ES531_072" in iph[a]])]
@@ -253,7 +272,7 @@ def indicadors(any_):
     # Pes dels turistes en el consum fet a les Balears (IVA i especials)
     c = consum_llars_ib(any_, renda_neta_ib)
     theta = e["ES53"] / (e["ES53"] + c)
-    anys_font = {"aeat": a_aeat, "adrh": a_adrh, "iph": a_iph, "egatur": a_eg}
+    anys_font = {"aeat": a_aeat, "adrh": a_adrh, "iph": a_iph, "egatur": a_eg, "electricitat": mes_proper(any_, ANYS_ELEC)}
     return I, theta, anys_font
 
 
@@ -621,10 +640,19 @@ def govern_eell(files_g, E, I):
     return files
 
 
+# Fulls de les dades de base de l'IEF (els noms canvien d'un any a l'altre: el 2021, "Tributos ced. o comp."; el 2022,
+# "Impuestos ced y comp"). Un full que no sigui aqui atura el calcul, perque no se'n reparteixi cap partida per poblacio
+# per error.
+FULLS_IEF = ("impuestos ced", "tributos ced", "otros ingresos", "ingresos ooaa", "seguridad social", "mutuas",
+             "financiación ccaa", "financiacion ccaa", "financiación eell", "financiacion eell", "fondos europeos",
+             "gastos age", "gastos ooaa", "inv")
+
+
 def criteri_estat(c):
     e, f, k = c["etiqueta"].lower(), c["full"].lower(), (c["criteri"] or "").lower()
+    assert f.startswith(FULLS_IEF), f"full de l'IEF desconegut: {c['full']}"
     if c["tipus"] == "ingres":
-        if f.startswith("impuestos ced"):
+        if f.startswith(("impuestos ced", "tributos ced")):
             if e.startswith("irpf"):
                 return "irpf"
             if e.startswith("itp"):
@@ -656,6 +684,9 @@ def criteri_estat(c):
     if f.startswith("seguridad social"):
         if any(x in e for x in ("jubila", "viudedad", "invalidez", "orfandad", "favor de familiares")):
             return "pensions"
+        if e.startswith("otras transferencias corrientes"):
+            # complements a minims, ingres minim vital, proteccio familiar i altres prestacions socials
+            return "altres_prestacions"
         if any(x in e for x in ("incapacidad", "maternidad")):
             return "salaris"
         return "pob"
@@ -666,7 +697,7 @@ def criteri_estat(c):
     if c["etiqueta"].startswith(("211N", "211O", "219N")):
         return "pob65"
     if c["etiqueta"].startswith("425A"):
-        return "iph"  # compensacio dels sistemes electrics no peninsulars: consum d'electricitat
+        return "electricitat"  # compensacio del sobrecost dels sistemes electrics no peninsulars
     if "interessos del deute" in k:
         return "deute"
     return "pob"
@@ -676,7 +707,8 @@ NOM_IND = {"govern": "com la despesa del Govern a cada illa", "eell_estat": "tra
            "i ajuntament (CONPREL)", "deute": "com la resta de la despesa", "pob": "població",
            "iph": "població present (IPH)", "irpf": "quota de l'IRPF", "renda_bruta": "renda bruta declarada",
            "renda_neta": "renda neta de les llars", "capital": "rendes del capital", "activitats": "rendes d'activitats",
-           "salaris": "salaris", "pensions": "pensions", "atur": "prestacions d'atur", "pob65": "població de 65 anys o més",
+           "salaris": "salaris", "pensions": "pensions", "atur": "prestacions d'atur", "altres_prestacions": "altres prestacions socials (ingrés mínim vital, "
+           "complements a mínims, protecció familiar)", "electricitat": "consum d'electricitat", "pob65": "població de 65 anys o més",
            "societats": "consum, rendes del capital i d'activitats i salaris"}
 
 

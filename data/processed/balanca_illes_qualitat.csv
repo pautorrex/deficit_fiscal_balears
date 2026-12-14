@@ -10,6 +10,7 @@ any,balanca,mesura,valor
 2014,govern,any_adrh,2015
 2014,govern,any_iph,2014
 2014,govern,any_egatur,2016
+2014,govern,any_electricitat,2021
 2014,govern_eell,transferencies_govern_a_eell,343.26631
 2014,govern_eell,transferencies_caib_rebudes_eell,330.680616
 2014,govern_eell,transferencies_entre_eell_fetes,60.006541
@@ -31,6 +32,7 @@ any,balanca,mesura,valor
 2015,govern,any_adrh,2015
 2015,govern,any_iph,2015
 2015,govern,any_egatur,2016
+2015,govern,any_electricitat,2021
 2015,govern_eell,transferencies_govern_a_eell,378.314672
 2015,govern_eell,transferencies_caib_rebudes_eell,373.889695
 2015,govern_eell,transferencies_entre_eell_fetes,61.213085
@@ -52,6 +54,7 @@ any,balanca,mesura,valor
 2016,govern,any_adrh,2016
 2016,govern,any_iph,2016
 2016,govern,any_egatur,2016
+2016,govern,any_electricitat,2021
 2016,govern_eell,transferencies_govern_a_eell,399.147391
 2016,govern_eell,transferencies_caib_rebudes_eell,388.570568
 2016,govern_eell,transferencies_entre_eell_fetes,58.578409
@@ -73,6 +76,7 @@ any,balanca,mesura,valor
 2017,govern,any_adrh,2017
 2017,govern,any_iph,2017
 2017,govern,any_egatur,2017
+2017,govern,any_electricitat,2021
 2017,govern_eell,transferencies_govern_a_eell,447.820016
 2017,govern_eell,transferencies_caib_rebudes_eell,434.775957
 2017,govern_eell,transferencies_entre_eell_fetes,92.349687
@@ -94,6 +98,7 @@ any,balanca,mesura,valor
 2018,govern,any_adrh,2018
 2018,govern,any_iph,2018
 2018,govern,any_egatur,2018
+2018,govern,any_electricitat,2021
 2018,govern_eell,transferencies_govern_a_eell,514.912414
 2018,govern_eell,transferencies_caib_rebudes_eell,506.043816
 2018,govern_eell,transferencies_entre_eell_fetes,102.004276
@@ -115,6 +120,7 @@ any,balanca,mesura,valor
 2019,govern,any_adrh,2019
 2019,govern,any_iph,2019
 2019,govern,any_egatur,2019
+2019,govern,any_electricitat,2021
 2019,govern_eell,transferencies_govern_a_eell,535.544982
 2019,govern_eell,transferencies_caib_rebudes_eell,537.255764
 2019,govern_eell,transferencies_entre_eell_fetes,85.56858
@@ -136,6 +142,7 @@ any,balanca,mesura,valor
 2020,govern,any_adrh,2020
 2020,govern,any_iph,2020
 2020,govern,any_egatur,2020
+2020,govern,any_electricitat,2021
 2020,govern_eell,transferencies_govern_a_eell,600.299615
 2020,govern_eell,transferencies_caib_rebudes_eell,550.266095
 2020,govern_eell,transferencies_entre_eell_fetes,80.001969
@@ -157,6 +164,7 @@ any,balanca,mesura,valor
 2021,govern,any_adrh,2021
 2021,govern,any_iph,2021
 2021,govern,any_egatur,2021
+2021,govern,any_electricitat,2021
 2021,govern_eell,transferencies_govern_a_eell,537.104028
 2021,govern_eell,transferencies_caib_rebudes_eell,551.640488
 2021,govern_eell,transferencies_entre_eell_fetes,104.200354
@@ -180,6 +188,7 @@ any,balanca,mesura,valor
 2022,govern,any_adrh,2022
 2022,govern,any_iph,2022
 2022,govern,any_egatur,2022
+2022,govern,any_electricitat,2022
 2022,govern_eell,transferencies_govern_a_eell,621.327347
 2022,govern_eell,transferencies_caib_rebudes_eell,558.587572
 2022,govern_eell,transferencies_entre_eell_fetes,93.174877
@@ -203,6 +212,7 @@ any,balanca,mesura,valor
 2023,govern,any_adrh,2023
 2023,govern,any_iph,2023
 2023,govern,any_egatur,2023
+2023,govern,any_electricitat,2022
 2023,govern_eell,transferencies_govern_a_eell,798.436917
 2023,govern_eell,transferencies_caib_rebudes_eell,747.353269
 2023,govern_eell,transferencies_entre_eell_fetes,119.604566
@@ -224,6 +234,7 @@ any,balanca,mesura,valor
 2024,govern,any_adrh,2024
 2024,govern,any_iph,2024
 2024,govern,any_egatur,2024
+2024,govern,any_electricitat,2022
 2024,govern_eell,transferencies_govern_a_eell,867.534563
 2024,govern_eell,transferencies_caib_rebudes_eell,849.97716
 2024,govern_eell,transferencies_entre_eell_fetes,141.456608
@@ -245,3 +256,4 @@ any,balanca,mesura,valor
 2025,govern,any_adrh,2024
 2025,govern,any_iph,2025
 2025,govern,any_egatur,2025
+2025,govern,any_electricitat,2022
