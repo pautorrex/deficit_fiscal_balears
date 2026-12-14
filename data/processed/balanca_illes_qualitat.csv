@@ -176,7 +176,13 @@ any,balanca,mesura,valor
 2021,govern_eell,despesa_eell_imputada_Formentera,0.0
 2021,govern_eell,entitats_imputades,Alaior (2020); Banyalbufar (2022); Búger (2024); Campanet (2019); Costitx (2022); Deyá (2020); Escorca (2022); Esporles (2022); Estellencs (2022); Llubí (2020); Puigpunyent (2015); Sant Antoni de Portmany (2020); Sencelles (2020); Selva (2020); Sineu (2014)
 2021,estat,deficit_administracio_central,109436.928703
+2021,estat,saldo_neutralitzat_illes,-1238.096799
+2021,estat,no_repartit_ingressos,0
+2021,estat,no_repartit_despeses,840.866068
 2021,estat,saldo_neutralitzat_balears,-397.230731
+2021,estat,no_repartit_despesa_carreteres,15.459376
+2021,estat,no_repartit_despesa_enaire_aena,157.624766
+2021,estat,no_repartit_despesa_fons_europeus,667.781926
 2022,govern,ingressos_no_fin,5303.188809
 2022,govern,despeses_no_fin,5028.902663
 2022,govern,theta_turistes,0.508416
@@ -200,7 +206,13 @@ any,balanca,mesura,valor
 2022,govern_eell,despesa_eell_imputada_Formentera,1.0
 2022,govern_eell,entitats_imputades,Alaior (2023); Búger (2024); Campanet (2024); Deyá (2020); Llubí (2023); Llucmajor (2023); Puigpunyent (2015); Sant Antoni de Portmany (2024); Sencelles (2024); Sant Joan (2021); Selva (2020); Sineu (2014); Migjorn Gran (Es) (2021); Formentera (2021)
 2022,estat,deficit_administracio_central,56943.673726
+2022,estat,saldo_neutralitzat_illes,-2761.351349
+2022,estat,no_repartit_ingressos,0
+2022,estat,no_repartit_despeses,707.216904
 2022,estat,saldo_neutralitzat_balears,-2054.134445
+2022,estat,no_repartit_despesa_carreteres,26.733658
+2022,estat,no_repartit_despesa_enaire_aena,137.56309
+2022,estat,no_repartit_despesa_fons_europeus,542.920156
 2023,govern,ingressos_no_fin,5678.928405
 2023,govern,despeses_no_fin,5637.911305
 2023,govern,theta_turistes,0.516578

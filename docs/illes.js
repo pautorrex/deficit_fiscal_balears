@@ -176,13 +176,33 @@
     var sub = {
       govern: "El que cada illa rep del Govern de les Illes Balears menys el que hi aporta. El superàvit o el dèficit del Govern es reparteix per població, de manera que les quatre illes sumen zero: positiu, l'illa rep més del que aporta.",
       govern_eell: "El mateix amb els consells insulars i els ajuntaments: el que cada illa rep del conjunt de les administracions de les Illes menys el que hi aporta. Les transferències del Govern als consells i als ajuntaments no es compten dues vegades. Les quatre illes sumen zero.",
-      estat: "El que cada illa rep de l'Administració central (Estat, Seguretat Social i finançament autonòmic i local) menys el que hi aporta, un cop repartit per població el dèficit de l'Estat. Zero és la mitjana de les comunitats de règim comú. El 2022, totes les illes hi aporten més del que en reben."
+      estat: "El que cada illa rep de l'Administració central (Estat, Seguretat Social i finançament autonòmic i local) menys el que hi aporta, un cop repartit per població el dèficit de l'Estat. Zero és la mitjana de les comunitats de règim comú. No hi entra la despesa que no es pot repartir per illa (vegeu la nota)."
     };
     $("evol-sub").textContent = sub[S.b];
     var imp = anysDisp().filter(function (y) { return ILLES.some(function (i) { return imputada(i, y); }); });
+    if (S.b === "estat") {
+      $("evol-nota").textContent = "Les illes no inclouen la despesa de l'Estat a les Balears que no es pot repartir per illa, perquè " +
+        "no es publica on s'executa: fons europeus, inversió d'ENAIRE i Aena i carreteres (" +
+        anysDisp().map(function (y) { return fmt(noRepartit(y).total, "saldo_neutralitzat", true) + " el " + y; }).join(" i ") +
+        "). Per això la suma de les quatre illes surt per davall del saldo del conjunt de les Balears.";
+      return;
+    }
     $("evol-nota").textContent = imp.length ? "Punts buits: anys en què el Consell de Formentera no " +
       "va enviar la liquidació a Hisenda (" + imp.join(", ") + "). S'imputa amb la de l'any més proper, escalada amb el " +
       "creixement de la despesa de la resta d'entitats locals." : "";
+  }
+
+  // Estat: despesa (o ingrés) de les Balears que no es reparteix per illa, per partides (M€)
+  var NOM_NR = { fons_europeus: "Fons europeus", enaire_aena: "Inversió d'ENAIRE i Aena (aeroports i navegació aèria)",
+    carreteres: "Carreteres (programes 453B i 453C)" };
+  function noRepartit(y) {
+    var qq = DB.qualitat["estat|" + y] || {}, parts = [];
+    Object.keys(qq).forEach(function (k) {
+      var m = k.match(/^no_repartit_(ingres|despesa)_(.+)$/);
+      if (m) parts.push([m[1], NOM_NR[m[2]] || m[2], qq[k]]);
+    });
+    return { parts: parts.sort(function (a, b) { return b[2] - a[2]; }),
+      total: (qq.no_repartit_despeses || 0) - (qq.no_repartit_ingressos || 0) };
   }
 
   function taulaSerie() {
@@ -224,6 +244,15 @@
     h += "<tr><td>Neutralització " + (S.b === "estat" ? "(dèficit de l'Estat, per població)" : "(superàvit o dèficit, per població)") + "</td>" +
       ILLES.map(function (i, k) { return cel(s[i].neutralitzacio, k); }).join("") + "</tr>";
     h += "<tr class='cap-bloc'><td><b>Saldo neutralitzat</b></td>" + ILLES.map(function (i, k) { return cel(s[i].saldo_neutralitzat, k, true); }).join("") + "</tr>";
+    if (S.b === "estat") {
+      var nr = noRepartit(S.y), pobIB = ILLES.reduce(function (p, i) { return p + s[i].poblacio; }, 0) / 1e6;
+      var cNR = function (x, b) {
+        return "<td class='num' colspan='" + ILLES.length + "'>" + (b ? "<b>" : "") + fmt(perHab ? x / pobIB : x, perHab ? "eur" : "saldo_neutralitzat", true) +
+          (perHab ? " per habitant de les Balears" : "") + (b ? "</b>" : "") + "</td>";
+      };
+      h += "<tr class='cap-bloc'><td><b>No repartit per illa</b>: despesa a les Balears sense dades per illa</td>" + cNR(nr.total, true) + "</tr>";
+      nr.parts.forEach(function (x) { h += "<tr class='petit'><td>" + x[1] + "</td>" + cNR(x[0] === "ingres" ? -x[2] : x[2]) + "</tr>"; });
+    }
     $("taula-detall").innerHTML = h + "</tbody>";
     $("detall-titol").textContent = "D'on surt el saldo, " + S.y;
     $("detall-sub").textContent = (perHab ? (S.u === "per_habitant_iph" ? "Euros per persona present (IPH)" : "Euros per habitant") : "Milions d'euros") +
