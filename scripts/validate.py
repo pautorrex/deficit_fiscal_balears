@@ -334,6 +334,17 @@ if _db.exists():
     check(f"preus: el deflactor de la web, en base 2022, és el de l'article ({len(comuns)} anys, dif. màx. {dmax:.6f})",
           len(comuns) >= 9 and dmax < 1e-4)
 
+# Fonts: cada fitxer de data/raw ha de ser al manifest, amb la mateixa empremta
+import csv  # noqa: E402
+import hashlib  # noqa: E402
+MAN = {r["fitxer"]: r["sha256"] for r in csv.DictReader(open(RAW / "MANIFEST.csv", encoding="utf-8"))}
+fitxers = [p for p in RAW.rglob("*") if p.is_file() and p.name not in ("MANIFEST.csv", ".DS_Store")]
+falten = [str(p.relative_to(RAW)) for p in fitxers if str(p.relative_to(RAW)) not in MAN]
+difer = [str(p.relative_to(RAW)) for p in fitxers if str(p.relative_to(RAW)) in MAN
+         and hashlib.sha256(p.read_bytes()).hexdigest() != MAN[str(p.relative_to(RAW))]]
+check(f"fonts: els {len(fitxers)} fitxers de data/raw són al manifest", not falten, ", ".join(falten[:5]))
+check("fonts: l'empremta SHA-256 de cada fitxer és la del manifest", not difer, ", ".join(difer[:5]))
+
 print("\nIlles Balears, saldo en % del PIB (observat | neutralitzat per poblacio):")
 ib = df[df.territori == "IB"].sort_values(["serie", "any"])
 for _, r in ib.iterrows():

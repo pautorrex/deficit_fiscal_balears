@@ -3,7 +3,7 @@
 Execucio:  python3 scripts/balanca_illes.py
 Escriu la base de dades data/processed/balanca_illes.sqlite (taules saldos, detall, indicadors, qualitat i
 sensibilitat), les mateixes taules en CSV (data/processed/balanca_illes_<taula>.csv) i docs/data/balanca_illes.json
-per a la web (amb copies de la base de dades i dels CSV de saldos i detall per descarregar). Metodologia i limitacions: BALANCA_ENTRE_ILLES.md, seccio 9.
+per a la web (amb copies de la base de dades i dels CSV de saldos i detall per descarregar). Metodologia i limitacions: BALANCA_ENTRE_ILLES.md.
 
 Dues balances (no es poden sumar entre elles: vegeu la nota):
 
@@ -134,7 +134,7 @@ def adrh(any_):
     munis = {m for m, k in P if k == "Población. Dato base."}
     assert len(munis) == 67, (any_, len(munis))
     out = defaultdict(lambda: defaultdict(float))
-    for m in munis:
+    for m in sorted(munis):  # ordre fix: la suma de decimals no depèn de l'ordre del conjunt
         i = illa_nom(m)
         pob = P[(m, "Población. Dato base.")]
         rb = R[(m, "Dato base. Renta bruta media por persona.")] * pob
@@ -638,7 +638,7 @@ def eell(any_):
             continue
         else:
             ref = mes_proper(any_, [a for a in ANYS_EELL if c in conprel(a)])
-            comuns = set(conprel(ref)) & set(dades)
+            comuns = sorted(set(conprel(ref)) & set(dades))
             f = sum(g17(dades[k][2]) for k in comuns) / sum(g17(conprel(ref)[k][2]) for k in comuns)
             e = conprel(ref)[c][2]
             imputades.append(f"{nom} ({ref})")
