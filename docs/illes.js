@@ -440,7 +440,7 @@
       ". Passa el ratolí per damunt d'un concepte per veure com es reparteix entre illes.";
   }
 
-  fetch(DADES).then(function (r) { return r.json(); }).then(function (d) {
+  fetch(DADES, { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
     DB = d; ILLES = d.illes;
     // eix d'anys: del primer al darrer any amb dades de les balances que es poden triar
     var tots = [];
