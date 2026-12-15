@@ -313,6 +313,8 @@
     });
     return Object.keys(acc).map(function (k) { return acc[k]; });
   }
+  // sentit de cada partida sobre el saldo (les xifres del «per què» van sense signe)
+  var SENTIT = "Rebre més despesa que la mitjana o pagar menys impostos fa pujar el saldo de l'illa; rebre'n menys o pagar-ne més el fa baixar";
   function perQue(anys, ordre) {
     var C = contribucions(anys);
     return ordre.map(function (i) {
@@ -321,7 +323,7 @@
         .filter(function (c) { return Math.abs(c.v[j]) >= 0.5; });
       return "<b>" + i + "</b>: " + llista(top.map(function (c) {
         var x = c.v[j], d = c.f[0] === "despesa";
-        return (d ? (x > 0 ? "més " : "menys ") : (x > 0 ? "paga menys " : "paga més ")) + etq(c.f) + " (" + num(x) + ")";
+        return (d ? (x > 0 ? "més " : "menys ") : (x > 0 ? "paga menys " : "paga més ")) + etq(c.f) + " (" + num(Math.abs(x)).replace(/^\+/, "") + ")";
       })) + ".";
     });
   }
@@ -340,7 +342,7 @@
           (y === 2021 ? " És l'any de la covid, amb un dèficit de l'Estat molt alt: com que es reparteix per població, tots els saldos surten menys negatius." : ""));
       });
       ps.push("<b>Per què unes illes aporten més que les altres.</b> Les tres partides que més separen cada illa de la mitjana " +
-        "de les Balears (mitjana de " + llista(anys.map(String)) + "):");
+        "de les Balears (mitjana de " + llista(anys.map(String)) + "). " + SENTIT + ":");
       ps.push(perQue(anys, ILLES));
       ps.push("Totes les illes surten per davall del saldo del conjunt de les Balears perquè no hi entra la despesa de l'Estat " +
         "que no es pot repartir per illa (fons europeus, aeroports i carreteres); vegeu la nota del gràfic.");
@@ -357,7 +359,7 @@
         return i + (t === "r" ? " rep " + n + " més del que aporta" : " aporta " + n + " més del que rep");
       });
       ps.push("<b>De mitjana, entre " + a0 + " i " + a1 + "</b> (" + unitatText() + " i any): " + llista(parts, "; ") + ".");
-      ps.push("<b>Per què.</b> Les tres partides que més separen cada illa de la mitjana de les Balears (el que hi sumen o hi resten):");
+      ps.push("<b>Per què.</b> Les tres partides que més separen cada illa de la mitjana de les Balears. " + SENTIT + ":");
       ps.push(perQue(anys, o));
       var ini = anys.slice(0, 3), fi = anys.slice(-3);
       var ev = ILLES.map(function (i) {
@@ -438,7 +440,7 @@
       ". Passa el ratolí per damunt d'un concepte per veure com es reparteix entre illes.";
   }
 
-  fetch(DADES).then(function (r) { return r.json(); }).then(function (d) {
+  fetch(DADES, { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
     DB = d; ILLES = d.illes;
     // eix d'anys: del primer al darrer any amb dades de les balances que es poden triar
     var tots = [];

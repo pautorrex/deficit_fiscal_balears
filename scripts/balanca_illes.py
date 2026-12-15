@@ -495,6 +495,12 @@ def govern(any_, I, theta, son_espases=SON_ESPASES_ALTRES_ILLES):
     esc_agib = agib_ext / sum(p["valor"] for p in P)
     # Codi d'illa: el de la partida; si l'any no en publica (2024 i 2025), l'estructura del darrer any que en te
     ref = None if any(p["terr"] != "00" for p in P) else max(a for a in anys_amb_codi() if a < any_)
+    # Imputacio: el repartiment per illa de l'any de referencia s'aplica com a molt a l'import que la cel·la
+    # (programa i subconcepte) tenia aquell any; si la cel·la ha crescut, l'excés va per l'indicador del programa
+    # (una partida de 0,04 M EUR per a un consell no pot repartir 4,7 M EUR de projectes nous per a tots els consells).
+    cella = defaultdict(float)
+    for p in P:
+        cella[(p["prog"], p["sbc"])] += p["valor"]
     grups = defaultdict(lambda: [zero(), zero()])
     terr_tot = 0.0
     for p in P:
@@ -507,9 +513,10 @@ def govern(any_, I, theta, son_espases=SON_ESPASES_ALTRES_ILLES):
             s = estructura_territorial(ref).get((p["prog"], p["sbc"]))
             if s:
                 tt = sum(s.values())
+                f = min(1.0, tt / cella[(p["prog"], p["sbc"])]) if tt > 0 else 0.0
                 for t, x in s.items():
                     if t in TERR:
-                        directe[TERR[t]] += v * x / tt
+                        directe[TERR[t]] += v * f * x / tt
         resta = v - sum(directe.values())
         cb_ind, fm_ind = criteri_programa(p["prog"], p["nomprog"])
         # Serveis centrals (alta direccio, administracio general, UIB, administracio educativa...): el codi d'illa diu

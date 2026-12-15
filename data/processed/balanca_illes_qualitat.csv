@@ -160,7 +160,7 @@ any,balanca,mesura,valor
 2024,govern,theta_turistes,0.4695
 2024,govern,escala_partides_agib,1.0
 2024,govern,escala_ibsalut,1.0
-2024,govern,despesa_amb_dada_illa,0.408471
+2024,govern,despesa_amb_dada_illa,0.391961
 2024,govern,codi_illa_imputat_any,2023
 2024,govern,any_aeat,2024
 2024,govern,any_adrh,2024
@@ -174,7 +174,7 @@ any,balanca,mesura,valor
 2025,govern,theta_turistes,0.48151
 2025,govern,escala_partides_agib,1.0
 2025,govern,escala_ibsalut,1.0
-2025,govern,despesa_amb_dada_illa,0.387258
+2025,govern,despesa_amb_dada_illa,0.379423
 2025,govern,codi_illa_imputat_any,2023
 2025,govern,any_aeat,2024
 2025,govern,any_adrh,2024
