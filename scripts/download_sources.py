@@ -96,6 +96,12 @@ FONTS = [
     ("illes/ibestat_alumnat_illes.json",
      "https://ibestat.es/edatos/apis/statistical-resources/v1.0/datasets/IBESTAT/R00031A_000003/~latest.json",
      "Ibestat, alumnat d'ensenyaments no universitaris de regim general per illa i titularitat del centre"),
+    # Transcrit a ma dels plans d'inversions (columna Real) de les memories dels plans d'empresa 2023 i 2024:
+    # no es descarrega; la columna font de cada fila diu d'on surt
+    ("illes/ports/apb_inversio_ports.csv",
+     "https://www.portsdebalears.com/sites/default/files/MEMORIA%20PLAN%20DE%20EMPRESA%202023%20AP%20BALEARES%20firmado%20Ap%20PdE.pdf",
+     "Autoritat Portuaria de Balears, inversio real per port 2021 i 2022 (transcripcio manual dels plans d'empresa "
+     "2023 i 2024)"),
 ]
 
 # Atles de distribucio de renda de les llars (INE), provincia de les Illes Balears: nomes les series
