@@ -209,6 +209,7 @@
     zona.addEventListener("click", function (ev) { mostra(ev); });
     zona.addEventListener("mouseleave", function () { tip.style.opacity = 0; guia.setAttribute("opacity", 0); });
     textos();
+    queHiSurt();
     taulaSerie();
     detall();
   }
@@ -217,7 +218,7 @@
     var amb = { govern: "el Govern de les Illes Balears", estat: "l'Estat" }[S.b];
     $("evol-titol").textContent = "Saldo fiscal de cada illa amb " + amb;
     var sub = {
-      govern: "El que cada illa rep del Govern de les Illes Balears menys el que hi aporta. Els doblers que el Govern dona als consells insulars i als ajuntaments compten a l'illa de l'entitat que els rep. El superàvit o el dèficit del Govern es reparteix per població, de manera que les quatre illes sumen zero: positiu, l'illa rep més del que aporta.",
+      govern: "Només el pressupost del Govern de les Illes Balears: el que cada illa rep del Govern en serveis (sanitat, educació, serveis socials...) i en doblers per al consell i els ajuntaments, menys el que li paga en impostos. No hi entren l'Estat ni el que els consells i els ajuntaments recapten i gasten pel seu compte. El superàvit o el dèficit del Govern es reparteix per població, de manera que les quatre illes sumen zero: positiu, l'illa rep més del que aporta.",
       estat: "El que cada illa rep de l'Administració central (Estat, Seguretat Social i finançament autonòmic i local) menys el que hi aporta, un cop repartit per població el dèficit de l'Estat. Zero és la mitjana de les comunitats de règim comú. No hi entra la despesa que no es pot repartir per illa (vegeu la nota)."
     };
     $("evol-sub").textContent = sub[S.b];
@@ -243,6 +244,141 @@
     });
     return { parts: parts.sort(function (a, b) { return b[2] - a[2]; }),
       total: (qq.no_repartit_despeses || 0) - (qq.no_repartit_ingressos || 0) };
+  }
+
+  // ---------------------------------------------------------------- «Què hi surt»: text calculat amb les dades
+  // Nom curt de cada concepte del detall, per al text (despeses: «més/menys ...»; ingressos: «paga més/menys ...»)
+  var ETQ = {
+    "Sanitat (IB-Salut)": "despesa sanitària",
+    "Transferències als consells i ajuntaments": "finançament del consell i dels ajuntaments",
+    "Educació": "despesa en educació",
+    "Transport, aigua, medi ambient i territori": "despesa en transport, aigua i medi ambient",
+    "Administració general, seguretat i deute": "despesa dels serveis centrals del Govern",
+    "Serveis socials i ocupació": "despesa en serveis socials i ocupació",
+    "Foment de sectors productius": "despesa en foment econòmic",
+    "Habitatge, cultura, esports i altres": "despesa en habitatge, cultura i esports",
+    "Agència Tributària de les Illes Balears": "despesa de l'Agència Tributària",
+    "IRPF (tram autonòmic)": "IRPF",
+    "Successions, patrimoni i dipòsits": "impostos de successions i patrimoni",
+    "ITP i AJD": "impost de transmissions",
+    "IVA i impostos especials": "IVA i impostos especials",
+    "Impost de turisme sostenible": "impost de turisme sostenible",
+    "Cànon de sanejament i altres imposts indirectes propis": "cànon de sanejament",
+    "pensions": "pensions",
+    "com la resta de la despesa": "despesa general de l'Estat",
+    "prestacions d'atur": "prestacions d'atur",
+    "població de 65 anys o més": "despesa en gent gran",
+    "consum d'electricitat": "compensació del sobrecost elèctric",
+    "com la despesa del Govern a cada illa": "finançament autonòmic (va on gasta el Govern)",
+    "transferències de l'Estat a cada consell i ajuntament (CONPREL)": "transferències de l'Estat als consells i ajuntaments",
+    "inversió de l'Autoritat Portuària a cada port": "inversió als ports",
+    "quota de l'IRPF": "IRPF",
+    "salaris": "cotitzacions socials",
+    "renda neta de les llars": "IVA i impostos especials",
+    "consum, rendes del capital i d'activitats i salaris": "impost de societats",
+    "rendes d'activitats": "impostos sobre les rendes d'activitats",
+    "rendes del capital": "impostos sobre les rendes del capital",
+    "renda bruta declarada": "impostos repartits per la renda declarada"
+  };
+  function etq(f) {
+    var m = f[1].match(/reparti(?:ts|des) per: (.*)$/), k = m ? m[1] : f[1];
+    if (f[0] === "despesa" && k === "salaris") return "despesa repartida per salaris";
+    if (/^altres prestacions socials/.test(k)) return "altres prestacions socials";
+    return ETQ[k] || (m ? (f[0] === "ingrés" ? "ingressos repartits" : "despesa repartida") + " per " + k : k.toLowerCase());
+  }
+  var llista = function (a, sep) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(sep || ", ") + (sep === "; " ? "; i " : " i ") + a[a.length - 1]; };
+  var num = function (x) { return fmt(x, S.u === "saldo_neutralitzat" ? "saldo_neutralitzat" : "eur").replace(" ", "\u00a0"); };
+  function unitatText() {
+    var pr = S.p === "const" && BASE ? " de " + BASE : " corrents";
+    return { per_habitant: "euros" + pr + " per habitant", per_habitant_iph: "euros" + pr + " per persona present",
+      saldo_neutralitzat: "milions d'euros" + pr }[S.u];
+  }
+  // valor de cada illa en la unitat triada (x en M€ corrents de l'any y)
+  function aUnitat(x, y, i) {
+    var r = DB.saldos[S.b + "|" + S.e][y][i];
+    return x * fact(y) * (S.u === "saldo_neutralitzat" ? 1 : 1e6 / (S.u === "per_habitant_iph" ? r.poblacio_iph : r.poblacio));
+  }
+  // contribució de cada concepte a la diferència de cada illa amb la mitjana de les Balears, mitjana dels anys donats
+  function contribucions(anys) {
+    var acc = {};
+    anys.forEach(function (y) {
+      var r = DB.saldos[S.b + "|" + S.e][y], pob = ILLES.reduce(function (p, i) { return p + r[i].poblacio; }, 0);
+      (DB.detall[S.b + "|" + S.e + "|" + y] || []).forEach(function (f) {
+        var tot = f[3].reduce(function (p, q) { return p + q; }, 0), sg = f[0] === "ingrés" ? -1 : 1, k = f[0] + "|" + f[1];
+        if (!acc[k]) acc[k] = { f: f, v: ILLES.map(function () { return 0; }) };
+        ILLES.forEach(function (i, j) {
+          acc[k].v[j] += aUnitat(sg * (f[3][j] - tot * r[i].poblacio / pob), y, i) / anys.length;
+        });
+      });
+    });
+    return Object.keys(acc).map(function (k) { return acc[k]; });
+  }
+  function perQue(anys, ordre) {
+    var C = contribucions(anys);
+    return ordre.map(function (i) {
+      var j = ILLES.indexOf(i);
+      var top = C.slice().sort(function (a, b) { return Math.abs(b.v[j]) - Math.abs(a.v[j]); }).slice(0, 3)
+        .filter(function (c) { return Math.abs(c.v[j]) >= 0.5; });
+      return "<b>" + i + "</b>: " + llista(top.map(function (c) {
+        var x = c.v[j], d = c.f[0] === "despesa";
+        return (d ? (x > 0 ? "més " : "menys ") : (x > 0 ? "paga menys " : "paga més ")) + etq(c.f) + " (" + num(x) + ")";
+      })) + ".";
+    });
+  }
+  function queHiSurt() {
+    var c = $("que-hi-surt");
+    if (!c) return;
+    var d = serie(), u = S.u, anys = anysDisp(), ps = [], cls = c.dataset.classe || "text";
+    var mitj = function (i, aa) { return aa.reduce(function (p, y) { return p + d[y][i][u]; }, 0) / aa.length; };
+    if (S.b === "estat") {
+      anys.slice().reverse().forEach(function (y, k) {
+        var o = ILLES.slice().sort(function (a, b) { return d[y][a][u] - d[y][b][u]; });
+        var tots = o.every(function (i) { return d[y][i][u] < 0; });
+        ps.push("<b>" + (k ? "El " + y : "El " + y + ", en " + unitatText()) + ".</b> " +
+          (tots ? (k ? "També hi aporten totes" : "Totes les illes aporten a l'Estat més del que en reben") : "Saldos") + ": " +
+          llista(o.map(function (i) { return i + " " + num(d[y][i][u]); })) + "." +
+          (y === 2021 ? " És l'any de la covid, amb un dèficit de l'Estat molt alt: com que es reparteix per població, tots els saldos surten menys negatius." : ""));
+      });
+      ps.push("<b>Per què unes illes aporten més que les altres.</b> Les tres partides que més separen cada illa de la mitjana " +
+        "de les Balears (mitjana de " + llista(anys.map(String)) + "):");
+      ps.push(perQue(anys, ILLES));
+      ps.push("Totes les illes surten per davall del saldo del conjunt de les Balears perquè no hi entra la despesa de l'Estat " +
+        "que no es pot repartir per illa (fons europeus, aeroports i carreteres); vegeu la nota del gràfic.");
+    } else {
+      var a0 = anys[0], a1 = anys[anys.length - 1];
+      var o = ILLES.slice().sort(function (a, b) { return mitj(b, anys) - mitj(a, anys); });
+      var max = Math.max.apply(null, o.map(function (i) { return Math.abs(mitj(i, anys)); }));
+      var vist = {};
+      var parts = o.map(function (i) {
+        var x = mitj(i, anys), t = Math.abs(x) < 0.05 * max ? "z" : x > 0 ? "r" : "a", n = num(Math.abs(x)).replace(/^\+/, "");
+        if (t === "z") return i + " queda prop de l'equilibri (" + num(x) + ")";
+        if (vist[t]) return i + ", " + n;
+        vist[t] = 1;
+        return i + (t === "r" ? " rep " + n + " més del que aporta" : " aporta " + n + " més del que rep");
+      });
+      ps.push("<b>De mitjana, entre " + a0 + " i " + a1 + "</b> (" + unitatText() + " i any): " + llista(parts, "; ") + ".");
+      ps.push("<b>Per què.</b> Les tres partides que més separen cada illa de la mitjana de les Balears (el que hi sumen o hi resten):");
+      ps.push(perQue(anys, o));
+      var ini = anys.slice(0, 3), fi = anys.slice(-3);
+      var ev = ILLES.map(function (i) {
+        var x0 = mitj(i, ini), x1 = mitj(i, fi), canvi = x0 > 0.05 * max && x1 < -0.05 * max ? " (passa de rebre a aportar)"
+          : x0 < -0.05 * max && x1 > 0.05 * max ? " (passa d'aportar a rebre)" : "";
+        return i + ", de " + num(x0) + " a " + num(x1) + canvi;
+      });
+      ps.push("<b>Com evoluciona.</b> De la mitjana del " + ini[0] + "-" + ini[ini.length - 1] + " a la del " + fi[0] + "-" +
+        fi[fi.length - 1] + ": " + llista(ev, "; ") + ". D'un any a l'altre el saldo d'una illa pot saltar per una inversió gran a l'illa.");
+      ps.push(S.e === "CB"
+        ? "<b>Com es compta (càrrega-benefici).</b> Cada despesa compta a l'illa de qui se'n beneficia: els serveis centrals de Palma (les conselleries, Son Espases, la UIB) es reparteixen entre totes les illes, i els impostos que paguen els turistes, per població, perquè no són una càrrega de cap resident. Amb el botó «Flux monetari» es veu on entren i on surten els doblers."
+        : "<b>Com es compta (flux monetari).</b> Cada despesa compta on es fa i cada impost, on es paga: els serveis centrals de Palma compten a Mallorca, i l'IVA i els altres impostos dels turistes, a l'illa on gasten. Per això Mallorca hi millora i les illes més turístiques hi empitjoren. És el resultat que més depèn dels supòsits sobre la despesa dels turistes; amb el botó «Càrrega-benefici» es veu qui paga i qui se'n beneficia.");
+    }
+    if (u === "per_habitant_iph")
+      ps.push("Per persona present, el saldo es reparteix també entre els turistes i els treballadors de temporada: a les illes amb més turisme, les xifres s'acosten a zero.");
+    if (u === "saldo_neutralitzat")
+      ps.push("En milions d'euros, Mallorca pesa molt més per la seva població. Per comparar les illes entre elles, millor els euros per habitant.");
+    c.innerHTML = ps.map(function (t) {
+      return typeof t === "string" ? "<p class='" + cls + "'>" + t + "</p>"
+        : "<ul class='que-illes " + cls + "'>" + t.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
+    }).join("");
   }
 
   function taulaSerie() {

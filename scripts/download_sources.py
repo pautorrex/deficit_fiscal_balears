@@ -90,6 +90,12 @@ FONTS = [
     ("illes/ibestat_egatur_illes.json",
      "https://ibestat.es/edatos/apis/statistical-resources/v1.0/datasets/IBESTAT/000059A_000007/~latest.json",
      "Ibestat, despesa dels turistes per illa i lloc de residencia (EGATUR)"),
+    ("illes/ibestat_egatur_partides_illes.json",
+     "https://ibestat.es/edatos/apis/statistical-resources/v1.0/datasets/IBESTAT/000059A_000008/~latest.json",
+     "Ibestat, despesa dels turistes per illa i partida de despesa (EGATUR): s'exclou el transport fora del paquet"),
+    ("illes/ibestat_alumnat_illes.json",
+     "https://ibestat.es/edatos/apis/statistical-resources/v1.0/datasets/IBESTAT/R00031A_000003/~latest.json",
+     "Ibestat, alumnat d'ensenyaments no universitaris de regim general per illa i titularitat del centre"),
 ]
 
 # Atles de distribucio de renda de les llars (INE), provincia de les Illes Balears: nomes les series
@@ -117,7 +123,8 @@ CAIB = [(f"illes/caib/{a}_{n}.xlsx", f"https://www.caib.es/sites/estadistiques/c
                      ("ingressos_eco", "drets reconeguts per classificacio economica, consolidat"),
                      ("despeses_eco", "obligacions reconegudes per classificacio economica, consolidat"),
                      ("partides_agib", "partides de despesa de l'Administracio general, amb el codi territorial"),
-                     ("ibsalut_organica", "IB-Salut, obligacions per centre gestor (gerencies)")]]
+                     ("ibsalut_organica", "IB-Salut, obligacions per centre gestor (gerencies)"),
+                     ("partides_ssib", "partides de despesa de l'IB-Salut, amb el centre gestor i el codi territorial")]]
 CONPREL = [(f"illes/conprel/{a}_{n}.csv",
             "https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL/Consulta/DescargaFichero"
             f"?CCAA=&TipoDato=Liquidaciones&Ejercicio={a}&TipoPublicacion=Access",

@@ -288,6 +288,16 @@ if _db.exists():
         ci, cd = BI.cap17(BI.caib_eco(a, "ingressos_eco"), "Consolidat"), BI.cap17(BI.caib_eco(a, "despeses_eco"), "Consolidat")
         check(f"illes {a} govern: ingressos ({ci:.1f} M€) i despeses ({cd:.1f} M€) = capítols 1 a 7 de la liquidació consolidada",
               abs(g.ingressos.sum() - ci) < 0.01 and abs(g.despeses.sum() - cd) < 0.01)
+        # IB-Salut: les partides (capitols 1 a 7) que es reparteixen per gerencia sumen la seva despesa no financera
+        ps, es = sum(BI.ibsalut(a).values()), BI.cap17(BI.caib_eco(a, "despeses_eco"), "SSIB")
+        check(f"illes {a} govern: les partides de l'IB-Salut sumen la seva despesa no financera ({es:.1f} M€)",
+              abs(ps - es) < 0.01, f"{ps:.1f}")
+    # Educacio: l'alumnat per illa (Ibestat) suma el de les Balears
+    AS = BI.alumnat_series()
+    for (c, t), d in sorted(AS.items()):
+        if t in ("PUBLICO", "CONCERTADO") and "ES532" in d:
+            check(f"alumnat {c} {t.lower()}: les illes sumen les Balears ({d['ES53']:.0f})",
+                  abs(d["ES532"] + d["ES533"] + d["ES531"] - d["ES53"]) < 1)
     # Govern: el que transfereix als consells i ajuntaments de cada illa s'assembla al que aquests declaren rebut del
     # Govern a Hisenda (CONPREL). No han de coincidir exactament (calendari de reconeixement, transferències que passen
     # per organismes i empreses del Govern), però la part de cada illa ha de ser molt semblant.
