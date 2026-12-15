@@ -17,6 +17,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="article.css?v=15"/>
+<style>
+  .barres-illes .rank-row{grid-template-columns:110px 1fr;height:28px;}
+  .barres-illes .rank-row .pista{height:28px;}
+  .barres-illes .rank-row .ple{top:5px;height:14px;}
+  .barres-illes .rank-row .val{top:6px;color:var(--ink);font-size:.8rem;}
+  .barres-illes .rank-eix{margin-left:calc(110px + .6rem);}
+  table.taula-illes-estat{width:auto;min-width:16rem;font-family:var(--sans);}
+  table.taula-illes-estat .num{text-align:right;font-variant-numeric:tabular-nums;}
+</style>
 </head>
 <body>
 
@@ -119,6 +128,35 @@
       <p class="chart-foot" id="taula-nota"></p>
     </details>
   </figure>
+
+  <section class="cap" id="illes">
+    <h2>I cada illa?</h2>
+    <p class="avis"><b>Una estimació pròpia.</b> Cap institució no calcula el saldo fiscal de cada illa amb l'Estat, i aquestes xifres no reprodueixen cap càlcul oficial. Són una estimació de l'autor: reparteixen entre les illes l'estimació de les Balears d'aquest article amb indicadors triats per l'autor. Amb altres criteris, les xifres canviarien; s'han de llegir com un ordre de magnitud.</p>
+    <p class="text">El saldo de les Balears es pot repartir entre les illes partida per partida: l'IRPF segons el que es paga a cada municipi, les pensions i l'atur segons el que s'hi cobra, la inversió dels ports segons el port, i així amb cada ingrés i cada despesa de l'Estat. El 2022, totes les illes hi aporten més del que en reben.</p>
+  </section>
+
+  <figure class="ample" aria-labelledby="titol-illes">
+    <p class="fig-titol" id="titol-illes">Saldo fiscal de cada illa amb l'Estat, 2022</p>
+    <p class="fig-sub">Euros per habitant, consum dels residents. Negatiu: l'illa aporta més del que rep. Sense els 707 milions de despesa que no es pot localitzar per illa.</p>
+    <div class="barres-illes">
+<div class="rank-row" title="Eivissa, 2022: −2.995 € per habitant"><span class="nom">Eivissa</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:2.28%;width:65.11%;background:#00b894;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−2.995 €</b></span></span></div>
+<div class="rank-row" title="Mallorca, 2022: −2.369 € per habitant"><span class="nom">Mallorca</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:15.89%;width:51.50%;background:#257de0;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−2.369 €</b></span></span></div>
+<div class="rank-row" title="Formentera, 2022: −1.954 € per habitant"><span class="nom">Formentera</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:24.91%;width:42.48%;background:#f2a600;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−1.954 €</b></span></span></div>
+<div class="rank-row" title="Menorca, 2022: −1.147 € per habitant"><span class="nom">Menorca</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:42.46%;width:24.93%;background:#f47230;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−1.147 €</b></span></span></div>
+<div class="rank-eix"><span style="left:2.17%">−3.000</span><span style="left:23.91%">−2.000</span><span style="left:45.65%">−1.000</span><span style="left:67.39%">0</span></div>
+    </div>
+    <details class="taula"><summary>Mostra les dades del gràfic</summary>
+      <div class="taula-wrap"><table class="taula-illes-estat"><thead><tr><th>Illa</th><th class="num">2021</th><th class="num">2022</th></tr></thead><tbody><tr><td>Mallorca</td><td class="num">−1.029</td><td class="num">−2.369</td></tr><tr><td>Menorca</td><td class="num">−225</td><td class="num">−1.147</td></tr><tr><td>Eivissa</td><td class="num">−1.665</td><td class="num">−2.995</td></tr><tr><td>Formentera</td><td class="num">−1.005</td><td class="num">−1.954</td></tr></tbody></table></div>
+      <p class="chart-foot">Euros corrents per habitant, saldo neutralitzat. El 2021 i el 2022 són els dos anys amb dades de base de l'IEF.</p>
+    </details>
+    <p class="fig-font">Font: estimació pròpia a partir de l'estimació de les Balears d'aquest article, amb l'IRPF per municipi (AEAT), l'Atles de distribució de renda de les llars (INE), la inversió per port de l'Autoritat Portuària de Balears i el consum d'electricitat per illa (Govern). Detall per partida a la <a href="illes.html">pàgina de la balança de cada illa</a>.</p>
+  </figure>
+
+  <section class="cap">
+    <p class="text">Eivissa és la que més aporta per habitant, sobretot perquè hi ha menys pensionistes (el 2022 s'hi cobraven 1.696 euros per habitant en pensions, contra 2.440 a Mallorca) i s'hi paguen més impostos sobre les rendes d'activitats, del capital i de societats. Menorca és la que menys, perquè s'hi paga menys IRPF (2.221 euros per habitant, contra 2.816 a Mallorca) i s'hi cobren més pensions. El 2021, amb un dèficit de l'Estat molt alt per la covid, el saldo de les Balears un cop neutralitzat és petit, i Menorca queda prop de l'equilibri (−225 euros per habitant).</p>
+    <p class="text">Hi ha 707 milions d'euros de despesa de l'Estat a les Balears, el 2022, que no s'han pogut repartir, perquè no es publica a quina illa s'executen: els fons europeus, la inversió en aeroports i navegació aèria (ENAIRE i Aena) i les carreteres. Són uns 600 euros per habitant. Per això les illes surten més negatives que el conjunt de les Balears. Si aquesta despesa es repartís per població, totes millorarien la mateixa xifra; d'una altra manera, l'ordre podria canviar.</p>
+    <p class="text">Aquesta balança no es pot sumar a la de cada illa amb el Govern de les Illes Balears, que explica l'article <a href="cada-illa.html">Qui aporta i qui rep entre les illes</a>: l'Estat finança el Govern, i aquests doblers es comptarien dues vegades.</p>
+  </section>
 
   <section class="cap">
     <h2>Unes xifres que l'Estat ha deixat de publicar</h2>
