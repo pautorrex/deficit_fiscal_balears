@@ -265,7 +265,8 @@ if _db.exists():
         pad, pob = BI.padro(a), g.set_index("illa").poblacio
         f = pob.sum() / sum(pad.values()) if bal == "estat" else 1.0
         check(f"illes {a} {bal} {enf}: població = padró de cada illa" + (" (en proporció)" if bal == "estat" else ""),
-              all(abs(pob[BI.NOM[i]] - pad[i] * f) < 1 for i in BI.ILLES))
+              all(abs(pob[BI.NOM[i]] - (pad["EI"] + pad["FO"] if i == "PIT" else pad[i]) * f) < 1
+                  for i in BI.TERRITORIS[enf]))
         d = Dt[(Dt["any"] == a) & (Dt.balanca == bal) & (Dt.enfocament == enf)]
         for tip, col in (("ingrés", "ingressos"), ("despesa", "despeses")):
             x = d[d.tipus == tip].groupby("illa").valor_meur.sum()

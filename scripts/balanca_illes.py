@@ -41,7 +41,10 @@ from common import RAW, ROOT, PROCESSED  # noqa: E402
 
 D = RAW / "illes"
 ILLES = ["MA", "ME", "EI", "FO"]
-NOM = {"MA": "Mallorca", "ME": "Menorca", "EI": "Eivissa", "FO": "Formentera"}
+NOM = {"MA": "Mallorca", "ME": "Menorca", "EI": "Eivissa", "FO": "Formentera", "PIT": "Eivissa i Formentera"}
+# En flux monetari, Eivissa i Formentera es presenten juntes: el que mes hi pesa (l'IVA i els altres impostos dels
+# turistes) depen de la despesa turistica, que nomes es publica per a les Pitiuses juntes (EGATUR, Ibestat).
+TERRITORIS = {"CB": ILLES, "FM": ["MA", "ME", "PIT"]}
 ANYS_GOVERN = range(2014, 2026)
 ANYS_ESTAT = (2021, 2022)
 MUNI = {  # codi INE -> illa (la resta de municipis, i l'agrupacio dels petits, son de Mallorca)
@@ -658,6 +661,17 @@ def eell(any_):
 # ------------------------------------------------------------------------------------------------------------------
 # Balances
 # ------------------------------------------------------------------------------------------------------------------
+def ajunta_pitiuses(s):
+    """Saldos {illa: {...}} amb Eivissa i Formentera sumades a "PIT" (els imports i les poblacions se sumen; els saldos
+    per habitant es recalculen)."""
+    out = {i: s[i] for i in ("MA", "ME")}
+    p = {k: s["EI"][k] + s["FO"][k] for k in s["EI"] if not k.startswith("per_habitant")}
+    p["per_habitant"] = 1e6 * p["saldo_neutralitzat"] / p["poblacio"]
+    p["per_habitant_iph"] = 1e6 * p["saldo_neutralitzat"] / p["poblacio_iph"]
+    out["PIT"] = p
+    return out
+
+
 def saldos(files, I, enf):
     pob = I["pob"]
     ing = {i: sum(f[enf][i] for f in files if f["tipus"] == "ingrés") for i in ILLES}
@@ -847,13 +861,17 @@ def main():
     def desa(any_, bal, files, enfs=("CB", "FM"), S=None, I=None):
         for enf in enfs:
             s = S or saldos(files, I, enf)
-            for i in ILLES:
+            ter = TERRITORIS[enf]
+            if "PIT" in ter:
+                s = ajunta_pitiuses(s)
+            for i in ter:
                 T["saldos"].append(dict(any=any_, balanca=bal, enfocament=enf, illa=NOM[i],
                                         **{k: round(v, 4) for k, v in s[i].items()}))
             for f in files:
-                for i in ILLES:
+                v = dict(f[enf], PIT=f[enf]["EI"] + f[enf]["FO"])
+                for i in ter:
                     T["detall"].append(dict(any=any_, balanca=bal, enfocament=enf, illa=NOM[i], tipus=f["tipus"],
-                                            concepte=f["concepte"], criteri=f["criteri"], valor_meur=round(f[enf][i], 4)))
+                                            concepte=f["concepte"], criteri=f["criteri"], valor_meur=round(v[i], 4)))
 
     def qual(any_, bal, d):
         for k, v in d.items():
@@ -901,9 +919,12 @@ def main():
     con.commit()
     con.close()
     # Web: el mateix, compacte. saldos[balanca|enfocament][any][illa] i detall[balanca|enfocament|any] = files
-    # [tipus, concepte, criteri, [Mallorca, Menorca, Eivissa, Formentera]]
+    # [tipus, concepte, criteri, [un valor per territori]]. territoris[balanca|enfocament]: Mallorca, Menorca, Eivissa i
+    # Formentera; en flux monetari, Eivissa i Formentera juntes
     web = {"illes": [NOM[i] for i in ILLES], "saldos": defaultdict(dict), "detall": defaultdict(list),
-           "qualitat": defaultdict(dict)}
+           "qualitat": defaultdict(dict),
+           "territoris": {f"{b}|{e}": [NOM[i] for i in TERRITORIS[e]]
+                          for b, e in sorted({(r["balanca"], r["enfocament"]) for r in T["saldos"]})}}
     for r in T["saldos"]:
         web["saldos"][f"{r['balanca']}|{r['enfocament']}"].setdefault(r["any"], {})[r["illa"]] = {
             # milions d'euros amb tres decimals (milers d'euros): amb un sol decimal, el saldo per habitant de
@@ -915,7 +936,7 @@ def main():
     for r in T["detall"]:
         det[(r["balanca"], r["enfocament"], r["any"], r["tipus"], r["concepte"], r["criteri"])][r["illa"]] = r["valor_meur"]
     for (b, e, a, t, c, k), v in det.items():
-        web["detall"][f"{b}|{e}|{a}"].append([t, c, k, [round(v[NOM[i]], 3) for i in ILLES]])
+        web["detall"][f"{b}|{e}|{a}"].append([t, c, k, [round(v[NOM[i]], 3) for i in TERRITORIS[e]]])
     for r in T["qualitat"]:
         web["qualitat"][f"{r['balanca']}|{r['any']}"][r["mesura"]] = r["valor"]
     # Euros constants: la web multiplica els imports de cada any per aquest factor
@@ -933,11 +954,12 @@ def main():
     # Resum per pantalla
     for bal, enf in (("govern", "CB"), ("govern", "FM"), ("estat", "CB")):
         print(f"\n{bal} {enf}: saldo neutralitzat, €/habitant")
-        print("       " + "".join(f"{NOM[i]:>11s}" for i in ILLES))
+        ter = TERRITORIS[enf]
+        print("       " + "".join(f"{NOM[i]:>11s}" for i in ter))
         anys = sorted({r["any"] for r in T["saldos"] if r["balanca"] == bal})
         for a in anys:
             v = {r["illa"]: r["per_habitant"] for r in T["saldos"] if (r["any"], r["balanca"], r["enfocament"]) == (a, bal, enf)}
-            print(f"  {a}" + "".join(f"{v[NOM[i]]:11.0f}" for i in ILLES))
+            print(f"  {a}" + "".join(f"{v[NOM[i]]:11.0f}" for i in ter))
     print("\nqualitat:")
     for r in T["qualitat"]:
         if r["mesura"] in ("despesa_amb_dada_illa", "escala_partides_agib", "escala_ibsalut", "theta_turistes",
