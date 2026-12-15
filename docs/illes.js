@@ -7,7 +7,8 @@
   var CFG = (document.currentScript && document.currentScript.dataset) || {};
   var P = CFG.prefix || "", DADES = CFG.dades || "data/balanca_illes.json";
   var $ = function (id) { return document.getElementById(P + id); };
-  var COL = { "Mallorca": "#257de0", "Menorca": "#f47230", "Eivissa": "#00b894", "Formentera": "#f2a600" };
+  var COL = { "Mallorca": "#257de0", "Menorca": "#f47230", "Eivissa": "#00b894", "Formentera": "#f2a600",
+    "Eivissa i Formentera": "#00b894" };
   var INK = "#111", MUTED = "#6b6b6b", GRID = "#e8e8e8", ZERO = "#888";
   var NS = "http://www.w3.org/2000/svg";
   var ANYS = [];
@@ -130,8 +131,17 @@
   }
 
   // ---------------------------------------------------------------- gràfic d'evolució
+  // territoris de la balança i l'enfocament triats: en flux monetari, Eivissa i Formentera juntes
+  function territoris() {
+    ILLES = (DB.territoris && DB.territoris[S.b + "|" + S.e]) || DB.illes;
+    $("llegenda").innerHTML = ILLES.map(function (i) {
+      return "<span><svg width='26' height='10' aria-hidden='true'><line x1='1' y1='5' x2='25' y2='5' stroke='" + COL[i] +
+        "' stroke-width='2'/><circle cx='13' cy='5' r='4' fill='" + COL[i] + "' stroke='#fff' stroke-width='2'/></svg> " + i + "</span>";
+    }).join("");
+  }
   function dibuixa() {
     if (S.b === "estat") S.e = "CB";
+    territoris();
     marca();
     unitat();
     var cont = $("evol");
@@ -186,7 +196,13 @@
     var exces = finals[finals.length - 1].y - (H - mB);
     if (exces > 0) finals.forEach(function (f) { f.y -= exces; });
     finals.forEach(function (f) {
-      el("text", { x: f.x + 10, y: f.y + 4, "font-size": 11.5, "font-weight": 600, fill: INK }, svg).textContent = f.i;
+      // «Eivissa i Formentera» no hi cap en una línia: en dues («Eivissa i» / «Formentera»)
+      var parts = f.i.length > 12 && / i /.test(f.i) ? [f.i.replace(/ i .*$/, " i"), f.i.replace(/^.* i /, "")] : [f.i];
+      var t = el("text", { x: f.x + 10, y: f.y + 4 - (parts.length - 1) * 6.5, "font-size": 11.5, "font-weight": 600, fill: INK }, svg);
+      parts.forEach(function (q, n) {
+        var s = el("tspan", { x: f.x + 10, dy: n ? 13 : 0 }, t);
+        s.textContent = q;
+      });
     });
     // hover: guia vertical i tooltip de l'any
     var tip = cont.querySelector(".tip");
@@ -315,6 +331,8 @@
   }
   // sentit de cada partida sobre el saldo (les xifres del «per què» van sense signe)
   var SENTIT = "Rebre més despesa que la mitjana o pagar menys impostos fa pujar el saldo de l'illa; rebre'n menys o pagar-ne més el fa baixar";
+  // «Eivissa i Formentera» (flux monetari) va en plural
+  var plural = function (i) { return / i /.test(i); };
   function perQue(anys, ordre) {
     var C = contribucions(anys);
     return ordre.map(function (i) {
@@ -323,7 +341,8 @@
         .filter(function (c) { return Math.abs(c.v[j]) >= 0.5; });
       return "<b>" + i + "</b>: " + llista(top.map(function (c) {
         var x = c.v[j], d = c.f[0] === "despesa";
-        return (d ? (x > 0 ? "més " : "menys ") : (x > 0 ? "paga menys " : "paga més ")) + etq(c.f) + " (" + num(Math.abs(x)).replace(/^\+/, "") + ")";
+        var pg = plural(i) ? "paguen " : "paga ";
+        return (d ? (x > 0 ? "més " : "menys ") : pg + (x > 0 ? "menys " : "més ")) + etq(c.f) + " (" + num(Math.abs(x)).replace(/^\+/, "") + ")";
       })) + ".";
     });
   }
@@ -353,10 +372,12 @@
       var vist = {};
       var parts = o.map(function (i) {
         var x = mitj(i, anys), t = Math.abs(x) < 0.05 * max ? "z" : x > 0 ? "r" : "a", n = num(Math.abs(x)).replace(/^\+/, "");
-        if (t === "z") return i + " queda prop de l'equilibri (" + num(x) + ")";
+        var pl = plural(i);
+        if (t === "z") return i + (pl ? " queden" : " queda") + " prop de l'equilibri (" + num(x) + ")";
         if (vist[t]) return i + ", " + n;
         vist[t] = 1;
-        return i + (t === "r" ? " rep " + n + " més del que aporta" : " aporta " + n + " més del que rep");
+        return i + (t === "r" ? (pl ? " reben " + n + " més del que aporten" : " rep " + n + " més del que aporta")
+          : (pl ? " aporten " + n + " més del que reben" : " aporta " + n + " més del que rep"));
       });
       ps.push("<b>De mitjana, entre " + a0 + " i " + a1 + "</b> (" + unitatText() + " i any): " + llista(parts, "; ") + ".");
       ps.push("<b>Per què.</b> Les tres partides que més separen cada illa de la mitjana de les Balears. " + SENTIT + ":");
@@ -369,11 +390,11 @@
       });
       ps.push("<b>Com evoluciona.</b> De la mitjana del " + ini[0] + "-" + ini[ini.length - 1] + " a la del " + fi[0] + "-" +
         fi[fi.length - 1] + ": " + llista(ev, "; ") + ". D'un any a l'altre el saldo d'una illa pot saltar per una inversió gran a l'illa.");
-      // Eivissa i Formentera: per què els saldos van junts fins al 2020 i després no (vegeu BALANCA_ENTRE_ILLES.md, §9.4)
-      if (anys.indexOf(2020) >= 0 && anys.indexOf(2022) >= 0)
+      // Eivissa i Formentera: en CB, per què els saldos van junts fins al 2020 i després no; en FM, per què es presenten juntes
+      if (S.e === "FM" || (anys.indexOf(2020) >= 0 && anys.indexOf(2022) >= 0))
         ps.push(S.e === "CB"
           ? "<b>Eivissa i Formentera.</b> Fins al 2020 els dos saldos semblen pujar i baixar junts, però per causes diferents que coincideixen en el temps: a Eivissa, els anys d'inversions grosses del Govern a l'illa (2014, 2018 i 2020); a Formentera, el finançament del Consell, i a les dues, el 2020, la caiguda de l'IRPF per la covid. Des del 2021 van en direcció contrària. Eivissa ja no té inversions tan grosses i, quan la renda es recupera, hi paga tant d'IRPF per habitant com la mitjana o més: el saldo baixa. Formentera rep més finançament per al Consell i més despesa sanitària: el saldo puja."
-          : "<b>Eivissa i Formentera.</b> Els dos saldos pugen i baixen junts gairebé tots els anys perquè el que més hi pesa, l'IVA i els altres impostos dels turistes, surt d'una sola dada: la despesa turística només es publica per a les Pitiüses juntes, i es reparteix entre les dues illes amb la població present per sobre de la resident. El mateix cicle turístic (més turistes el 2017, el 2019 i el 2023; la covid el 2020) mou les dues illes. L'excepció és el 2021: aquell any, segons la població present, Formentera tenia el 17 % dels turistes de les Pitiüses, i no el 12 % habitual, i el seu saldo va caure molt més que el d'Eivissa.");
+          : "<b>Per què Eivissa i Formentera surten juntes.</b> En flux monetari, el que més separa les Pitiüses de la resta són l'IVA i els altres impostos que paguen els turistes, que compten a l'illa on gasten. La despesa dels turistes només es publica per a les Pitiüses juntes (EGATUR, Ibestat): no se sap quina part es fa a Formentera. Repartir-la entre les dues illes amb la població present faria dependre el saldo de Formentera d'un supòsit: el 2021, per exemple, li tocava el 17 % dels turistes de les Pitiüses, i no el 12 % habitual, i el seu saldo queia molt més que el d'Eivissa. Per això, en flux monetari, es presenten juntes. En càrrega-benefici els impostos dels turistes es reparteixen per població, i les dues illes es poden separar.");
       ps.push(S.e === "CB"
         ? "<b>Com es compta (càrrega-benefici).</b> Cada despesa compta a l'illa de qui se'n beneficia: els serveis centrals de Palma (les conselleries, Son Espases, la UIB) es reparteixen entre totes les illes, i els impostos que paguen els turistes, per població, perquè no són una càrrega de cap resident. Amb el botó «Flux monetari» es veu on entren i on surten els doblers."
         : "<b>Com es compta (flux monetari).</b> Cada despesa compta on es fa i cada impost, on es paga: els serveis centrals de Palma compten a Mallorca, i l'IVA i els altres impostos dels turistes, a l'illa on gasten. Per això Mallorca hi millora i les illes més turístiques hi empitjoren. És el resultat que més depèn dels supòsits sobre la despesa dels turistes; amb el botó «Càrrega-benefici» es veu qui paga i qui se'n beneficia.");
@@ -463,10 +484,6 @@
       $("ctl-uni").parentNode.insertBefore(cp, $("ctl-uni").nextSibling);
       chips("ctl-preus", [["const", "Euros de " + BASE], ["corr", "Euros corrents"]], "p", dibuixa);
     }
-    $("llegenda").innerHTML = ILLES.map(function (i) {
-      return "<span><svg width='26' height='10' aria-hidden='true'><line x1='1' y1='5' x2='25' y2='5' stroke='" + COL[i] +
-        "' stroke-width='2'/><circle cx='13' cy='5' r='4' fill='" + COL[i] + "' stroke='#fff' stroke-width='2'/></svg> " + i + "</span>";
-    }).join("");
     dibuixa();
     var amplada = $("evol").clientWidth, espera;
     window.addEventListener("resize", function () {
