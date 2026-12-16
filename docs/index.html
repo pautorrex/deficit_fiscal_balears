@@ -16,8 +16,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="article.css?v=15"/>
+<link rel="stylesheet" href="article.css?v=16"/>
 <style>
+  .barres-illes{position:relative;}
   .barres-illes .rank-row{grid-template-columns:110px 1fr;height:28px;}
   .barres-illes .rank-row .pista{height:28px;}
   .barres-illes .rank-row .ple{top:5px;height:14px;}
@@ -137,13 +138,14 @@
 
   <figure class="ample" aria-labelledby="titol-illes">
     <p class="fig-titol" id="titol-illes">Saldo fiscal de cada illa amb l'Estat, 2022</p>
-    <p class="fig-sub">Euros per habitant, consum dels residents. Negatiu: l'illa aporta més del que rep. Sense els 707 milions de despesa que no es pot localitzar per illa.</p>
-    <div class="barres-illes">
-<div class="rank-row" title="Eivissa, 2022: −2.995 € per habitant"><span class="nom">Eivissa</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:2.28%;width:65.11%;background:#00b894;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−2.995 €</b></span></span></div>
-<div class="rank-row" title="Mallorca, 2022: −2.369 € per habitant"><span class="nom">Mallorca</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:15.89%;width:51.50%;background:#257de0;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−2.369 €</b></span></span></div>
-<div class="rank-row" title="Formentera, 2022: −1.954 € per habitant"><span class="nom">Formentera</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:24.91%;width:42.48%;background:#f2a600;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−1.954 €</b></span></span></div>
-<div class="rank-row" title="Menorca, 2022: −1.147 € per habitant"><span class="nom">Menorca</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:42.46%;width:24.93%;background:#f47230;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−1.147 €</b></span></span></div>
+    <p class="fig-sub">Euros per habitant, consum dels residents. Negatiu: l'illa aporta més del que rep. Sense els 707 milions de despesa que no es pot localitzar per illa. Passa per damunt d'una barra per veure també el 2021.</p>
+    <div class="barres-illes" data-dades="{&quot;anys&quot;: [2021, 2022], &quot;illes&quot;: {&quot;Eivissa&quot;: [-1665, -2995], &quot;Mallorca&quot;: [-1029, -2369], &quot;Formentera&quot;: [-1005, -1954], &quot;Menorca&quot;: [-225, -1147]}, &quot;unitat&quot;: &quot;euros per habitant&quot;, &quot;nota&quot;: &quot;El 2021, amb el dèficit de l&#x27;Estat de la covid, el saldo de les Balears és més petit.&quot;}">
+<div class="rank-row" data-illa="Eivissa"><span class="nom">Eivissa</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:2.28%;width:65.11%;background:#00b894;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−2.995 €</b></span></span></div>
+<div class="rank-row" data-illa="Mallorca"><span class="nom">Mallorca</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:15.89%;width:51.50%;background:#257de0;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−2.369 €</b></span></span></div>
+<div class="rank-row" data-illa="Formentera"><span class="nom">Formentera</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:24.91%;width:42.48%;background:#f2a600;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−1.954 €</b></span></span></div>
+<div class="rank-row" data-illa="Menorca"><span class="nom">Menorca</span><span class="pista"><span class="zero" style="left:67.39%"></span><span class="ple" style="left:42.46%;width:24.93%;background:#f47230;border-radius:4px 0 0 4px"></span><span class="val" style="left:calc(67.39% + 6px)"><b>−1.147 €</b></span></span></div>
 <div class="rank-eix"><span style="left:2.17%">−3.000</span><span style="left:23.91%">−2.000</span><span style="left:45.65%">−1.000</span><span style="left:67.39%">0</span></div>
+    <div class="tip" role="status"></div>
     </div>
     <details class="taula"><summary>Mostra les dades del gràfic</summary>
       <div class="taula-wrap"><table class="taula-illes-estat"><thead><tr><th>Illa</th><th class="num">2021</th><th class="num">2022</th></tr></thead><tbody><tr><td>Mallorca</td><td class="num">−1.029</td><td class="num">−2.369</td></tr><tr><td>Menorca</td><td class="num">−225</td><td class="num">−1.147</td></tr><tr><td>Eivissa</td><td class="num">−1.665</td><td class="num">−2.995</td></tr><tr><td>Formentera</td><td class="num">−1.005</td><td class="num">−1.954</td></tr></tbody></table></div>
@@ -226,5 +228,6 @@
 
 <footer>© 2026 Pau Torres · <a href="/#blog">Blog</a></footer>
 <script src="article.js?v=14"></script>
+<script src="interactiu.js?v=1"></script>
 </body>
 </html>
