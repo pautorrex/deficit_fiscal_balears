@@ -3,7 +3,7 @@
 Les dades i el codi de dues coses que he publicat a [pautorres.cat](https://pautorres.cat):
 
 - **[Les Balears aporten a l'Estat més del que en reben](https://pautorres.cat/deficit_fiscal_balears/)**: el saldo fiscal de cada comunitat amb l'Administració central, amb les xifres oficials d'Hisenda (2011–2014) i una estimació meva per al 2021 i el 2022.
-- **[La balança fiscal de cada illa](https://pautorres.cat/deficit_fiscal_balears/illes.html)**: què aporta i què rep Mallorca, Menorca, Eivissa i Formentera del Govern (2014–2025) i de l'Estat (2021–2022). L'article [Qui aporta i qui rep entre les illes](https://pautorres.cat/deficit_fiscal_balears/cada-illa.html) n'interpreta els resultats.
+- **[La balança fiscal de cada illa](https://pautorres.cat/deficit_fiscal_balears/illes.html)**: què aporta i què rep Mallorca, Menorca, Eivissa i Formentera del Govern (2014–2025) i de l'Estat (2021–2022).
 
 Totes les sèries, amb les dues maneres de comptar-les i els gràfics interactius, són a l'[Observatori del finançament](https://pautorres.cat/observatori/financament/).
 
