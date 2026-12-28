@@ -260,7 +260,7 @@
     ],
     "calculat": {
       "n_pob_*": "És el saldo relatiu oficial publicat al mateix informe de l'any; el càlcul propi (n_pob_calc_meur) el reprodueix. La revisió de l'any següent és a pub_rel_rev_*",
-      "pib_meur": "Llibres de resultats (2011, 2013, 2014); 2012 inferit del saldo relatiu publicat",
+      "pib_meur": "Llibres de resultats (2013, 2014); 2011 i 2012, el de l'informe, inferit dels saldos publicats (M€ / % del PIB)",
       "altres neutralitzacions": "Càlcul propi a partir del saldo absolut publicat"
     },
     "nota": "Ceuta i Melilla s'hi presenten agregades. Hisenda va deixar de publicar l'SCPT després del exercici 2014.",

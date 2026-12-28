@@ -171,10 +171,27 @@ for y in (2021, 2022):
     check(f"IEF {y}: béns públics purs repartits sencers per població ({len(bp)} programes)",
           len(bp) > 50 and abs(ib_bp / tot_bp - res["IB"]["poblacio"] / pob_es) < 1e-9,
           f"Balears {ib_bp / tot_bp:.4%}; població {res['IB']['poblacio'] / pob_es:.4%}")
-    # 1c) ITP: la part dels no residents a les Balears es reparteix per poblacio
+    # 1c) ITP: carrega per residencia del comprador = recaptacio x relacio carrega/recaptacio de l'SCPT 2014
     itp = [c for c in comp if c["tipus"] == "ingres" and c["etiqueta"].startswith("ITP")]
-    print(f"     {y}: ITP i AJD imputat a les Balears {sum(c['IB'] for c in itp):,.0f} M€ "
-          f"(recaptat {sum(c['total'] for c in itp) and IEF2122.ITP_REAL_2022['IB'] if y == 2022 else 803:,.0f} M€)")
+    rec_ib = IEF2122.ITP_REAL_2022["IB"] if y == 2022 else 803.3
+    q_car = sum(c["IB"] for c in itp) / sum(c["total"] for c in itp)
+    rel_ib = IEF2122.itp_relacio()["IB"]
+    check(f"IEF {y}: ITP i AJD per residència del comprador (relació càrrega/recaptació de les Balears a "
+          f"l'SCPT 2014: {rel_ib:.3f})", 0.40 < rel_ib < 0.50 and q_car < rec_ib / sum(c["total"] for c in itp),
+          f"Balears: {sum(c['IB'] for c in itp):,.0f} M€ imputats ({q_car:.2%}), {rec_ib:,.0f} M€ recaptats")
+    # 1d) 2021: compensacio extrapeninsular (PGE) regionalitzada com el 2022, i FEAGA amb la clau de 2022
+    if y == 2021:
+        tnp = [c for c in comp if "no peninsulars" in c["etiqueta"]]
+        check("IEF 2021: compensació extrapeninsular regionalitzada (489,8 M€, distribució de l'IEF 2022)",
+              len(tnp) == 1 and abs(tnp[0]["total"] - IEF2122.COMP_TNP_2021) < 1e-6
+              and 0.45 < tnp[0]["IB"] / tnp[0]["total"] < 0.52, f"Balears {tnp[0]['IB']:.1f} M€")
+        fe = [c for c in comp if c["criteri"] and c["criteri"].startswith("FEAGA")]
+        check("IEF 2021: FEAGA amb la distribució de l'IEF 2022 (Balears < 1 %)",
+              len(fe) == 1 and fe[0]["IB"] / fe[0]["total"] < 0.01, f"Balears {fe[0]['IB']:.1f} M€")
+    # 1e) interessos: la base inclou les transferencies del sistema de financament, no els tributs cedits
+    deu = [c for c in comp if c["criteri"] and c["criteri"].startswith("Interessos del deute")]
+    check(f"IEF {y}: interessos del deute repartits sobre una base sense tributs cedits ni fons UE",
+          len(deu) >= 1 and "tributs cedits" in deu[0]["criteri"])
     # 2) indicadors: l'IRPF i l'atur sumen el que diuen les fonts
     sepe = IEF2122.sepe(y)
     atur = sum(c["total"] for c in comp if c["criteri"] and c["criteri"].startswith("Despesa en prestacions del SEPE"))
@@ -207,7 +224,7 @@ check("IRPF 2022: la liquidació (FEDEA, quadre A.6) coincideix amb la fila norm
 check("IRPF 2021: liquidació de FEDEA llegida per a les 15 comunitats", len(IEFv.irpf_liquidacio(2021)) == 15)
 
 print("Sèrie principal (règim comú):")
-for y, ib in ((2011, -5.42), (2012, -4.90), (2013, -5.65), (2014, -5.43)):
+for y, ib in ((2011, -5.56), (2012, -4.90), (2013, -5.65), (2014, -5.43)):
     r = df[(df.serie == "rc") & (df["any"] == y) & (df.territori == "IB")].iloc[0]
     check(f"rc {y}: Balears {r.n_pob_pct_pib:.2f} % del PIB (recàlcul de l'SCPT oficial sense forals)",
           abs(r.n_pob_pct_pib - ib) < 0.01)

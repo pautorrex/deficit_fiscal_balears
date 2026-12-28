@@ -327,6 +327,19 @@ for y, (f, h_abs, h_rel, h_rev) in INFORMES.items():
         revisio[2005] = {c: (v[0], v[3]) for c, v in r.items()}
 # PIB 2012: no figura al llibre de resultats; s'infereix del saldo relatiu publicat (M EUR / % PIB)
 PIB_SCPT[2012] = {c: rel[2012][c][2] / (rel[2012][c][3] / 100) for c in REGIONS_SCPT}
+# PIB 2011: el llibre de resultats porta un PIB revisat, entre un 0 i un 3 % mes alt que el que fa servir
+# l'informe per als percentatges publicats (Balears: 26.633 M EUR davant ~25.972; -1.483 M EUR son el -5,71 %
+# publicat, i no el -5,57 %). Perque els percentatges calculats i els publicats es refereixin al mateix
+# PIB, s'infereix el de l'informe: del saldo relatiu (M EUR / % amb dos decimals) o, si aquest es petit,
+# del saldo absolut (% amb un decimal), triant el que te menys error d'arrodoniment.
+PIB_LLIBRE_2011 = PIB_SCPT[2011]
+PIB_SCPT[2011] = {}
+for c in REGIONS_SCPT:
+    m_rel, p_rel, m_abs, p_abs = rel[2011][c][2], rel[2011][c][3], abs_[2011][c][2], abs_[2011][c][3]
+    err_rel = 0.005 / abs(p_rel) if p_rel else 1.0
+    err_abs = 0.05 / abs(p_abs) if p_abs else 1.0
+    PIB_SCPT[2011][c] = m_rel / (p_rel / 100) if err_rel <= err_abs else m_abs / (p_abs / 100)
+assert all(0.9 < PIB_SCPT[2011][c] / PIB_LLIBRE_2011[c] < 1.02 for c in REGIONS_SCPT), PIB_SCPT[2011]
 
 recs_all = []
 for y in range(2011, 2015):
@@ -374,7 +387,7 @@ afegeix("scpt", dict(
               "pub_rel_pct_pib", "pub_rel_eur_hab", "pub_rel_rev_meur", "pub_rel_rev_pct_pib", "poblacio"],
     calculat={"n_pob_*": "És el saldo relatiu oficial publicat al mateix informe de l'any; el càlcul propi "
                          "(n_pob_calc_meur) el reprodueix. La revisió de l'any següent és a pub_rel_rev_*",
-              "pib_meur": "Llibres de resultats (2011, 2013, 2014); 2012 inferit del saldo relatiu publicat",
+              "pib_meur": "Llibres de resultats (2013, 2014); 2011 i 2012, el de l'informe, inferit dels saldos publicats (M€ / % del PIB)",
               "altres neutralitzacions": "Càlcul propi a partir del saldo absolut publicat"},
     nota="Ceuta i Melilla s'hi presenten agregades. Hisenda va deixar de publicar l'SCPT després del "
          "exercici 2014.",
@@ -580,3 +593,8 @@ json.dump({"descripcio": "Saldo neutralitzat per població (règim comú) amb l'
            "anys": var}, open(ROOT / "docs" / "data" / "variant_iva_turistes.json", "w", encoding="utf-8"),
           ensure_ascii=False, separators=(",", ":"))
 print(f"{len(tot)} files, {tot.serie.nunique()} series -> {PROCESSED / 'saldos_fiscals.csv'}")
+
+# D'on surt el saldo de les Balears (blocs) i aproximacio amb el perimetre complet: descomposicio_blocs.py
+import descomposicio_blocs  # noqa: E402
+
+descomposicio_blocs.main()

@@ -46,7 +46,7 @@ python3 scripts/balanca_illes.py
 python3 scripts/validate.py
 ```
 
-1. `build_dataset.py` llegeix les fonts i escriu les sèries de les comunitats: `data/processed/saldos_fiscals.csv` i, per a la web, `docs/data/saldos.json`. Tarda uns segons.
+1. `build_dataset.py` llegeix les fonts i escriu les sèries de les comunitats: `data/processed/saldos_fiscals.csv` i, per a la web, `docs/data/saldos.json`. També escriu la descomposició del saldo de les Balears per blocs (`data/processed/descomposicio_balears.csv`) i l'aproximació amb Navarra i el País Basc (`data/processed/perimetre_foral.csv`). Tarda uns segons.
 2. `balanca_illes.py` calcula la balança de cada illa: `data/processed/balanca_illes.sqlite`, els CSV `data/processed/balanca_illes_*.csv` i `docs/data/balanca_illes.json`. Tarda uns 15 segons.
 3. `validate.py` comprova els resultats: que les sumes quadrin, que les identitats comptables es compleixin i que les xifres que copio de les fonts coincideixin amb les publicades. Si alguna falla, s'atura i diu quina.
 
@@ -77,6 +77,7 @@ Scripts principals:
 | `build_dataset.py` | Construeix totes les sèries de les comunitats |
 | `ief_2021_2022.py` | Estimació del 2021 i el 2022 a partir de les dades de base de l'IEF |
 | `territorial_2011_2014.py` | IVA dels turistes on es paga, 2011–2014 |
+| `descomposicio_blocs.py` | D'on surt el saldo de les Balears, per blocs, i saldo amb el perímetre complet |
 | `parse_ub.py` | Llegeix les taules de Barberán i Uriel dels PDF |
 | `balanca_illes.py` | Balança de cada illa |
 | `validate.py` | Comprovacions |

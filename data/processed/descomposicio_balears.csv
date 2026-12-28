@@ -1,0 +1,19 @@
+bloc,tipus,2013_pct_pib,2014_pct_pib,2021_pct_pib,2022_pct_pib,2013_meur,2014_meur,2021_meur,2022_meur
+IRPF,ingrés,0.12,-0.14,-0.22,-0.93,29.9,-37.1,-66.9,-344.9
+IVA,ingrés,-0.54,-0.55,-1.17,-0.98,-139.9,-144.3,-352.2,-365.8
+Impostos especials i electricitat,ingrés,-0.24,-0.28,-0.28,-0.21,-61.7,-72.5,-85.6,-79.4
+ITP i AJD,ingrés,-0.06,-0.06,-0.31,-0.39,-16.7,-14.7,-92.2,-143.4
+Impost de societats,ingrés,-0.01,-0.09,-0.11,-0.24,-2.8,-22.6,-32.3,-90.3
+Cotitzacions socials,ingrés,-0.82,-1.1,-0.13,-1.2,-213.1,-288.6,-39.8,-446.4
+Tributs municipals i propis de les comunitats,ingrés,-0.85,-0.99,0.0,0.0,-219.1,-260.7,0.0,0.0
+Resta d'ingressos,ingrés,0.04,0.01,-0.3,-0.23,11.5,2.5,-88.9,-86.8
+Finançament autonòmic,despesa,0.4,0.69,3.63,1.47,104.2,181.4,1088.9,547.9
+Finançament local,despesa,0.25,0.32,-0.3,-0.28,63.5,83.6,-90.8,-104.8
+"Béns públics purs (defensa, exteriors...)",despesa,0.0,0.0,-0.0,-0.0,0.0,0.0,-0.0,-0.0
+"Protecció social (pensions, atur...)",despesa,-2.72,-2.6,-1.45,-2.39,-703.0,-683.9,-434.6,-889.5
+Ajudes regionals: transport i energia,despesa,0.47,0.84,1.36,1.62,122.4,219.9,409.0,603.2
+Interessos del deute,despesa,-0.57,-0.6,-0.14,-0.23,-148.7,-157.4,-40.7,-87.0
+Resta de despesa,despesa,-1.11,-0.89,-0.88,-1.02,-288.2,-233.3,-263.7,-378.7
+Total ingressos,ingrés,-2.37,-3.19,-2.52,-4.19,-611.9,-838.0,-757.9,-1557.0
+Total despeses,despesa,-3.29,-2.24,2.22,-0.83,-849.7,-589.7,668.0,-308.9
+Saldo neutralitzat (sèrie rc),,-5.65,-5.43,-0.3,-5.02,-1461.6,-1427.8,-89.9,-1866.0

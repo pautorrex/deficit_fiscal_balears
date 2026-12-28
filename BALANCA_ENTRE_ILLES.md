@@ -15,7 +15,7 @@ Darrera revisió: desembre de 2026.
 - **Amb el Govern, en càrrega-benefici**, el Govern gasta per habitant de manera semblant a totes les illes. Menorca (+564 €/hab l'any de mitjana, euros corrents) i Formentera (+1.050) en reben més del que hi aporten; Mallorca hi aporta una mica més del que en rep (−76) i Eivissa queda prop de zero (+19): positiu fins al 2020 i negatiu des del 2021.
 - **Les diferències vénen sobretot de tres partides**: el finançament dels consells, la despesa sanitària i l'IRPF (apartat 4.2).
 - **En flux monetari**, Mallorca surt amb saldo positiu, perquè hi ha els serveis centrals, i Eivissa i Formentera, juntes, amb un saldo negatiu gran, perquè hi pesen molt els impostos que paguen els turistes.
-- **Amb l'Estat**, el 2021 i el 2022 totes les illes tenen saldo negatiu: el 2022, de −1.147 €/hab (Menorca) a −2.995 €/hab (Eivissa). No hi entren els fons europeus, la inversió d'ENAIRE i Aena ni les carreteres (707 M€ el 2022), perquè no es publica a quina illa s'executen.
+- **Amb l'Estat**, el 2022 totes les illes tenen saldo negatiu, de −1.017 €/hab (Menorca) a −2.852 €/hab (Eivissa). El 2021, totes menys Menorca (+113 €/hab). No hi entren els fons europeus, la inversió d'ENAIRE i Aena ni les carreteres (707 M€ el 2022), perquè no es publica a quina illa s'executen.
 
 ## 2. Què mesura
 
@@ -117,11 +117,11 @@ Els codis d'illa de la CAIB són: 10 i 11, Mallorca (l'11 és Palma); 20, Menorc
 
 ### 3.3 Balança amb l'Estat
 
-Reparteixo entre les illes, partida per partida, el saldo de les Balears de la meva estimació del 2021 i el 2022 (CB, `scripts/ief_2021_2022.py`): **−397 M€ el 2021 i −2.054 M€ el 2022**, neutralitzat. He revisat totes les partides de l'Estat a les Balears (417 el 2021 i 517 el 2022).
+Reparteixo entre les illes, partida per partida, el saldo de les Balears de la meva estimació del 2021 i el 2022 (CB, `scripts/ief_2021_2022.py`): **−90 M€ el 2021 i −1.866 M€ el 2022**, neutralitzat. He revisat totes les partides de l'Estat a les Balears (417 el 2021 i 517 el 2022).
 
 - **Ingressos.** IRPF: quota per municipi. IVA i especials: renda neta (consum dels residents, com a l'article). ITP: renda bruta. Successions, patrimoni i dipòsits: rendes del capital. Cotitzacions socials: salaris (ADRH); les dels autònoms, rendes d'activitats (AEAT). Societats: un terç consum, un terç rendes del capital i d'activitats, un terç salaris. Resta: població.
 - **Despeses.** Pensions de jubilació, viduïtat i invalidesa: pensions per municipi (ADRH). Atur: prestacions d'atur per municipi (ADRH). Complements a mínims, ingrés mínim vital, protecció familiar i altres prestacions de la Seguretat Social: «altres prestacions» per municipi (ADRH). Incapacitat temporal i maternitat: salaris. Classes passives: població de 65 anys o més. Compensació del sobrecost elèctric dels sistemes no peninsulars (programa 425A): consum final d'electricitat de cada illa, amb el mateix sobrecost per MWh a totes. Finançament autonòmic: com es reparteix la despesa del Govern entre illes (balança amb el Govern, CB). Finançament local: transferències de l'Estat a cada consell i ajuntament (CONPREL). Inversió de Puertos del Estado i l'Autoritat Portuària: la que l'Autoritat Portuària localitza a cada port (Palma i Alcúdia, Mallorca; Maó, Menorca; Eivissa; la Savina, Formentera), segons la inversió real dels plans d'empresa; la genèrica, en la mateixa proporció (`data/raw/illes/ports/apb_inversio_ports.csv`). Interessos del deute: com la resta de la despesa. Resta (béns públics, transport, bonificació de residents…): població.
-- **No es reparteix per illa** la despesa de l'Estat a les Balears de la qual no es publica on s'executa: fons europeus (668 M€ el 2021 i 543 M€ el 2022), inversió d'ENAIRE, que consolida Aena (158 i 138 M€), i carreteres (programes 453B i 453C, 15 i 27 M€). En total, 841 M€ el 2021 i 707 M€ el 2022 (711 i 601 € per habitant de les Balears). Vaig cercar dades per illa de cada una:
+- **No es reparteix per illa** la despesa de l'Estat a les Balears de la qual no es publica on s'executa: fons europeus (550 M€ el 2021 i 543 M€ el 2022), inversió d'ENAIRE, que consolida Aena (158 i 138 M€), i carreteres (programes 453B i 453C, 15 i 27 M€). En total, 723 M€ el 2021 i 707 M€ el 2022 (611 i 601 € per habitant de les Balears). Vaig cercar dades per illa de cada una:
   - *Fons europeus.* El Govern i el Ministeri d'Hisenda publiquen els fons del Pla de Recuperació per comunitat, no per illa. L'única xifra per illa que he trobat és de premsa, acumulada fins al 2025 i només dels fons que gestiona el Govern: no és el mateix període ni el mateix perímetre.
   - *ENAIRE i Aena.* Aena publica la inversió prevista de cada aeroport (DORA), no l'executada cada any, i la xifra de l'IEF inclou ENAIRE (navegació aèria), que no es pot localitzar per aeroport.
   - *Carreteres.* No he trobat el repartiment per illa del conveni de carreteres de l'Estat amb la CAIB.
@@ -204,12 +204,12 @@ Un saldo positiu no vol dir un tracte de favor. Una illa petita necessita un hos
 
 | Any | Mallorca | Menorca | Eivissa | Formentera | Suma de les illes (M€) | No repartit (M€) | Balears (M€) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 2021 | −1.029 | −225 | −1.665 | −1.005 | −1.238 | +841 | −397 |
-| 2022 | −2.369 | −1.147 | −2.995 | −1.954 | −2.761 | +707 | −2.054 |
+| 2021 | −672 | +113 | −1.277 | −653 | −813 | +723 | −90 |
+| 2022 | −2.202 | −1.017 | −2.852 | −1.837 | −2.573 | +707 | −1.866 |
 
 Euros corrents per habitant, saldo neutralitzat; les tres darreres columnes, en M€.
 
-Totes les illes hi aporten més del que en reben. Eivissa és la que més per habitant, sobretot perquè té menys pensionistes (el 2022 rep 1.696 € per habitant en pensions, contra 2.440 a Mallorca) i hi paga més impostos sobre les rendes d'activitats, del capital i de societats. Menorca és la que menys, perquè hi paga menys IRPF (2.221 € per habitant, contra 2.816 a Mallorca) i rep més pensions. El 2021 el dèficit de l'Estat era molt alt (covid) i, un cop neutralitzat, el saldo de les Balears és petit: aquell any Menorca és prop de l'equilibri.
+El 2022 totes les illes hi aporten més del que en reben. Eivissa és la que més per habitant, sobretot perquè té menys pensionistes (el 2022 rep 1.696 € per habitant en pensions, contra 2.440 a Mallorca) i hi paga més impostos sobre les rendes d'activitats, del capital i de societats. Menorca és la que menys, perquè hi paga menys IRPF (2.221 € per habitant, contra 2.816 a Mallorca) i rep més pensions. El 2021 el dèficit de l'Estat era molt alt (covid) i, un cop neutralitzat, el saldo de les Balears és petit: aquell any Menorca té un saldo lleugerament positiu.
 
 ## 5. Comprovacions
 

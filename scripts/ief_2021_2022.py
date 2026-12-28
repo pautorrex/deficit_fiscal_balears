@@ -179,7 +179,7 @@ def scpt2014():
         if v and v[0] == "An":
             cols = v
             continue
-        if len(v) == 21 and isinstance(v[0], str) and re.match(r"^[0-9A-Z]{4}(_\d)?$", v[0].strip()):
+        if len(v) == 21 and isinstance(v[0], str) and re.match(r"^[0-9A-Z]{4,5}(_\d)?$", v[0].strip()):
             out[v[0].strip()] = {SCPT_COL[c]: x / 1000 for c, x in zip(cols[:18], v[2:20])}
     return out
 
@@ -280,12 +280,49 @@ def irpf_liquidacio(any_, col=0):
     return out
 
 
-# Part de l'ITP i AJD recaptat a les Balears que paguen no residents a les Illes (prova de sensibilitat).
-# Els estrangers fan prop del 34 % de les compres d'habitatge a les Balears el 2022 (Registradores) i els
-# no residents, un 28 % (MITMA, 2n trimestre); en valor la proporcio es mes alta (pagaven 3.894 EUR/m2 el
-# 1S22, Notariat). L'ITP i AJD tambe inclou hipoteques i altres transmissions, sobretot de residents.
-# Supòsit central: 25 % (proves: 15 % i 35 %).
+# ITP i AJD. L'SCPT l'imputa pel consum i les compres d'habitatge segons la residencia del comprador
+# (de la Fuente, Barberan i Uriel 2014, quadre 9), no on es recapta. El resultat implicit a l'SCPT 2014 es
+# la relacio, per a cada comunitat, entre la seva quota de carrega (I127) i la de recaptacio (FP023_1):
+# a les Balears, 0,44 (l'SCPT en treu de les Illes el 56 % del que s'hi recapta). Criteri central: la
+# recaptacio de l'any de cada comunitat multiplicada per aquesta relacio i escalada al total.
+# Proves: "itp_scpt14" (la distribucio de la carrega de l'SCPT 2014 tal com ve) i "itp_nores25" (el
+# criteri anterior: nomes es treu de les Balears el 25 %, per poblacio).
 ITP_NORES_IB = 0.25
+
+
+def itp_relacio():
+    """{unitat: quota de carrega / quota de recaptacio de l'ITP i AJD a l'SCPT 2014} (regim comu)."""
+    car, rec = SCPT14["I127"], SCPT14["FP023_1"]
+    sc, sr = sum(car[u] for u in RC), sum(rec[u] for u in RC)
+    return {u: (car[u] / sc) / (rec[u] / sr) if rec[u] > 0 else 1.0 for u in RC}
+
+
+# Compensacio dels sobrecostos de generacio dels sistemes electrics no peninsulars (Balears, Canaries,
+# Ceuta i Melilla) a carrec dels PGE de 2021: 489.806.222,41 EUR (credit dels PGE 2021, segons la CNMC,
+# resolucio de liquidacio 3917646). El 2022 l'IEF la regionalitza dins el programa 425A dels organismes
+# (782 M EUR); el 2021 no, i el programa ve sencer sense repartir. Es reparteix amb la distribucio que
+# l'IEF fa servir el 2022.
+COMP_TNP_2021 = 489.806
+
+
+_G22 = None
+
+
+def gastos22():
+    global _G22
+    if _G22 is None:
+        _G22 = llegeix(DIR / "2022_bd_gastos.xlsx")
+    return _G22
+
+
+def fila22(full, codi):
+    """Part regionalitzada (agregada) de les files de 2022 d'aquest full i programa."""
+    reg = {u: 0.0 for u in ES}
+    for f in gastos22():
+        if f["full"].startswith(full) and f["codi"] == codi:
+            for u in ES:
+                reg[u] += f["reg"][u]
+    return reg
 
 # ITP i AJD de 2022, recaptacio real per comunitat (M EUR): de la Fuente, FEDEA EEE 2024/26, quadre A.4.b.
 # La fila "Valor real" de l'IEF de 2022 porta, en algunes comunitats (Balears, Catalunya, Valencia,
@@ -306,6 +343,12 @@ def calcula(any_, variant=()):
     "bens_publics_ief": en els bens publics purs es mante la part que l'IEF localitza;
     "sense_mrr": sense la despesa del Mecanisme de Recuperacio i Resiliencia ni de REACT-UE;
     "itp_recaptacio": l'ITP es compta on es recapta, sense corregir el dels no residents;
+    "itp_scpt14": l'ITP amb la distribucio de la carrega de l'SCPT 2014; "itp_nores25": criteri anterior;
+    "tnp_scpt14": el 2021, la compensacio extrapeninsular amb la distribucio del programa 492M_3 de l'SCPT 2014 (CNMC);
+    "sense_tnp": el 2021, sense regionalitzar la compensacio extrapeninsular (criteri anterior);
+    "feaga_pob": el 2021, el FEAGA per poblacio (criteri anterior);
+    "r425a_scpt14": la resta del 425A amb la distribucio del 425A_1 de l'SCPT 2014 (criteri anterior);
+    "deute_sense_fin": interessos sense el financament territorial a la base (criteri anterior);
     "itp_ief": el 2022, l'ITP de la fila de l'IEF en lloc de la recaptacio real)."""
     global SCPT14
     if SCPT14 is None:
@@ -406,12 +449,23 @@ def calcula(any_, variant=()):
             else:
                 v = imputa(f, qpob, RC, "Regionalitzat per l'IEF (tributs cedits)")
                 if e.startswith("itp") and not ({"itp_recaptacio", "iva_territorial"} & set(variant)):
-                    # Prova: la part de l'ITP i AJD de les Balears que paguen compradors no residents a les
-                    # Illes es reparteix per poblacio, com l'SCPT fa amb les compres dels estrangers
-                    # (supòsit: ITP_NORES_IB; a la resta de comunitats no es corregeix). Amb el consum territorial
-                    # no s'aplica: aquell criteri compta els impostos allà on es paguen.
-                    x = v["IB"] * ITP_NORES_IB
-                    v = {u: v[u] - (x if u == "IB" else 0.0) + x * qpob.get(u, 0.0) for u in ES}
+                    # Carrega de l'ITP i AJD per residencia del comprador, com l'SCPT (vegeu itp_relacio).
+                    # Amb el consum territorial no s'aplica: aquell criteri compta els impostos on es paguen.
+                    tot = sum(v.values())
+                    if "itp_nores25" in variant:
+                        x = v["IB"] * ITP_NORES_IB
+                        v = {u: v[u] - (x if u == "IB" else 0.0) + x * qpob.get(u, 0.0) for u in ES}
+                    else:
+                        if "itp_scpt14" in variant:
+                            k = {u: SCPT14["I127"][u] for u in RC}
+                            f["criteri"] = "ITP i AJD: distribució de la càrrega a l'SCPT 2014"
+                        else:
+                            rel = itp_relacio()
+                            k = {u: v[u] * rel[u] for u in RC}
+                            f["criteri"] = ("ITP i AJD: recaptació de l'any × relació càrrega/recaptació "
+                                            "de l'SCPT 2014 (residència del comprador)")
+                        q = quotes(k, RC)
+                        v = {u: tot * q.get(u, 0.0) for u in ES}
         elif f["full"].startswith("Otros ingresos"):
             if "sociedades" in e:
                 v = imputa(f, SOC, RC, "Societats: 1/3 consum, 1/3 excedent brut, 1/3 remuneració d'assalariats")
@@ -460,6 +514,13 @@ def calcula(any_, variant=()):
                 continue  # es fa servir el valor real (el que s'ha transferit)
             v = imputa(f, POB, RC, "Regionalitzat per l'IEF (finançament territorial)")
             suma(desp, v, f, "despesa")
+            # Base dels interessos (SCPT, quadre 8): s'hi inclouen les transferencies del sistema
+            # (fons, PIE, COVID...), no els tributs cedits a comunitats i ajuntaments.
+            tribut = ("valor real" in e or "valor normativo" in e or "canones" in e or e.startswith(
+                ("irpf", "iva", "alcohol", "productos intermedios", "cerveza", "tabacos", "hidrocarburos", "electricidad")))
+            if not tribut and "deute_sense_fin" not in variant:
+                for u in ES:
+                    desp_deute_base[u] += v[u]
             continue
         if f["codi"] == "943M":
             continue  # aportacio al pressupost de la UE: consolidacio amb la UE
@@ -468,8 +529,28 @@ def calcula(any_, variant=()):
         if f["codi"] == "951M":
             pendents.append(f)
             continue
+        if any_ == 2021 and f["codi"] == "425A" and full.startswith("Gastos OOAA") and "sense_tnp" not in variant:
+            # Compensacio extrapeninsular (vegeu COMP_TNP_2021): fila a part, regionalitzada
+            k = SCPT14["492M_3"] if "tnp_scpt14" in variant else fila22("Gastos OOAA", "425A")
+            q = quotes(k, ES)
+            g = dict(f, etiqueta=f["etiqueta"] + " [compensació dels sistemes elèctrics no peninsulars]",
+                     reg={u: COMP_TNP_2021 * q[u] for u in ES}, resta=0.0, total=COMP_TNP_2021)
+            g["criteri"] = ("Compensació extrapeninsular (PGE 2021): distribució de l'SCPT 2014" if "tnp_scpt14" in variant
+                            else "Compensació extrapeninsular (PGE 2021): distribució de l'IEF 2022")
+            suma(desp, g["reg"], g, "despesa")
+            for u in ES:
+                desp_deute_base[u] += g["reg"][u]
+            f = dict(f, resta=f["resta"] - COMP_TNP_2021, total=f["total"] - COMP_TNP_2021)
+        if (any_ == 2021 and f["codi"] == "412M" and full.startswith("Fondos") and "feaga_pob" not in variant):
+            # FEAGA: el 2021 l'IEF no el regionalitza; es fa servir la seva distribucio de 2022
+            suma(desp, imputa(f, fila22("Fondos", "412M"), ES, "FEAGA: distribució de l'IEF 2022"), f, "despesa")
+            continue
         own = sum(f["reg"][u] for u in ES)
-        if f["codi"] == "251M":
+        if f["codi"] == "425A" and f["resta"] and "r425a_scpt14" not in variant:
+            # La resta del 425A (ajudes i transferencies al sistema energetic d'ambit estatal): per poblacio.
+            # La clau 425A_1 de l'SCPT 2014 (un programa de 333 M EUR) no hi es representativa.
+            v = imputa(f, POB, ES, "Programa 425A, part no regionalitzada: població")
+        elif f["codi"] == "251M":
             v = imputa(f, SCPT14["251M_1"] if "atur_scpt14" in variant else SEPE, ES,
                        "Despesa en prestacions del SEPE de l'any per comunitat")
         elif f["codi"] in ("211N", "211O", "219N"):
@@ -498,9 +579,9 @@ def calcula(any_, variant=()):
             for u in ES:
                 desp_deute_base[u] += v[u]
     # Interessos del deute (SCPT, quadre 8): en proporcio a la despesa que ha pogut ser financada amb
-    # deute (sense finançament autonomic i local ni fons europeus)
+    # deute (sense els tributs cedits a comunitats i ajuntaments ni els fons europeus)
     for f in pendents:
-        v = imputa(f, desp_deute_base, ES, "Interessos del deute: en proporció a la despesa (sense finançament territorial ni fons UE)")
+        v = imputa(f, desp_deute_base, ES, "Interessos del deute: en proporció a la despesa (sense tributs cedits ni fons UE)")
         suma(desp, v, f, "despesa")
 
     res = {u: dict(ingressos_meur=ingr[u], despeses_meur=desp[u], poblacio=POB[u], pib_meur=PIB[u] / 1000)
