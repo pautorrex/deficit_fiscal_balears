@@ -4,7 +4,7 @@ Aquesta nota explica com he calculat el saldo fiscal de Mallorca, Menorca, Eivis
 
 **És una estimació meva.** No l'ha feta cap institució i no reprodueix cap càlcul oficial; no he trobat cap balança fiscal per illes de les Balears, ni oficial ni acadèmica (apartat 8). Faig servir dades públiques i el mètode de les balances oficials, però els criteris per repartir entre les illes tot el que no té dada d'illa, que és més de la meitat de la despesa del Govern, són meus. Amb altres criteris raonables les xifres canviarien. Les conclusions generals resisteixen els canvis que he provat; les xifres concretes s'han de llegir com un ordre de magnitud.
 
-- Web: [pautorres.cat/deficit_fiscal_balears/illes.html](https://pautorres.cat/deficit_fiscal_balears/illes.html).
+- Web: la balança de cada illa amb l'Estat és a l'[Observatori del finançament](https://pautorres.cat/observatori/financament/#illes-estat). La balança amb el Govern no es publica al web.
 - Càlcul: `scripts/balanca_illes.py`. Comprovacions: `scripts/validate.py`.
 - Resultats: `data/processed/balanca_illes.sqlite` i els CSV `data/processed/balanca_illes_*.csv`.
 
